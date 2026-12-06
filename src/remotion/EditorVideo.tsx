@@ -45,13 +45,13 @@ const TimelineVideoClip: React.FC<{ clip: TimelineClip; transitionId: string; fo
   const from = 1 - enter;
   const transitionStyle: React.CSSProperties = (() => {
     switch (transitionId) {
-      case "remotion-slide": return { opacity: progress, transform: "translateX(" + from * 90 + "px)" };
+      case "remotion-slide": return { opacity: clip.opacity * progress, transform: "translateX(" + from * 90 + "px)" };
       case "remotion-wipe": return { opacity: clip.opacity, clipPath: "inset(0 " + from * 100 + "% 0 0)" };
-      case "remotion-zoom-in-out": return { opacity: progress, transform: "scale(" + (1.12 - enter * 0.12) + ")" };
-      case "remotion-film-burn": return { opacity: progress, filter: "brightness(" + (0.72 + enter * 0.28) + ") saturate(" + (1.35 - from * 0.35) + ")" };
+      case "remotion-zoom-in-out": return { opacity: clip.opacity * progress, transform: "scale(" + (1.12 - enter * 0.12) + ")" };
+      case "remotion-film-burn": return { opacity: clip.opacity * progress, filter: footageFilter + " brightness(" + (0.72 + enter * 0.28) + ") saturate(" + (1.35 - from * 0.35) + ")" };
       case "remotion-dissolve":
       case "remotion-fade":
-      default: return { opacity: progress, filter: transitionId === "remotion-dissolve" ? "blur(" + from * 5 + "px)" : undefined };
+      default: return { opacity: clip.opacity * progress, filter: transitionId === "remotion-dissolve" ? footageFilter + " blur(" + from * 5 + "px)" : footageFilter };
     }
   })();
   return <Video src={staticFile("uploads/" + clip.assetId)} startFrom={clip.sourceStartFrame} endAt={clip.sourceStartFrame + Math.ceil(clip.durationFrames * clip.playbackRate)} playbackRate={clip.playbackRate} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: clip.opacity, filter: footageFilter, ...transitionStyle }} />;
