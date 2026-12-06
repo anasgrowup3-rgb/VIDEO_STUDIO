@@ -3,6 +3,9 @@ import { AbsoluteFill, Audio, Video, Sequence, interpolate, spring, staticFile, 
 import { getStyle } from "../styles/library";
 import { CaptionPop } from "./effects/TextEffects";
 import { LowerThird } from "./effects/SpatialEffects";
+import { GlitchText, defaultGlitchTextProps } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
+import { KineticWordStack, defaultKineticWordStackProps } from "../library/vendor/rendercomp/components/kinetic-word-stack/KineticWordStack";
+import { LowerThirdGlassCard, defaultLowerThirdGlassCardProps } from "../library/vendor/rendercomp/components/lower-third-glass-card/LowerThirdGlassCard";
 
 export type CaptionCue = { text: string; startFrame: number; endFrame: number };
 export type EditorVideoProps = {
@@ -79,6 +82,9 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
       <LowerThird name={title} role={subtitle || style.name} />
     </Sequence>}
     {title && effectId === "caption-pop" && <Sequence from={Math.max(0, Math.floor(fps * 1.5))} durationInFrames={Math.floor(fps * 3)}><CaptionPop text={title} /></Sequence>}
+    {title && effectId === "local-glitch-text" && <Sequence from={Math.max(0, Math.floor(fps * 0.5))} durationInFrames={120}><GlitchText {...defaultGlitchTextProps} text={title} backgroundColor="transparent" fontSize={96} duration={4} /></Sequence>}
+    {title && effectId === "local-kinetic-word-stack" && <Sequence from={Math.max(0, Math.floor(fps * 0.5))} durationInFrames={120}><KineticWordStack {...defaultKineticWordStackProps} words={title.split(/\s+/)} backgroundColor="transparent" textColor="#ffffff" /></Sequence>}
+    {title && effectId === "local-lower-third-glass-card" && <Sequence from={Math.max(0, Math.floor(fps * 1.5))} durationInFrames={120}><LowerThirdGlassCard {...defaultLowerThirdGlassCardProps} backgroundColor="transparent" nameText={title} titleText={subtitle || style.name} /></Sequence>}
     {captions.map((cue, index) => <Sequence key={index} from={Math.max(0, cue.startFrame)} durationInFrames={Math.max(1, cue.endFrame - cue.startFrame)}>
       <CaptionPop text={cue.text} />
     </Sequence>)}
