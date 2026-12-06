@@ -318,7 +318,8 @@ export const App: React.FC = () => {
         <div className="timeline-panel">
           <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Non-destructive source range</strong></div><span className="count-pill">{Math.max(0, trimEnd - trimStart).toFixed(1)} sec</span></div>
           <div className="timeline-track"><div className="track-label">V1</div><div className="clip-block"><span>{asset ? asset.id : "No source clip"}</span><small>Video</small></div></div>
-          {selectedOpusMotion && <div className="timeline-track"><div className="track-label">M1</div><div className="clip-block"><span>{selectedOpusMotion.id}</span><small>{opusMode === "overlay" ? "Motion overlay" : "Motion scene"}</small></div></div>}\n          <div className="timeline-track"><div className="track-label">A1</div><div className={`clip-block audio-clip ${selectedAudioId ? "" : "muted-clip"}`}><span>{selectedAudioId || "No audio resource selected"}</span><small>Audio</small></div></div>
+          {selectedOpusMotion && <div className="timeline-track"><div className="track-label">M1</div><div className="clip-block"><span>{selectedOpusMotion.id}</span><small>{opusMode === "overlay" ? "Motion overlay" : "Motion scene"}</small></div></div>}
+          <div className="timeline-track"><div className="track-label">A1</div><div className={`clip-block audio-clip ${selectedAudioId ? "" : "muted-clip"}`}><span>{selectedAudioId || "No audio resource selected"}</span><small>Audio</small></div></div>
           <div className="trim-controls">
             <label>In <input type="number" min="0" step="0.1" value={trimStart} onChange={(e) => setTrimStart(Math.min(trimEnd - 0.1, Math.max(0, Number(e.target.value))))} /></label>
             <label>Out <input type="number" min="0.1" step="0.1" value={trimEnd} onChange={(e) => setTrimEnd(Math.min(asset?.durationSeconds ?? Infinity, Math.max(trimStart + 0.1, Number(e.target.value))))} /></label>
