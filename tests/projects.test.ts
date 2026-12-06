@@ -41,7 +41,7 @@ describe("project storage", () => {
 
     expect(updated.id).toBe(created.id);
     expect(updated.createdAt).toBe(created.createdAt);
-    expect(updated.updatedAt).not.toBeLessThan(created.updatedAt);
+    expect(Date.parse(updated.updatedAt)).toBeGreaterThanOrEqual(Date.parse(created.updatedAt));
     expect(updated.data).toEqual({ title: "Second" });
   });
 
