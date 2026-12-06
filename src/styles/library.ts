@@ -1,4 +1,4 @@
-import type { Tone } from "./types.js";
+import type { Tone } from "./types";
 
 export type StyleRecipe = {
   id: string;
