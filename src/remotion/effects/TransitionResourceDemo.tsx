@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, useVideoConfig } from "remotion";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { createTransitionPresentation, type TransitionId } from "../../library/transitions";
 
@@ -13,17 +13,20 @@ const ColorScene: React.FC<{ label: string; color: string }> = ({ label, color }
 );
 
 /** Renders one real upstream Remotion presentation between two independently rendered scenes. */
-export const TransitionResourceDemo: React.FC<TransitionResourceDemoProps> = ({ transitionId }) => (
+export const TransitionResourceDemo: React.FC<TransitionResourceDemoProps> = ({ transitionId }) => {
+  const { width, height } = useVideoConfig();
+  return (
   <TransitionSeries>
     <TransitionSeries.Sequence durationInFrames={60}>
       <ColorScene label="SCENE A" color="#152c4c" />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition
-      presentation={createTransitionPresentation(transitionId)}
+      presentation={createTransitionPresentation(transitionId, { width, height })}
       timing={linearTiming({ durationInFrames: 24 })}
     />
     <TransitionSeries.Sequence durationInFrames={60}>
       <ColorScene label="SCENE B" color="#7b3546" />
     </TransitionSeries.Sequence>
   </TransitionSeries>
-);
+  );
+};
