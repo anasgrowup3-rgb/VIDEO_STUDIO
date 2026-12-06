@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveResourceApplication } from "../src/assets/apply-resource.js";
 import { TRANSITION_LIBRARY } from "../src/library/transitions.js";
-import { TRANSITION_LIBRARY } from "../src/library/transitions.js";
 
 describe("executable resource application", () => {
   it("resolves every official Remotion transition presentation", () => {
