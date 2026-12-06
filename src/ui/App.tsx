@@ -8,6 +8,7 @@ type Asset = { id: string; path: string; kind: string; durationSeconds?: number;
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
 type Plan = { recommendedTemplateId: string; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
 type MediaAnalysis = { sceneChanges: Array<{ timeSeconds: number }>; silences: Array<{ startSeconds: number; endSeconds: number }>; analyzedAt: string; engine: "FFmpeg" };
+type OpusStats = { motions: number; styles: number; transitions: number; recipes: number; total: number };
 type OpusMotion = { kind: "motion"; id: string; score: number; why: string[]; overlay?: boolean; overlayProps?: Record<string, unknown>; props?: Record<string, unknown>; title?: string; category?: string; };
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
 
@@ -48,6 +49,7 @@ export const App: React.FC = () => {
   const [selectedResourceInfo, setSelectedResourceInfo] = useState("");
   const [opusQuery, setOpusQuery] = useState("");
   const [opusResults, setOpusResults] = useState<OpusMotion[]>([]);
+  const [opusStats, setOpusStats] = useState<OpusStats | null>(null);
   const [opusSearching, setOpusSearching] = useState(false);
   const [selectedOpusMotion, setSelectedOpusMotion] = useState<OpusMotion | null>(null);
   const [opusPropsText, setOpusPropsText] = useState("{}");
@@ -160,6 +162,7 @@ export const App: React.FC = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Opus Motion search failed.");
       setOpusResults(data.results ?? []);
+      setOpusStats(data.stats ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Opus Motion search failed.");
     } finally {
@@ -340,7 +343,7 @@ export const App: React.FC = () => {
         <div className="category-tabs">{categories.map((c) => <button key={c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c === "all" ? "All" : c.replace("-", " ")}</button>)}</div>
         <div className="selection-note">{selectedResourceInfo ? <span>{selectedResourceInfo}</span> : selectedAudioId ? <span>Audio selected: <b>{selectedAudioId}</b></span> : "Choose a sound, font, effect or template to add it to the edit plan."}</div>
         <section className="opus-library-panel">
-          <div className="resource-top"><strong>Opus Motion · 600+ components</strong><span className="resource-status integrated-code">MIT code</span></div>
+          <div className="resource-top"><strong>Opus Motion · {opusStats?.motions ?? "catalog"} motions</strong><span className="resource-status integrated-code">MIT code</span></div>\n          {opusStats && <small className="opus-stats">{opusStats.styles} styles · {opusStats.transitions} transitions · {opusStats.recipes} recipes</small>}
           <div className="opus-search-row">
             <input className="search-input" placeholder="cinematic title, confetti, 3D…" value={opusQuery} onChange={(e) => setOpusQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void searchOpusLibrary(); }} />
             <button className="secondary-button" disabled={opusSearching} onClick={searchOpusLibrary}>{opusSearching ? "Searching…" : "Search"}</button>
