@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveResourcesForEdit, searchApplicableResources } from "../src/assets/ai-resolver.js";
+import { recommendAudioForEdit, recommendFontForEdit, recommendTextEffectForEdit, recommendTransitionForEdit, resolveResourcesForEdit, searchApplicableResources } from "../src/assets/ai-resolver.js";
 
 const brief = {
   platform: "tiktok" as const, goal: "promotion" as const, tone: "energetic" as const,
@@ -18,6 +18,13 @@ describe("AI resource resolver", () => {
     expect(bundle.audio.filter((item) => item.status === "bundled")).toHaveLength(190);
     expect(bundle.audio.some((item) => item.id === "cc0-music-menu-loop")).toBe(true);
     expect(bundle.audio.some((item) => item.id === "kenney-jingle-8-bit-jingles-jingles-nes-0")).toBe(true);
+  });
+  it("selects concrete compatible resources for an edit brief", () => {
+    expect(recommendTransitionForEdit(brief).id).toBe("remotion-push-cut");
+    expect(recommendTextEffectForEdit(brief).id).toBe("rendercomp-effect-kinetic-word-stack");
+    expect(recommendFontForEdit(brief).id).toBe("space-grotesk-variable");
+    expect(recommendAudioForEdit(brief)?.id).toBe("cc0-music-menu-loop");
+    expect(recommendAudioForEdit({ ...brief, music: "none" }).id).toBeNull();
   });
   it("does not offer unintegrated external assets as applicable resources", () => {
     expect(searchApplicableResources("polyhaven")).toHaveLength(0);
