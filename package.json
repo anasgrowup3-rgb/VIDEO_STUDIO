@@ -33,7 +33,8 @@
     "ui:build": "vite build",
     "ui:preview": "vite preview --host 0.0.0.0",
     "render:fonts-smoke": "remotion render src/index.ts FontShowcase /tmp/video-studio-fonts-smoke.mp4 --frames=0-29",
-    "test:media-integration": "tsx scripts/test-media-analysis.ts"
+    "test:media-integration": "tsx scripts/test-media-analysis.ts",
+    "assets:verify-fonts": "node scripts/verify-font-assets.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
@@ -55,7 +56,15 @@
     "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/montserrat": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
-    "@fontsource-variable/roboto": "5.3.0"
+    "@fontsource-variable/roboto": "5.3.0",
+    "@fontsource-variable/oswald": "5.3.0",
+    "@fontsource-variable/dm-sans": "5.3.0",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
+    "@fontsource-variable/nunito-sans": "5.3.0",
+    "@fontsource-variable/lora": "5.3.0",
+    "@fontsource-variable/playfair-display": "5.3.0",
+    "@fontsource-variable/archivo": "5.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
