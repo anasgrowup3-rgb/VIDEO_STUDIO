@@ -217,7 +217,7 @@ export const App: React.FC = () => {
       mode, showcaseUrl, showcaseResearch, showcaseBeats, showcaseName, showcaseTagline, showcaseDescription, showcaseFeaturesText, showcaseScreenshotIds, showcaseAccent, showcaseDuration, showcaseAspectRatio, showcaseAudioPath,
       asset, assets, timeline, analysis, transcript, captionCues, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
       selectedAudioId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId,
-      selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode
+      selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode, selectedHookId, selectedLutId
     };
     try {
       const response = await fetch(activeProjectId ? `/api/projects/${activeProjectId}` : "/api/projects", {
@@ -279,6 +279,8 @@ export const App: React.FC = () => {
       setCaptionCues(Array.isArray(data.captionCues) ? data.captionCues as EditorVideoProps["captions"] : []);
       setBrief((data.brief as typeof defaults) ?? defaults);
       setStyleId(typeof data.styleId === "string" ? data.styleId : "creator-fast-cut");
+      setSelectedHookId(typeof data.selectedHookId === "string" && HOOK_RECIPES.some((recipe) => recipe.id === data.selectedHookId) ? data.selectedHookId : "hook-open-loop");
+      setSelectedLutId(typeof data.selectedLutId === "string" && ["none", "cinematic-neutral", "warm-film", "teal-orange"].includes(data.selectedLutId) ? data.selectedLutId : "none");
       setTitle(typeof data.title === "string" ? data.title : "A story worth watching");
       setSubtitle(typeof data.subtitle === "string" ? data.subtitle : "VIDEO STUDIO");
       setCaptionText(typeof data.captionText === "string" ? data.captionText : "");
