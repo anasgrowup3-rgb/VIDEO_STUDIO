@@ -13,7 +13,8 @@ describe("AI resource resolver", () => {
     expect(bundle.templates.length).toBe(65);
     expect(bundle.transitions.length).toBe(20);
     expect(bundle.textEffects.length).toBe(7);
-    expect(bundle.spatial.length).toBe(2);
+    expect(bundle.spatial.length).toBe(0);
+    expect(resolveResourcesForEdit({ ...brief, platform: "youtube" }).spatial.length).toBe(2);
     expect(bundle.fonts.length).toBe(17);
     expect(bundle.audio.length).toBe(195);
     expect(bundle.templates.some((item) => item.id === "rendercomp-social-reel")).toBe(true);
