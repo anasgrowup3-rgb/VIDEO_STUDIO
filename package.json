@@ -32,7 +32,8 @@
     "app": "concurrently -k \"npm:api:dev\" \"npm:ui:dev\"",
     "ui:build": "vite build",
     "ui:preview": "vite preview --host 0.0.0.0",
-    "render:fonts-smoke": "remotion render src/index.ts FontShowcase /tmp/video-studio-fonts-smoke.mp4 --frames=0-29"
+    "render:fonts-smoke": "remotion render src/index.ts FontShowcase /tmp/video-studio-fonts-smoke.mp4 --frames=0-29",
+    "test:media-integration": "tsx scripts/test-media-analysis.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
