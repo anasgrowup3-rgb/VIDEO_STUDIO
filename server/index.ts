@@ -44,6 +44,9 @@ const RenderSchema = z.object({
   subtitle: z.string().max(300).default(""),
   styleId: z.string().default("cinematic-documentary"),
   audioResourceId: z.string().optional(),
+  fontResourceId: z.string().default("inter-bold"),
+  transitionResourceId: z.string().default("remotion-fade"),
+  effectResourceId: z.string().default("kinetic-title"),
   aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("16:9"),
   trimStartSeconds: z.number().min(0).default(0),
   trimEndSeconds: z.number().positive().optional(),
@@ -131,6 +134,12 @@ app.post("/api/render", async (req, res) => {
   const [outputWidth, outputHeight] = dimensions[input.aspectRatio];
   const fps = sourceInfo.fps && sourceInfo.fps > 0 ? Math.min(60, Math.max(24, Math.round(sourceInfo.fps))) : 30;
   let audioPath = "";
+  const fontApplication = resolveResourceApplication(input.fontResourceId);
+  const transitionApplication = resolveResourceApplication(input.transitionResourceId);
+  const effectApplication = resolveResourceApplication(input.effectResourceId);
+  if (fontApplication.kind !== "font" || transitionApplication.kind !== "transition" || effectApplication.kind !== "component") {
+    return res.status(400).json({ error: "Selected font, transition or effect has an incompatible resource type." });
+  }
   if (input.audioResourceId) {
     const application = resolveResourceApplication(input.audioResourceId);
     if (application.kind !== "audio") return res.status(400).json({ error: "Selected resource is not an audio asset." });
@@ -169,6 +178,9 @@ app.post("/api/render", async (req, res) => {
     subtitle: input.subtitle,
     styleId: brief.styleId,
     audioPath,
+    fontFamily: fontApplication.family,
+    transitionId: input.transitionResourceId,
+    effectId: input.effectResourceId,
     trimStartFrame: Math.floor(trimStart * fps),
     trimEndFrame: Math.floor(trimEnd * fps),
     captions: input.captions
