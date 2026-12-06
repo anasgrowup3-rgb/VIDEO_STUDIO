@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { resolveResourceApplication } from "../src/assets/apply-resource.js";
+import { TRANSITION_LIBRARY } from "../src/library/transitions.js";
 
 describe("executable resource application", () => {
-  it("returns real transition presentation factories", () => {
-    expect(resolveResourceApplication("remotion-fade").kind).toBe("transition");
-    expect(resolveResourceApplication("remotion-slide").kind).toBe("transition");
+  it("resolves every official Remotion transition presentation", () => {
+    expect(TRANSITION_LIBRARY).toHaveLength(20);
+    for (const transition of TRANSITION_LIBRARY) {
+      const result = resolveResourceApplication(`remotion-${transition.id}`);
+      expect(result.kind).toBe("transition");
+      if (result.kind === "transition") expect(result.presentation).toBeDefined();
+    }
   });
   it("returns imported Remotion components and real audio asset paths", () => {
     expect(resolveResourceApplication("kinetic-title").kind).toBe("component");
