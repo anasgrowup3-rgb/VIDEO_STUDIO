@@ -13,6 +13,7 @@ import { findResources, RESOURCE_REGISTRY, type StudioResource } from "../src/as
 import { getStyle } from "../src/styles/library";
 import { checkFfmpegAvailability, probeMedia } from "../src/media/probe";
 import { detectSceneChanges, detectSilence } from "../src/media/analyze";
+import { checkWhisperAvailability, transcribeMedia } from "../src/media/transcribe";
 import type { MediaAnalysis } from "../src/domain";
 import type { EditorVideoProps } from "../src/remotion/EditorVideo";
 import { TimelineSchema, timelineDurationFrames } from "../src/timeline/model";
@@ -110,8 +111,8 @@ app.put("/api/projects/:id", async (req, res) => {
 });
 
 app.get("/api/health", async (_req, res) => {
-  const ffmpeg = await checkFfmpegAvailability();
-  res.json({ status: "ok", ffmpeg, remotionBundle: Boolean(serveUrl) });
+  const [ffmpeg, whisper] = await Promise.all([checkFfmpegAvailability(), checkWhisperAvailability()]);
+  res.json({ status: "ok", ffmpeg, whisper, remotionBundle: Boolean(serveUrl) });
 });
 
 app.post("/api/resources/opus/preview", async (req, res) => {
@@ -218,6 +219,24 @@ app.post("/api/assets/:id/analyze", async (req, res) => {
   }
 });
 
+app.post("/api/assets/:id/transcribe", async (req, res) => {
+  const filename = basename(req.params.id);
+  if (filename !== req.params.id) return res.status(400).json({ error: "Invalid asset identifier." });
+  const language = typeof req.body?.language === "string" ? req.body.language : "auto";
+  const sourcePath = join(UPLOAD_DIR, filename);
+  try {
+    const asset = await probeMedia(sourcePath, filename);
+    if (asset.kind !== "video" && asset.kind !== "audio") return res.status(400).json({ error: "Transcription requires video or audio media." });
+    if (asset.kind === "video" && !asset.hasAudio) return res.status(400).json({ error: "This video has no audio stream to transcribe." });
+    const availability = await checkWhisperAvailability();
+    if (!availability.available) return res.status(503).json({ error: availability.reason ?? "Local Whisper is not configured.", availability });
+    const transcript = await transcribeMedia(sourcePath, language);
+    res.json({ asset, ...transcript });
+  } catch (error) {
+    res.status(422).json({ error: error instanceof Error ? error.message : "Speech transcription failed." });
+  }
+});
+
 app.post("/api/plans", async (req, res) => {
   const brief = createEditBrief(req.body?.brief);
   const plan = createEditPlan(brief, Array.isArray(req.body?.assets) ? req.body.assets : [], req.body?.analysis as MediaAnalysis | undefined);
@@ -249,16 +268,25 @@ app.post("/api/render", async (req, res) => {
   try { sourceInfo = await probeMedia(sourcePath, filename); }
   catch { return res.status(404).json({ error: "Uploaded source media was not found or could not be inspected." }); }
   if (sourceInfo.kind !== "video") return res.status(400).json({ error: "The editor render currently requires a video source." });
-  const trimStart = input.trimStartSeconds;
-  const trimEnd = input.trimEndSeconds ?? sourceInfo.durationSeconds ?? 30;
-  if (trimStart >= trimEnd || (sourceInfo.durationSeconds && trimEnd > sourceInfo.durationSeconds + 0.05)) {
+  const trimStart = input.timeline ? 0 : input.trimStartSeconds;
+  const trimEnd = input.timeline ? timelineDurationFrames(input.timeline) / input.timeline.fps : input.trimEndSeconds ?? sourceInfo.durationSeconds ?? 30;
+  if (!input.timeline && (trimStart >= trimEnd || (sourceInfo.durationSeconds && trimEnd > sourceInfo.durationSeconds + 0.05))) {
     return res.status(400).json({ error: "Trim range is outside the source clip." });
   }
   if (input.timeline) {
+    if (!input.timeline.tracks.some((track) => track.kind === "video" && !track.muted && track.clips.length > 0)) return res.status(400).json({ error: "Timeline needs at least one active video clip." });
     if (input.timeline.fps !== (sourceInfo.fps && sourceInfo.fps > 0 ? Math.min(60, Math.max(24, Math.round(sourceInfo.fps))) : 30)) return res.status(400).json({ error: "Timeline FPS must match the source render FPS." });
     for (const track of input.timeline.tracks) for (const clip of track.clips) {
       if (basename(clip.assetId) !== clip.assetId || !allowedExtensions.has(extname(clip.assetId).toLowerCase())) return res.status(400).json({ error: "Timeline contains an invalid media asset identifier." });
-      try { await stat(join(UPLOAD_DIR, clip.assetId)); } catch { return res.status(404).json({ error: `Timeline media asset not found: ${clip.assetId}` }); }
+      try {
+        const clipInfo = await probeMedia(join(UPLOAD_DIR, clip.assetId), clip.assetId);
+        if (clipInfo.kind !== clip.kind) return res.status(400).json({ error: `Timeline clip ${clip.id} media type does not match its track.` });
+        const requiredSourceSeconds = clip.sourceStartFrame / input.timeline.fps + (clip.durationFrames * clip.playbackRate) / input.timeline.fps;
+        if (clipInfo.durationSeconds && requiredSourceSeconds > clipInfo.durationSeconds + 0.05) return res.status(400).json({ error: `Timeline clip ${clip.id} exceeds its source media duration.` });
+      } catch (error) {
+        if (error instanceof Error && error.message.startsWith("Timeline clip")) return res.status(400).json({ error: error.message });
+        return res.status(404).json({ error: `Timeline media asset not found or invalid: ${clip.assetId}` });
+      }
     }
   }
   const [outputWidth, outputHeight] = dimensions[input.aspectRatio];

@@ -37,7 +37,7 @@ export type EditorVideoProps = {
 export const EditorVideo: React.FC<EditorVideoProps> = ({
   assetPath, title, subtitle, styleId, audioPath, fontFamily, transitionId, effectId, trimStartFrame, trimEndFrame, captions,
   motionAssetPath = "", motionAssetMode = "overlay", motionAssetOpacity = 0.85, motionAssetLoop = false,
-  templateAssetPath = "", templateDurationFrames = 0
+  templateAssetPath = "", templateDurationFrames = 0, timeline
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();

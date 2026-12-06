@@ -3,7 +3,7 @@ import { Player } from "@remotion/player";
 import { FONT_CATALOG } from "../assets/fonts";
 import { EditorVideo, type EditorVideoProps } from "../remotion/EditorVideo";
 import { STYLE_LIBRARY } from "../styles/library";
-import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
+import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, trimTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
@@ -13,6 +13,7 @@ type OpusStats = { motions: number; styles: number; transitions: number; recipes
 type OpusMotion = { kind: "motion"; id: string; score: number; why: string[]; overlay?: boolean; overlayProps?: Record<string, unknown>; props?: Record<string, unknown>; title?: string; category?: string; };
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
 type StoredProject = { id: string; name: string; updatedAt: string };
+type TranscriptSegment = { startSeconds: number; endSeconds: number; text: string };
 
 const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
 const OUTPUT_SIZES: Record<string, [number, number]> = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
@@ -41,6 +42,10 @@ export const App: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<MediaAnalysis | null>(null);
+  const [whisperAvailability, setWhisperAvailability] = useState<{ available: boolean; reason?: string }>({ available: false });
+  const [transcribing, setTranscribing] = useState(false);
+  const [transcript, setTranscript] = useState<TranscriptSegment[]>([]);
+  const [captionCues, setCaptionCues] = useState<EditorVideoProps["captions"]>([]);
   const [error, setError] = useState("");
   const [resources, setResources] = useState<Resource[]>([]);
   const [librarySize, setLibrarySize] = useState(0);
@@ -85,6 +90,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     fetch("/api/health").then((r) => r.json()).then((data) => {
       setHealth(data.ffmpeg?.ffmpeg && data.ffmpeg?.ffprobe ? "ready" : "warning");
+      setWhisperAvailability({ available: Boolean(data.whisper?.available), reason: data.whisper?.reason });
     }).catch(() => setHealth("warning"));
   }, []);
 
@@ -125,9 +131,9 @@ export const App: React.FC = () => {
   const previewProps = useMemo<EditorVideoProps>(() => ({
     assetPath: asset?.path ?? "", durationSeconds: timelineSeconds, outputWidth: outputSize[0], outputHeight: outputSize[1], fps: timeline.fps,
     title, subtitle, styleId, audioPath: selectedAudioPath, fontFamily: FONT_CATALOG.find((font) => font.id === selectedFontId)?.family ?? "Inter",
-    transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: captionText.trim() ? [{ text: captionText.trim(), startFrame: 30, endFrame: Math.max(1, Math.floor((trimEnd - trimStart) * 30)) }] : [],
+    transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: captionCues.length ? captionCues : captionText.trim() ? [{ text: captionText.trim(), startFrame: timeline.fps, endFrame: Math.max(1, Math.floor((trimEnd - trimStart) * timeline.fps)) }] : [],
     motionAssetPath: opusPreviewPath, motionAssetMode: opusMode, motionAssetOpacity: 0.82, motionAssetLoop: false, timeline
-  }), [asset, timeline, timelineSeconds, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText, opusPreviewPath, opusMode]);
+  }), [asset, timeline, timelineSeconds, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText, captionCues, opusPreviewPath, opusMode]);
   type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
   const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
 
@@ -135,7 +141,7 @@ export const App: React.FC = () => {
     setSavingProject(true);
     setError("");
     const data = {
-      asset, assets, timeline, analysis, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
+      asset, assets, timeline, analysis, transcript, captionCues, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
       selectedAudioId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId,
       selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode
     };
@@ -182,6 +188,8 @@ export const App: React.FC = () => {
       } else setTimeline(createTimeline(30));
       setSelectedTimelineClipId("");
       setAnalysis((data.analysis as MediaAnalysis | null) ?? null);
+      setTranscript(Array.isArray(data.transcript) ? data.transcript as TranscriptSegment[] : []);
+      setCaptionCues(Array.isArray(data.captionCues) ? data.captionCues as EditorVideoProps["captions"] : []);
       setBrief((data.brief as typeof defaults) ?? defaults);
       setStyleId(typeof data.styleId === "string" ? data.styleId : "creator-fast-cut");
       setTitle(typeof data.title === "string" ? data.title : "A story worth watching");
@@ -236,6 +244,8 @@ export const App: React.FC = () => {
         return { ...base, tracks: base.tracks.map((item) => item.id === track.id ? { ...item, clips: [...item.clips, { id, assetId: uploadedAsset.id, kind, startFrame, durationFrames, sourceStartFrame: 0, volume: 1, playbackRate: 1, opacity: 1 }] } : item) };
       });
       setAnalysis(null);
+      setTranscript([]);
+      setCaptionCues([]);
       if (uploadedAsset.kind === "video") {
         setTrimStart(0);
         setTrimEnd(Math.max(1, Math.floor(uploadedAsset.durationSeconds ?? 30)));
@@ -261,6 +271,33 @@ export const App: React.FC = () => {
       setError(e instanceof Error ? e.message : "Source analysis failed");
     } finally {
       setAnalyzing(false);
+    }
+  };
+
+  const transcribeSource = async () => {
+    if (!asset || !whisperAvailability.available) return;
+    setTranscribing(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/assets/${encodeURIComponent(asset.id)}/transcribe`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: brief.language || "auto" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Speech transcription failed.");
+      const segments = (data.segments ?? []) as TranscriptSegment[];
+      const cues = segments.map((segment) => ({
+        text: segment.text,
+        startFrame: Math.max(0, Math.floor(segment.startSeconds * timeline.fps)),
+        endFrame: Math.max(1, Math.ceil(segment.endSeconds * timeline.fps))
+      }));
+      setTranscript(segments);
+      setCaptionCues(cues);
+      setSelectedResourceInfo(`Transcribed ${segments.length} speech segments using local whisper.cpp.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Speech transcription failed.");
+    } finally {
+      setTranscribing(false);
     }
   };
 
@@ -442,6 +479,9 @@ export const App: React.FC = () => {
           <button className="icon-button" onClick={() => { setAssets((current) => current.filter((entry) => entry.id !== item.id)); setTimeline((current) => ({ ...current, tracks: current.tracks.map((track) => ({ ...track, clips: track.clips.filter((clip) => clip.assetId !== item.id) })) })); if (asset?.id === item.id) setAsset(assets.find((entry) => entry.kind === "video" && entry.id !== item.id) ?? null); }} title="Remove source and timeline clips">×</button>
         </div>)}
         {asset && <button className="secondary-button full analyze-button" disabled={analyzing} onClick={analyzeSource}>{analyzing ? "Analyzing shots and silence…" : "Analyze source with FFmpeg"}</button>}
+        {asset && <button className="secondary-button full analyze-button" disabled={!whisperAvailability.available || transcribing} onClick={() => void transcribeSource()}>{transcribing ? "Transcribing speech locally…" : "Transcribe speech (local Whisper)"}</button>}
+        {!whisperAvailability.available && <small className="engine-hint">{whisperAvailability.reason ?? "Configure whisper.cpp to enable local speech transcription."}</small>}
+        {transcript.length > 0 && <div className="analysis-summary"><strong>{transcript.length} timestamped transcript segments</strong><small>{transcript.slice(0, 3).map((segment) => segment.text).join(" · ")}</small></div>}
         {analysis && <div className="analysis-summary"><strong>{analysis.sceneChanges.length + 1} detected shots</strong><span>{analysis.silences.length} quiet intervals · FFmpeg</span><small>{analysis.sceneChanges.slice(0, 6).map((scene) => scene.timeSeconds.toFixed(1) + "s").join(" · ") || "No scene boundaries detected"}</small></div>}
         <div className="section-divider" />
         <div className="panel-heading"><div><span className="eyebrow">02 / EDIT BRIEF</span><h2>Direction</h2></div></div>
@@ -478,15 +518,18 @@ export const App: React.FC = () => {
           <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Multi-track composition · {timeline.fps} FPS</strong></div><span className="count-pill">{timelineSeconds.toFixed(1)} sec</span></div>
           {timeline.tracks.filter((track) => track.kind !== "subtitle").map((track) => <div className="timeline-track" key={track.id}><div className="track-label">{track.id}</div><div className="timeline-clips">{track.clips.map((clip) => <button key={clip.id} className={`clip-block ${clip.kind === "audio" ? "audio-clip" : ""} ${selectedTimelineClipId === clip.id ? "selected" : ""}`} onClick={() => setSelectedTimelineClipId(clip.id)}><span>{assets.find((item) => item.id === clip.assetId)?.id ?? clip.assetId}</span><small>{(clip.durationFrames / timeline.fps).toFixed(1)}s · {clip.kind}</small></button>)}{!track.clips.length && <span className="empty-resources">Empty track</span>}</div></div>)}
           <div className="timeline-edit-actions">
-            <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); return clip ? splitTimelineClip(current, clip.id, clip.startFrame + Math.floor(clip.durationFrames / 2)) : current; })}>Split</button>
+            <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => { const clip = timeline.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); if (!clip) return; setTimeline(splitTimelineClip(timeline, clip.id, clip.startFrame + Math.floor(clip.durationFrames / 2))); setSelectedTimelineClipId(`${clip.id}-a`); }}>Split</button>
             <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); return clip ? duplicateTimelineClip(current, clip.id, clip.durationFrames) : current; })}>Duplicate</button>
             <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); return clip ? moveTimelineClip(current, clip.id, clip.startFrame + current.fps) : current; })}>Move +1s</button>
             <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => { setTimeline((current) => deleteTimelineClip(current, selectedTimelineClipId)); setSelectedTimelineClipId(""); }}>Delete</button>
           </div>
-          <div className="trim-controls">
+          {timeline.tracks.some((track) => track.kind === "video" && track.clips.length > 0) ? <div className="timeline-edit-actions">
+            <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); return clip ? trimTimelineClip(current, clip.id, { durationFrames: Math.max(1, clip.durationFrames - Math.max(1, Math.floor(current.fps / 2))) }) : current; })}>Trim 0.5s</button>
+            <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); const amount = Math.max(1, Math.floor(current.fps / 2)); return clip && clip.durationFrames > amount ? trimTimelineClip(current, clip.id, { startFrame: clip.startFrame + amount, durationFrames: clip.durationFrames - amount }) : current; })}>Trim head 0.5s</button>
+          </div> : <div className="trim-controls">
             <label>In <input type="number" min="0" step="0.1" value={trimStart} onChange={(e) => setTrimStart(Math.min(trimEnd - 0.1, Math.max(0, Number(e.target.value))))} /></label>
             <label>Out <input type="number" min="0.1" step="0.1" value={trimEnd} onChange={(e) => setTrimEnd(Math.min(asset?.durationSeconds ?? Infinity, Math.max(trimStart + 0.1, Number(e.target.value))))} /></label>
-          </div>
+          </div>}
         </div>
         <div className="render-bar">
           <div>{job && <><strong>{job.status === "completed" ? "Render complete" : job.status === "failed" ? "Render failed" : "Rendering…"}</strong><div className="progress"><span style={{ width: `${Math.round(job.progress * 100)}%` }} /></div></>}</div>
