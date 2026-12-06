@@ -24,7 +24,8 @@ export type ResourceApplication =
   | { kind: "component"; component: ComponentType<any> }
   | { kind: "audio"; assetPath: string }
   | { kind: "template"; compositionId: string }
-  | { kind: "style"; styleId: string };
+  | { kind: "style"; styleId: string }
+  | { kind: "lut"; lutId: string };
 
 const components: Record<string, ComponentType<any>> = {
   "kinetic-title": KineticTitle,
@@ -55,6 +56,7 @@ export function resolveResourceApplication(resourceId: string): ResourceApplicat
     throw new Error(`Resource is not integrated and cannot be applied: ${resourceId}`);
   }
   if (resource.category === "style") return { kind: "style", styleId: resourceId };
+  if (resource.category === "lut") return { kind: "lut", lutId: resourceId };
   if (resource.category === "font") {
     const font = FONT_CATALOG.find((item) => item.id === resourceId);
     if (!font) throw new Error(`Font metadata is missing: ${resourceId}`);
