@@ -203,8 +203,13 @@ export const App: React.FC = () => {
         setSelectedTransitionId(resource.id);
         setSelectedResourceInfo(`Transition applied: ${application.transitionId}`);
       } else if (application.kind === "component" && resource.category === "text-effect") {
-        setSelectedEffectId(resource.id);
-        setSelectedResourceInfo(`Text effect applied: ${application.componentName}`);
+        const clipOverlayEffects = ["kinetic-title", "word-reveal", "caption-pop", "lower-third", "local-glitch-text", "local-kinetic-word-stack", "local-lower-third-glass-card"];
+        if (clipOverlayEffects.includes(resource.id)) {
+          setSelectedEffectId(resource.id);
+          setSelectedResourceInfo(`Text effect applied: ${application.componentName}`);
+        } else {
+          setSelectedResourceInfo(`Standalone animation resolved: ${application.componentName}. Available as a Remotion composition; not yet overlaid on the single-clip timeline.`);
+        }
       } else if (application.kind === "template") {
         setSelectedTemplateId(resource.id);
         setSelectedResourceInfo(`Template composition available (standalone template mode): ${application.compositionId}`);
