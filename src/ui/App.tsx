@@ -238,13 +238,16 @@ export const App: React.FC = () => {
       if (!response.ok) throw new Error(data.error ?? "Resource could not be applied");
       const application = data.application;
       if (application.kind === "audio") {
+        setSelectedTemplateId("");
         setSelectedAudioId(resource.id);
         setSelectedAudioPath(application.assetPath);
         setSelectedResourceInfo(`Audio asset ready: ${application.assetPath}`);
       } else if (application.kind === "font") {
+        setSelectedTemplateId("");
         setSelectedFontId(resource.id);
         setSelectedResourceInfo(`Font applied: ${application.family} ${application.weight}`);
       } else if (application.kind === "transition") {
+        setSelectedTemplateId("");
         setSelectedTransitionId(resource.id);
         setSelectedResourceInfo(`Transition applied: ${application.transitionId}`);
       } else if (application.kind === "component" && resource.category === "text-effect") {
