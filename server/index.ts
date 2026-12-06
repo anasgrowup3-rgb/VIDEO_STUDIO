@@ -9,7 +9,7 @@ import { z } from "zod";
 import { createEditBrief } from "../src/interview";
 import { createEditPlan } from "../src/planning";
 import { resolveResourceApplication } from "../src/assets/apply-resource";
-import { findResources, type StudioResource } from "../src/assets/registry";
+import { findResources, RESOURCE_REGISTRY, type StudioResource } from "../src/assets/registry";
 import { getStyle } from "../src/styles/library";
 import { checkFfmpegAvailability, probeMedia } from "../src/media/probe";
 import type { EditorVideoProps } from "../src/remotion/EditorVideo";
@@ -75,7 +75,7 @@ app.get("/api/resources", (req, res) => {
   const categories = ["font", "template", "transition", "text-effect", "audio", "3d"];
   const category = categories.includes(requested) ? requested as StudioResource["category"] : undefined;
   const resources = findResources(query, category);
-  res.json({ total: resources.length, resources });
+  res.json({ total: resources.length, librarySize: RESOURCE_REGISTRY.length, resources });
 });
 
 app.post("/api/resources/apply", (req, res) => {
