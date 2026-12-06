@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const require = createRequire(import.meta.url);
 const templateIds = ["brush-stroke-reveal","logo-blur-reveal","logo-bounce-drop","logo-mask-wipe","logo-split-reveal","logo-stroke-draw","neon-sign","shatter-reveal","bounce-in-headline","chapter-title","four-tone-mono-titler","glitch-text","gradient-text-sweep","kinetic-word-stack","pixel-typewriter-quote","scramble-text","text-mask-reveal","typewriter","wave-text","camera-shake","card-flip-transition","transition-circle-wipe","ink-spread-transition","flip-page-transition","pixel-mosaic-transition","slide-wipe","whip-pan","bar-chart-anim","line-chart-anim","pourover-drip-fill-gauge","kpi-counter","pixel-candlestick-ohlc","racing-chart","community-chat","end-card","eye-reveal","lower-third-glass-card","character-jumping","social-reel","split-screen","thinking-bubble","wave-hello","bokeh-circles","fireworks-burst","loop-grid-wave","parallax-pan","pencil-draw","pixel-waterfall-cycle","particle-snow","starfield"];
-const effectIds = ["WordReveal", "CaptionPop", "LowerThird", "ParallaxCard"];
+const effectIds = ["WordReveal", "CaptionPop", "LowerThird", "ParallaxCard", "FontSpecimen"];
 const transitionIds = ["fade","slide","wipe","flip","clock-wipe","iris","cube","dissolve","zoom-in-out","cross-zoom","linear-blur","blur-slide","film-burn","ripple","swap","push-cut","dreamy-zoom","book-flip","crosswarp","zoom-blur"].map((id) => `Transition-remotion-${id}`);
 const ids = [...templateIds, ...effectIds, ...transitionIds];
 const output = "/tmp/video-studio-template-smoke";
