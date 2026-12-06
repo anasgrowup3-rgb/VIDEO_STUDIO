@@ -18,7 +18,7 @@ The searchable registry currently contains 305 resource entries (298 executable 
 | Original audio | 5 project-generated WAV cues: click, pop, impact, whoosh, ambient pulse. |
 | Style recipes | 20 executable editing recipes for documentary, creator short-form, product, travel, sports, podcast, fashion, gaming, food, corporate, real estate, beauty and more. |
 
-The AI resolver returns usable resources only; reference-only entries are never offered as already integrated. The external Remotion resource catalog, Poly Haven models/HDRIs and the broader Kenney audio pack remain reference-only until individual assets are imported and checked.
+The AI resolver returns usable resources only; reference-only entries are never offered as already integrated. It now recommends a concrete font, transition, text effect, licensed CC0 music loop (when requested), and template for each brief. The chosen template composition is rendered as a muted opening segment and included in the final EditorVideo export; a dedicated integration smoke test verifies this end-to-end path. The external Remotion resource catalog, Poly Haven models/HDRIs and the broader Kenney audio pack remain reference-only until individual assets are imported and checked.
 
 ## Pinned external sources
 
@@ -74,6 +74,7 @@ If the repository was cloned without submodules, run `git submodule update --ini
 - `npm run assets:verify-audio` — ffprobe all copied audio files and check their SHA-256 manifests.
 - `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:kenney-jingles-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
 - `npm run render:templates-smoke` — bundle once and render a still from each of the 50 upstream compositions.
+- `npm run render:template-apply-smoke` — render the `social-reel` composition, apply it as a real opening segment inside `EditorVideo`, and validate the resulting MP4.
 - `npm run render` — render the Main composition to `out/video.mp4`.
 
 ## CI
