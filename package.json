@@ -16,7 +16,9 @@
     "@remotion/cli": "^4.0.300",
     "@remotion/player": "^4.0.300",
     "remotion": "^4.0.300",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
