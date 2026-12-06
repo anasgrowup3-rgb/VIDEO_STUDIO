@@ -1,5 +1,9 @@
 import React from "react";
-import { AbsoluteFill, Audio, Video, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import {
+  AbsoluteFill, Audio, Video, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig
+} from "remotion";
+import { TransitionSeries, linearTiming } from "@remotion/transitions";
+import { createTransitionPresentation, type TransitionId } from "../library/transitions";
 import { getStyle } from "../styles/library";
 import { CaptionPop } from "./effects/TextEffects";
 import { LowerThird } from "./effects/SpatialEffects";
@@ -30,64 +34,63 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   assetPath, title, subtitle, styleId, audioPath, fontFamily, transitionId, effectId, trimStartFrame, trimEndFrame, captions
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const style = getStyle(styleId) ?? getStyle("cinematic-documentary")!;
   const titleProgress = spring({ frame: frame - 12, fps, config: { damping: 18, stiffness: 95 } });
   const titleOpacity = interpolate(frame, [8, 28, 150, 175], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const titleY = interpolate(titleProgress, [0, 1], [54, 0]);
-  const progress = Math.max(0, Math.min(1, titleProgress));
-  const transitionStyle: React.CSSProperties = (() => {
-    const y = titleY;
-    const from = 1 - progress;
-    switch (transitionId) {
-      case "remotion-fade": return { opacity: progress, transform: `translateY(${y}px)` };
-      case "remotion-slide": return { transform: `translate(${from * 180}px, ${y}px)` };
-      case "remotion-wipe": return { clipPath: `inset(0 ${from * 100}% 0 0)`, transform: `translateY(${y}px)` };
-      case "remotion-flip": return { transform: `rotateY(${from * 85}deg) translateY(${y}px)` };
-      case "remotion-clock-wipe": return { maskImage: `conic-gradient(#000 0deg ${progress * 360}deg, transparent ${progress * 360}deg)`, WebkitMaskImage: `conic-gradient(#000 0deg ${progress * 360}deg, transparent ${progress * 360}deg)`, transform: `translateY(${y}px)` };
-      case "remotion-iris": return { clipPath: `circle(${progress * 78}% at 50% 50%)`, transform: `translateY(${y}px)` };
-      case "remotion-cube": return { transform: `translateX(${from * 90}px) rotateY(${from * 70}deg) translateY(${y}px)` };
-      case "remotion-dissolve": return { opacity: progress, filter: `blur(${from * 14}px)`, transform: `translateY(${y}px)` };
-      case "remotion-zoom-in-out": return { transform: `scale(${1.35 - progress * 0.35}) translateY(${y}px)` };
-      case "remotion-cross-zoom": return { opacity: progress, transform: `scale(${1.55 - progress * 0.55}) translateY(${y}px)` };
-      case "remotion-linear-blur": return { filter: `blur(${from * 18}px)`, transform: `translateY(${y}px)` };
-      case "remotion-blur-slide": return { filter: `blur(${from * 16}px)`, transform: `translateX(${from * 120}px) translateY(${y}px)` };
-      case "remotion-film-burn": return { opacity: progress, filter: `brightness(${0.7 + progress * 0.3}) saturate(${1.5 - from * 0.5}) blur(${from * 8}px)`, transform: `translateY(${y}px)` };
-      case "remotion-ripple": return { filter: `blur(${from * 5}px)`, transform: `skewX(${Math.sin(frame / 2) * from * 8}deg) translateY(${y}px)` };
-      case "remotion-swap": return { transform: `rotateY(${from * 90}deg) translateY(${y}px)` };
-      case "remotion-push-cut": return { transform: `translateX(${from * 260}px) translateY(${y}px)` };
-      case "remotion-dreamy-zoom": return { opacity: progress, filter: `blur(${from * 12}px)`, transform: `scale(${1.25 - progress * 0.25}) rotate(${from * -3}deg) translateY(${y}px)` };
-      case "remotion-book-flip": return { transformOrigin: "left center", transform: `rotateY(${from * -88}deg) translateY(${y}px)` };
-      case "remotion-crosswarp": return { transform: `skewX(${from * 24}deg) scale(${1 + from * 0.12}) translateY(${y}px)` };
-      case "remotion-zoom-blur": return { opacity: progress, filter: `blur(${from * 15}px)`, transform: `scale(${1.5 - progress * 0.5}) translateY(${y}px)` };
-      default: return { transform: `translateY(${y}px)` };
-    }
-  })();
+  const totalSourceFrames = Math.max(1, trimEndFrame - trimStartFrame);
+  const transitionFrames = Math.min(24, 2 * Math.floor(totalSourceFrames / 8));
+  const midpoint = Math.ceil(totalSourceFrames / 2);
+  const firstDuration = midpoint + transitionFrames / 2;
+  const secondStart = midpoint - transitionFrames / 2;
+  const secondDuration = totalSourceFrames - secondStart;
+  const normalizedTransition = (transitionId.replace(/^remotion-/, "") || "fade") as TransitionId;
+  const transitionPresentation = createTransitionPresentation(normalizedTransition, { width, height });
+  const transitionTiming = linearTiming({ durationInFrames: Math.max(1, transitionFrames) });
+  const usesImportedTypography = ["local-glitch-text", "local-kinetic-word-stack", "local-lower-third-glass-card"].includes(effectId);
+  const videoStyle = {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover" as const,
+    filter: `contrast(${style.color.contrast}) saturate(${style.color.saturation})`
+  };
+  const placeholder = (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", color: "#dce5f3", background: "radial-gradient(circle at 50% 35%, #293a58, #090d16 72%)" }}>
+      <div style={{ fontSize: 26, letterSpacing: 8, color: "#8bb8ff" }}>VIDEO STUDIO</div>
+      <div style={{ fontSize: 72, fontWeight: 800, marginTop: 24 }}>Your edit preview</div>
+      <div style={{ fontSize: 24, color: "#a8b4c7", marginTop: 18 }}>Upload a source clip to begin</div>
+    </AbsoluteFill>
+  );
+  const firstScene = assetPath
+    ? <Video src={staticFile(assetPath)} startFrom={trimStartFrame} endAt={trimStartFrame + firstDuration} style={videoStyle} />
+    : placeholder;
+  const secondScene = assetPath
+    ? <Video src={staticFile(assetPath)} startFrom={trimStartFrame + secondStart} endAt={trimEndFrame} style={videoStyle} />
+    : placeholder;
 
-  return <AbsoluteFill style={{ backgroundColor: "#080b12", fontFamily, overflow: "hidden", perspective: 1200 }}>
-    {assetPath
-      ? <Video src={staticFile(assetPath)} startFrom={trimStartFrame} endAt={trimEndFrame} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `contrast(${style.color.contrast}) saturate(${style.color.saturation})` }} />
-      : <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", color: "#dce5f3", background: "radial-gradient(circle at 50% 35%, #293a58, #090d16 72%)" }}>
-          <div style={{ fontSize: 26, letterSpacing: 8, color: "#8bb8ff" }}>VIDEO STUDIO</div>
-          <div style={{ fontSize: 72, fontWeight: 800, marginTop: 24 }}>Your edit preview</div>
-          <div style={{ fontSize: 24, color: "#a8b4c7", marginTop: 18 }}>Upload a source clip to begin</div>
-        </AbsoluteFill>}
-    {title && <Sequence from={0} durationInFrames={180}>
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 100, pointerEvents: "none" }}>
-        <div style={{ ...transitionStyle, opacity: titleOpacity * (transitionStyle.opacity ?? 1), textAlign: "center", color: "#fff", fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
-        {subtitle && <div style={{ opacity: titleOpacity, marginTop: 28, color: "#d7e5fb", fontSize: 30, letterSpacing: 3, textShadow: "0 3px 20px #000" }}>{subtitle}</div>}
-      </AbsoluteFill>
-    </Sequence>}
-    {title && effectId === "lower-third" && <Sequence from={Math.max(0, Math.floor(fps * 1.5))} durationInFrames={Math.floor(fps * 5)}>
-      <LowerThird name={title} role={subtitle || style.name} />
-    </Sequence>}
-    {title && effectId === "caption-pop" && <Sequence from={Math.max(0, Math.floor(fps * 1.5))} durationInFrames={Math.floor(fps * 3)}><CaptionPop text={title} /></Sequence>}
-    {title && effectId === "local-glitch-text" && <Sequence from={Math.max(0, Math.floor(fps * 0.5))} durationInFrames={120}><GlitchText {...defaultGlitchTextProps} text={title} backgroundColor="transparent" fontSize={96} duration={4} /></Sequence>}
-    {title && effectId === "local-kinetic-word-stack" && <Sequence from={Math.max(0, Math.floor(fps * 0.5))} durationInFrames={120}><KineticWordStack {...defaultKineticWordStackProps} words={title.split(/\s+/)} backgroundColor="transparent" textColor="#ffffff" /></Sequence>}
-    {title && effectId === "local-lower-third-glass-card" && <Sequence from={Math.max(0, Math.floor(fps * 1.5))} durationInFrames={120}><LowerThirdGlassCard {...defaultLowerThirdGlassCardProps} backgroundColor="transparent" nameText={title} titleText={subtitle || style.name} /></Sequence>}
-    {captions.map((cue, index) => <Sequence key={index} from={Math.max(0, cue.startFrame)} durationInFrames={Math.max(1, cue.endFrame - cue.startFrame)}>
-      <CaptionPop text={cue.text} />
-    </Sequence>)}
-    {audioPath && <Audio src={staticFile(audioPath)} volume={0.32} />}
-  </AbsoluteFill>;
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#080b12", fontFamily, overflow: "hidden", perspective: 1200 }}>
+      {transitionFrames > 0 ? (
+        <TransitionSeries>
+          <TransitionSeries.Sequence durationInFrames={firstDuration}>{firstScene}</TransitionSeries.Sequence>
+          <TransitionSeries.Transition presentation={transitionPresentation} timing={transitionTiming} />
+          <TransitionSeries.Sequence durationInFrames={secondDuration}>{secondScene}</TransitionSeries.Sequence>
+        </TransitionSeries>
+      ) : firstScene}
+      {title && !usesImportedTypography && <Sequence from={0} durationInFrames={Math.min(180, totalSourceFrames)}>
+        <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 100, pointerEvents: "none" }}>
+          <div style={{ opacity: titleOpacity, transform: `translateY(${titleY}px)`, textAlign: "center", color: "#fff", fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
+          {subtitle && <div style={{ opacity: titleOpacity, marginTop: 28, color: "#d7e5fb", fontSize: 30, letterSpacing: 3, textShadow: "0 3px 20px #000" }}>{subtitle}</div>}
+        </AbsoluteFill>
+      </Sequence>}
+      {title && effectId === "lower-third" && <Sequence from={Math.min(Math.floor(fps * 1.5), totalSourceFrames - 1)} durationInFrames={Math.min(Math.floor(fps * 5), totalSourceFrames)}><LowerThird name={title} role={subtitle || style.name} /></Sequence>}
+      {title && effectId === "caption-pop" && <Sequence from={Math.min(Math.floor(fps * 1.5), totalSourceFrames - 1)} durationInFrames={Math.min(Math.floor(fps * 3), totalSourceFrames)}><CaptionPop text={title} /></Sequence>}
+      {title && effectId === "local-glitch-text" && <Sequence from={Math.min(Math.floor(fps * 0.5), totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}><GlitchText {...defaultGlitchTextProps} text={title} backgroundColor="transparent" fontSize={96} duration={4} /></Sequence>}
+      {title && effectId === "local-kinetic-word-stack" && <Sequence from={Math.min(Math.floor(fps * 0.5), totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}><KineticWordStack {...defaultKineticWordStackProps} words={title.split(/\s+/)} backgroundColor="transparent" textColor="#ffffff" /></Sequence>}
+      {title && effectId === "local-lower-third-glass-card" && <Sequence from={Math.min(Math.floor(fps * 1.5), totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}><LowerThirdGlassCard {...defaultLowerThirdGlassCardProps} backgroundColor="transparent" nameText={title} titleText={subtitle || style.name} /></Sequence>}
+      {captions.map((cue, index) => <Sequence key={index} from={Math.max(0, cue.startFrame)} durationInFrames={Math.max(1, cue.endFrame - cue.startFrame)}><CaptionPop text={cue.text} /></Sequence>)}
+      {audioPath && <Audio src={staticFile(audioPath)} volume={0.32} />}
+    </AbsoluteFill>
+  );
 };
