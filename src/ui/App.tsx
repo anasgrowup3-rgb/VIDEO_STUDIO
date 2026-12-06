@@ -11,6 +11,7 @@ type MediaAnalysis = { sceneChanges: Array<{ timeSeconds: number }>; silences: A
 type OpusStats = { motions: number; styles: number; transitions: number; recipes: number; total: number };
 type OpusMotion = { kind: "motion"; id: string; score: number; why: string[]; overlay?: boolean; overlayProps?: Record<string, unknown>; props?: Record<string, unknown>; title?: string; category?: string; };
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
+type StoredProject = { id: string; name: string; updatedAt: string };
 
 const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
 const OUTPUT_SIZES: Record<string, [number, number]> = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
@@ -67,6 +68,15 @@ export const App: React.FC = () => {
   const [jobId, setJobId] = useState("");
   const [job, setJob] = useState<RenderJob | null>(null);
   const [health, setHealth] = useState<"checking" | "ready" | "warning">("checking");
+  const [savedProjects, setSavedProjects] = useState<StoredProject[]>([]);
+  const [activeProjectId, setActiveProjectId] = useState("");
+  const [savingProject, setSavingProject] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/projects").then((response) => response.json()).then((data) => {
+      setSavedProjects(Array.isArray(data.projects) ? data.projects : []);
+    }).catch(() => setSavedProjects([]));
+  }, []);
 
   useEffect(() => {
     fetch("/api/health").then((r) => r.json()).then((data) => {
@@ -115,6 +125,69 @@ export const App: React.FC = () => {
   }), [asset, trimEnd, trimStart, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText, opusPreviewPath, opusMode]);
   type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
   const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
+
+  const saveCurrentProject = async () => {
+    setSavingProject(true);
+    setError("");
+    const data = {
+      asset, analysis, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
+      selectedAudioId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId,
+      selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode
+    };
+    try {
+      const response = await fetch(activeProjectId ? `/api/projects/${activeProjectId}` : "/api/projects", {
+        method: activeProjectId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: brief.projectTitle || "Untitled project", data })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Project could not be saved.");
+      const saved = result.project as { id: string; name: string; updatedAt: string };
+      setActiveProjectId(saved.id);
+      setSavedProjects((current) => [saved, ...current.filter((project) => project.id !== saved.id)]);
+      setSelectedResourceInfo(`Project saved: ${saved.name}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Project could not be saved.");
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const openSavedProject = async (id: string) => {
+    if (!id) { setActiveProjectId(""); return; }
+    setError("");
+    try {
+      const response = await fetch(`/api/projects/${id}`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Project could not be loaded.");
+      const data = result.project.data as Record<string, unknown>;
+      setActiveProjectId(id);
+      setAsset((data.asset as Asset | null) ?? null);
+      setAnalysis((data.analysis as MediaAnalysis | null) ?? null);
+      setBrief((data.brief as typeof defaults) ?? defaults);
+      setStyleId(typeof data.styleId === "string" ? data.styleId : "creator-fast-cut");
+      setTitle(typeof data.title === "string" ? data.title : "A story worth watching");
+      setSubtitle(typeof data.subtitle === "string" ? data.subtitle : "VIDEO STUDIO");
+      setCaptionText(typeof data.captionText === "string" ? data.captionText : "");
+      setTrimStart(typeof data.trimStart === "number" ? data.trimStart : 0);
+      setTrimEnd(typeof data.trimEnd === "number" ? data.trimEnd : 30);
+      setSelectedAudioId(typeof data.selectedAudioId === "string" ? data.selectedAudioId : "");
+      setSelectedAudioPath(typeof data.selectedAudioPath === "string" ? data.selectedAudioPath : "");
+      setSelectedFontId(typeof data.selectedFontId === "string" ? data.selectedFontId : "inter-bold");
+      setSelectedTransitionId(typeof data.selectedTransitionId === "string" ? data.selectedTransitionId : "remotion-fade");
+      setSelectedEffectId(typeof data.selectedEffectId === "string" ? data.selectedEffectId : "kinetic-title");
+      setSelectedTemplateId(typeof data.selectedTemplateId === "string" ? data.selectedTemplateId : "");
+      setSelectedOpusMotion((data.selectedOpusMotion as OpusMotion | null) ?? null);
+      setOpusPropsText(typeof data.opusPropsText === "string" ? data.opusPropsText : "{}");
+      setOpusMode(data.opusMode === "replace" ? "replace" : "overlay");
+      setPlan(null);
+      setJob(null);
+      setJobId("");
+      setSelectedResourceInfo("Project restored from local project storage.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Project could not be loaded.");
+    }
+  };
 
   const upload = async (file?: File) => {
     if (!file) return;
@@ -309,6 +382,11 @@ export const App: React.FC = () => {
       <div className="brand-mark">VS</div>
       <div className="brand-copy"><strong>VIDEO_STUDIO</strong><span>AI editing workspace</span></div>
       <div className="topbar-spacer" />
+      <select className="search-input" aria-label="Open saved project" value={activeProjectId} onChange={(event) => void openSavedProject(event.target.value)} style={{ maxWidth: 220 }}>
+        <option value="">New / unsaved project</option>
+        {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+      </select>
+      <button className="secondary-button" disabled={savingProject} onClick={() => void saveCurrentProject()}>{savingProject ? "Saving…" : "Save project"}</button>
       <div className={`system-status ${health}`}><i />{health === "ready" ? "Media engine ready" : health === "warning" ? "FFmpeg unavailable" : "Checking engine"}</div>
     </header>
 
