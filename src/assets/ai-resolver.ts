@@ -21,9 +21,10 @@ export function resolveResourcesForEdit(brief: Pick<EditBrief, "platform" | "goa
   const spatial = byCategory("3d");
   const fonts = byCategory("font");
   const chosenText = brief.captions === "none" ? textEffects.filter((resource) => resource.id !== "caption-pop") : textEffects;
-  const chosenAudio = brief.goal === "documentary" || brief.tone === "calm" ? audio.filter((resource) => resource.id.includes("ambient") || resource.id.includes("whoosh")) : audio;
+  const chosenAudio = brief.goal === "documentary" || brief.tone === "calm" ? audio.filter((resource) => resource.id.includes("ambient") || resource.id.includes("whoosh") || resource.id.includes("music")) : audio;
   return {
     fonts,
+    templates: byCategory("template"),
     transitions: brief.pacing === "fast" || brief.pacing === "dynamic" ? transitions : transitions.filter((resource) => resource.id !== "remotion-flip"),
     textEffects: chosenText,
     audio: chosenAudio,
