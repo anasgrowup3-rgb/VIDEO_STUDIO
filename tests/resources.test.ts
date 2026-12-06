@@ -4,6 +4,7 @@ import { FONT_CATALOG } from "../src/assets/fonts.js";
 import { STYLE_LIBRARY } from "../src/styles/library.js";
 import { TRANSITION_LIBRARY } from "../src/library/transitions.js";
 import { resolveResourceApplication } from "../src/assets/apply-resource.js";
+import { recommendResourcesForEdit } from "../src/assets/ai-resolver.js";
 
 describe("integrated resource library", () => {
   it("tracks bundled font faces and their license declarations", () => {
@@ -27,6 +28,13 @@ describe("integrated resource library", () => {
       const application = resolveResourceApplication(resource.id);
       if (resource.category === "template") expect(application).toMatchObject({ kind: "template", compositionId: resource.testComposition });
       if (resource.category === "audio") expect(application).toMatchObject({ kind: "audio" });
+    }
+  });
+  it("recommends concrete, executable resources for a short-form brief", () => {
+    const recommendation = recommendResourcesForEdit({ platform: "tiktok", goal: "promotion", tone: "energetic", pacing: "dynamic", captions: "karaoke", music: "licensed-library" });
+    expect(recommendation).toEqual({ fontId: "space-grotesk-variable", transitionId: "remotion-zoom-in-out", textEffectId: "local-kinetic-word-stack", audioId: "cc0-music-battle-loop", templateId: "rendercomp-social-reel" });
+    for (const id of [recommendation.fontId, recommendation.transitionId, recommendation.textEffectId, recommendation.audioId!, recommendation.templateId]) {
+      expect(() => resolveResourceApplication(id), id).not.toThrow();
     }
   });
   it("does not mislabel external catalogs as integrated resources", () => {
