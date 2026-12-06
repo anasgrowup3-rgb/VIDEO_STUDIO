@@ -186,10 +186,11 @@ export const App: React.FC = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not create edit plan");
       setPlan(data.plan);
+      if (!asset) setSelectedTemplateId(data.plan.recommendedTemplateId);
       setSelectedTransitionId(data.plan.recommendedTransitionId);
       setSelectedEffectId(data.plan.recommendedTextEffectId);
       setSelectedFontId(data.plan.recommendedFontId);
-      if (data.plan.recommendedAudioId) {
+      if (data.plan.recommendedAudioId && asset) {
         const audioResponse = await fetch("/api/resources/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resourceId: data.plan.recommendedAudioId }) });
         const audioData = await audioResponse.json();
         if (audioResponse.ok && audioData.application?.kind === "audio") {
