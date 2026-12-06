@@ -50,5 +50,6 @@ describe("Project Showcase source research", () => {
     expect(isPublicAddress("192.168.1.10")).toBe(false);
     expect(isPublicAddress("8.8.8.8")).toBe(true);
     expect(isPublicAddress("fd00::1")).toBe(false);
+    expect(isPublicAddress("::ffff:192.168.1.1")).toBe(false);
   });
 });

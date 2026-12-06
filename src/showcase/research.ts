@@ -1,7 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { request as httpsRequest } from "node:https";
-import type { LookupFunction } from "node:dns";
+import type { RequestOptions as HttpsRequestOptions } from "node:https";
 import { z } from "zod";
 
 export const ShowcaseResearchRequestSchema = z.object({
@@ -40,17 +40,18 @@ function privateAddress(address: string): boolean {
     return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || (a >= 224);
   }
   const lower = address.toLowerCase();
-  return lower === "::" || lower === "::1" || lower.startsWith("fc") || lower.startsWith("fd") || lower.startsWith("fe80:") || lower.startsWith("ff") || lower.startsWith("::ffff:127.") || lower.startsWith("::ffff:10.");
+  if (lower.startsWith("::ffff:")) { const mapped = lower.slice(7); if (isIP(mapped) === 4) return privateAddress(mapped); }
+  return lower === "::" || lower === "::1" || lower.startsWith("fc") || lower.startsWith("fd") || lower.startsWith("fe80:") || lower.startsWith("ff");
 }
 
 async function fetchHttpsHtml(input: URL, redirects = 0): Promise<string> {
-  if (input.protocol !== "https:" || input.username || input.password || redirects > 3) throw new Error("Only public HTTPS websites are supported.");
+  if (input.protocol !== "https:" || input.username || input.password || (input.port && input.port !== "443") || redirects > 3) throw new Error("Only public HTTPS websites on the standard port are supported.");
   const hostname = input.hostname.toLowerCase();
   if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || isIP(hostname) && privateAddress(hostname)) throw new Error("Private and local network addresses are blocked.");
   const addresses = await lookup(hostname, { all: true, verbatim: true });
   if (!addresses.length || addresses.some((entry) => privateAddress(entry.address))) throw new Error("Website resolves to a private or restricted network address.");
   const selected = addresses[0]!;
-  const pinnedLookup = (( _host: string, _options: unknown, callback: (error: NodeJS.ErrnoException | null, address: string, family: number) => void) => callback(null, selected.address, selected.family)) as LookupFunction;
+  const pinnedLookup = (( _host: string, _options: unknown, callback: (error: NodeJS.ErrnoException | null, address: string, family: number) => void) => callback(null, selected.address, selected.family)) as NonNullable<HttpsRequestOptions["lookup"]>;
   const response = await new Promise<{ status: number; location?: string; contentType: string; body: string }>((resolvePromise, reject) => {
     const req = httpsRequest({
       hostname, port: 443, path: `${input.pathname}${input.search}`, method: "GET",
