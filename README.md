@@ -4,7 +4,7 @@ Video editing and Project Showcase workspace built on TypeScript, React, Remotio
 
 ## Integrated resource library
 
-The runtime audit reports 307 local resource entries: 199 bundled, 5 generated, 94 integrated-code and 9 reference-only. These legacy labels are not the six-stage verification vocabulary. The searchable registry is in `src/assets/registry.ts`; deterministic resource matching is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
+The runtime audit reports 318 unique local registry resources across templates, transitions, text effects, fonts, audio, spatial assets, FrameJam, Onda and three original CC0 LUTs. Hook recipes are editorial guides and are counted separately. These legacy labels are not the six-stage verification vocabulary. The searchable registry is in `src/assets/registry.ts`; deterministic resource matching is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
 
 | Resource group | Integrated assets |
 |---|---|
@@ -16,9 +16,12 @@ The runtime audit reports 307 local resource entries: 199 bundled, 5 generated, 
 | Sound effects | 103 selected CC0 OGG sound effects, copied from a pinned source submodule only after checking its per-file manifest and CC0 declaration. |
 | Music | 2 CC0 OGG background loops plus 85 short CC0 Kenney musical cues/jingles, copied from pinned sources and SHA-256 indexed. The 85 cues are short stingers, not full-length background tracks. |
 | Original audio | 5 project-generated WAV cues: click, pop, impact, whoosh, ambient pulse. |
-| Style recipes | 20 executable editing recipes for documentary, creator short-form, product, travel, sports, podcast, fashion, gaming, food, corporate, real estate, beauty and more. |
+| Style recipes | Existing visual style recipes, plus 12 original hook/story recipes for opening hooks, curiosity, contrast, visual action, retention and endings. Hook recipes are editorial guidance, not executable media. |
+| LUTs | 3 original 9×9×9 CC0 .cube presets (Cinematic Neutral, Warm Film, Teal & Orange), applied by FFmpeg during final MP4 export. |
+| Onda | 2 verified Remotion effects: BlurReveal and CameraShake. |
+| Poly Haven | CC0 source catalog remains reference-only; no HDRI/glTF files are presented as integrated. |
 
-The deterministic resource resolver returns usable resources only; reference-only entries are never offered as already integrated. It now recommends a concrete font, transition, text effect, licensed CC0 music loop (when requested), and template for each brief. The chosen template composition is rendered as a muted opening segment and included in the final EditorVideo export; a dedicated integration smoke test verifies this end-to-end path. The external Remotion resource catalog, Poly Haven models/HDRIs, broader Kenney audio pack, Onda (70 components + 18 transitions), and Remotion Bits remain reference-only until individual assets are imported and checked.
+The deterministic resource resolver returns usable resources only; reference-only entries are never offered as already integrated. It now recommends a concrete font, transition, text effect, licensed CC0 music loop (when requested), and template for each brief. The chosen template composition is rendered as a muted opening segment and included in the final EditorVideo export; a dedicated integration smoke test verifies this end-to-end path. The external Remotion resource catalog, Poly Haven models/HDRIs, broader Kenney audio pack, additional Onda components/transitions, and Remotion Bits remain reference-only until individual assets are imported and checked.
 
 ## Extended motion catalog
 
@@ -95,7 +98,7 @@ Optional local speech transcription uses [whisper.cpp](https://github.com/ggml-o
 - `npm run assets:copy-cc0-music` — copy CC0 loops after SHA-256 verification.
 - `npm run assets:copy-kenney-jingles` — copy 85 CC0 music cues from the pinned Kenney pack.
 - `npm run assets:verify-audio` — ffprobe all copied audio files and check their SHA-256 manifests.
-- `npm run assets:audit` — report actual runtime resource counts, legacy integration statuses, required metadata gaps and duplicate IDs.
+- `npm run assets:audit` — report actual runtime resource counts, legacy integration statuses, required metadata gaps and duplicate IDs (including LUT category).\n- `npm run render:lut-smoke` — apply every bundled 3D LUT to MP4 and verify pixel changes against a matched ungraded encode.\n- `npm run render:real-footage-smoke` — render CC BY-SA real-world footage through the multi-track editor with title, caption, style, transition, Onda effect, separate ambience track and LUT; validate streams and decode with ffprobe/FFmpeg.
 - `npm run render:smoke`, `render:editor-smoke`, `render:timeline-smoke`, `render:showcase-smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:kenney-jingles-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
 - `npm run render:templates-smoke` — bundle once and render a still from each of the 50 upstream compositions.
 - `npm run render:template-apply-smoke` — render the `social-reel` composition, apply it as a real opening segment inside `EditorVideo`, and validate the resulting MP4.
