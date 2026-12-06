@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { mkdir, readdir, stat } from "node:fs/promises";
+import { mkdir, readdir, stat, unlink } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
@@ -97,6 +97,7 @@ app.post("/api/assets", upload.single("file"), async (req, res) => {
     const asset = await probeMedia(req.file.path, req.file.filename);
     res.status(201).json({ asset: { ...asset, url: `/uploads/${req.file.filename}`, path: `uploads/${req.file.filename}` } });
   } catch (error) {
+    await unlink(req.file.path).catch(() => undefined);
     res.status(422).json({ error: error instanceof Error ? error.message : "Could not inspect uploaded media." });
   }
 });
@@ -125,7 +126,9 @@ app.post("/api/render", async (req, res) => {
   const filename = basename(input.assetId);
   if (filename !== input.assetId) return res.status(400).json({ error: "Invalid asset identifier." });
   const sourcePath = join(UPLOAD_DIR, filename);
-  const sourceInfo = await probeMedia(sourcePath, filename);
+  let sourceInfo;
+  try { sourceInfo = await probeMedia(sourcePath, filename); }
+  catch { return res.status(404).json({ error: "Uploaded source media was not found or could not be inspected." }); }
   if (sourceInfo.kind !== "video") return res.status(400).json({ error: "The editor render currently requires a video source." });
   const trimStart = input.trimStartSeconds;
   const trimEnd = input.trimEndSeconds ?? sourceInfo.durationSeconds ?? 30;
@@ -167,7 +170,7 @@ app.post("/api/render", async (req, res) => {
     references: rawBrief.references ?? []
   });
   const brief = { ...briefBase, styleId: getStyle(input.styleId) ? input.styleId : briefBase.styleId, outputWidth, outputHeight, fps };
-  const plan = createEditPlan(brief, [sourceInfo]);
+  const plan = createEditPlan(brief, [{ ...sourceInfo, path: `uploads/${filename}` }]);
   const jobId = randomUUID();
   const outputLocation = join(OUTPUT_DIR, `${jobId}.mp4`);
   const inputProps: EditorVideoProps = {
