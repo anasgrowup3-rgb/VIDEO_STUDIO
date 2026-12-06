@@ -43,7 +43,7 @@ const jobs = new Map<string, Job>();
 let serveUrl = "";
 
 const RenderSchema = z.object({
-  assetId: z.string().min(1),
+  assetId: z.string().min(1).optional(),
   title: z.string().max(300).default(""),
   subtitle: z.string().max(300).default(""),
   styleId: z.string().default("cinematic-documentary"),
@@ -176,20 +176,23 @@ app.post("/api/render", async (req, res) => {
   const parsed = RenderSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid render request." });
   const input = parsed.data;
-  const filename = basename(input.assetId);
-  if (filename !== input.assetId) return res.status(400).json({ error: "Invalid asset identifier." });
-  const sourcePath = join(UPLOAD_DIR, filename);
-  let sourceInfo: Awaited<ReturnType<typeof probeMedia>>;
-  try { sourceInfo = await probeMedia(sourcePath, filename); }
-  catch { return res.status(404).json({ error: "Uploaded source media was not found or could not be inspected." }); }
-  if (sourceInfo.kind !== "video") return res.status(400).json({ error: "The editor render currently requires a video source." });
+  if (!input.assetId && !input.templateResourceId) return res.status(400).json({ error: "Upload a video or select a standalone template to render." });
+  const filename = input.assetId ? basename(input.assetId) : "";
+  if (input.assetId && filename !== input.assetId) return res.status(400).json({ error: "Invalid asset identifier." });
+  let sourceInfo: Awaited<ReturnType<typeof probeMedia>> | undefined;
+  if (filename) {
+    const sourcePath = join(UPLOAD_DIR, filename);
+    try { sourceInfo = await probeMedia(sourcePath, filename); }
+    catch { return res.status(404).json({ error: "Uploaded source media was not found or could not be inspected." }); }
+    if (sourceInfo.kind !== "video") return res.status(400).json({ error: "The editor render currently requires a video source." });
+  }
   const trimStart = input.trimStartSeconds;
-  const trimEnd = input.trimEndSeconds ?? sourceInfo.durationSeconds ?? 30;
-  if (trimStart >= trimEnd || (sourceInfo.durationSeconds && trimEnd > sourceInfo.durationSeconds + 0.05)) {
+  const trimEnd = input.trimEndSeconds ?? sourceInfo?.durationSeconds ?? 30;
+  if (sourceInfo && (trimStart >= trimEnd || (sourceInfo.durationSeconds && trimEnd > sourceInfo.durationSeconds + 0.05))) {
     return res.status(400).json({ error: "Trim range is outside the source clip." });
   }
   const [outputWidth, outputHeight] = dimensions[input.aspectRatio];
-  const fps = sourceInfo.fps && sourceInfo.fps > 0 ? Math.min(60, Math.max(24, Math.round(sourceInfo.fps))) : 30;
+  const fps = sourceInfo?.fps && sourceInfo.fps > 0 ? Math.min(60, Math.max(24, Math.round(sourceInfo.fps))) : 30;
   let audioPath = "";
   const fontApplication = resolveResourceApplication(input.fontResourceId);
   const transitionApplication = resolveResourceApplication(input.transitionResourceId);
@@ -223,11 +226,11 @@ app.post("/api/render", async (req, res) => {
     references: rawBrief.references ?? []
   });
   const brief = { ...briefBase, styleId: getStyle(input.styleId) ? input.styleId : briefBase.styleId, outputWidth, outputHeight, fps };
-  const plan = createEditPlan(brief, [{ ...sourceInfo, path: `uploads/${filename}` }], input.analysis);
+  const plan = createEditPlan(brief, sourceInfo ? [{ ...sourceInfo, path: `uploads/${filename}` }] : [], input.analysis);
   const jobId = randomUUID();
   const outputLocation = join(OUTPUT_DIR, `${jobId}.mp4`);
   const inputProps: EditorVideoProps = {
-    assetPath: `uploads/${filename}`,
+    assetPath: filename ? `uploads/${filename}` : "",
     durationSeconds: trimEnd - trimStart,
     outputWidth,
     outputHeight,
