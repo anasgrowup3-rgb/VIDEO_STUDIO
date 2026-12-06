@@ -36,7 +36,8 @@
     "test:media-integration": "tsx scripts/test-media-analysis.ts",
     "assets:opus-suggest": "node scripts/opus-motion-search.mjs",
     "render:opus-smoke": "tsx scripts/render-opus-smoke.ts",
-    "render:template-apply-smoke": "tsx scripts/render-template-apply-smoke.ts"
+    "render:template-apply-smoke": "tsx scripts/render-template-apply-smoke.ts",
+    "postinstall": "node scripts/patch-opus-package.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
@@ -59,7 +60,12 @@
     "@fontsource-variable/montserrat": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
     "@fontsource-variable/roboto": "5.3.0",
-    "opus-motion-library": "github:GovinduSasanka/opus-motion-library#7bde15aa904671fb0a1a06c2d88e7012dbab2069"
+    "opus-motion-library": "github:GovinduSasanka/opus-motion-library#7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/layout-utils": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
+    "@remotion/noise": "4.0.548",
+    "@remotion/paths": "4.0.548"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
