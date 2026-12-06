@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { copyFile, mkdir, readdir, stat, unlink } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rename, stat, unlink } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
@@ -12,6 +12,7 @@ import { resolveResourceApplication } from "../src/assets/apply-resource";
 import { findResources, RESOURCE_REGISTRY, type StudioResource } from "../src/assets/registry";
 import { getStyle } from "../src/styles/library";
 import { checkFfmpegAvailability, probeMedia } from "../src/media/probe";
+import { applyLutToVideo, LUT_PRESETS } from "../src/media/lut";
 import { detectSceneChanges, detectSilence } from "../src/media/analyze";
 import { checkWhisperAvailability, transcribeMedia } from "../src/media/transcribe";
 import type { MediaAnalysis } from "../src/domain";
@@ -66,6 +67,7 @@ const RenderSchema = z.object({
   fontResourceId: z.string().default("inter-bold"),
   transitionResourceId: z.string().default("remotion-fade"),
   effectResourceId: z.string().default("kinetic-title"),
+  lutId: z.enum(["none", "cinematic-neutral", "warm-film", "teal-orange"]).default("none"),
   templateResourceId: z.string().optional(),
   aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("16:9"),
   trimStartSeconds: z.number().min(0).default(0),
@@ -466,6 +468,7 @@ app.post("/api/render", async (req, res) => {
   void (async () => {
     const job = jobs.get(jobId)!;
     let templateOutputLocation: string | undefined;
+    let gradedOutputLocation: string | undefined;
     let templateBundleOutputLocation: string | undefined;
     try {
       job.status = "rendering";
@@ -526,6 +529,12 @@ app.post("/api/render", async (req, res) => {
         timeoutInMilliseconds: 120_000,
         onProgress: ({ progress }) => { job.progress = progress; }
       });
+      if (input.lutId !== "none") {
+        gradedOutputLocation = join(OUTPUT_DIR, jobId + ".graded.mp4");
+        await applyLutToVideo(outputLocation, gradedOutputLocation, LUT_PRESETS[input.lutId]);
+        await rename(gradedOutputLocation, outputLocation);
+        gradedOutputLocation = undefined;
+      }
       const outputInfo = await probeMedia(outputLocation, jobId);
       if (outputInfo.kind !== "video" || outputInfo.width !== outputWidth || outputInfo.height !== outputHeight) {
         throw new Error("Rendered output failed media validation.");
@@ -539,6 +548,7 @@ app.post("/api/render", async (req, res) => {
     } finally {
       if (templateOutputLocation) await unlink(templateOutputLocation).catch(() => undefined);
       if (templateBundleOutputLocation) await unlink(templateBundleOutputLocation).catch(() => undefined);
+      if (gradedOutputLocation) await unlink(gradedOutputLocation).catch(() => undefined);
     }
   })();
 });
