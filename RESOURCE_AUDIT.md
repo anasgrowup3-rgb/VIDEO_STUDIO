@@ -27,14 +27,14 @@ The registry audit checks unique IDs, required metadata and category counts. Ref
 - Coverage includes questions, curiosity/open loops, contrast, visual openings, action, storytelling, proof-first, three-beat retention and looped endings.
 - Each recipe contains opening copy, visual direction, a retention beat, an ending pattern and suitable use cases.
 - The editor Direction panel applies a selected recipe to the title, subtitle/visual direction and supporting caption/retention text.
-- Unit tests verify exactly 12 unique recipes, complete fields and category coverage. CI #476 passed the hook unit tests. Browser-level upload → edit → save → reopen automation is not currently present.
+- Unit tests verify exactly 12 unique recipes, complete fields and category coverage. CI #477 passed the exact-12 assertion and the recipe tests. Browser-level upload → edit → save → reopen automation is not currently present.
 - Recipes are editorial instructions and remain outside executable asset counts.
 
 ## LUTs
 
 Three original 9×9×9 3D LUTs are included in public/luts/: Cinematic Neutral, Warm Film and Teal & Orange. They are authored for this project and dedicated to CC0 1.0 in public/luts/README.md. The editor offers them in its resource picker and export controls. FFmpeg's lut3d filter grades the rendered MP4; live preview is explicitly labelled ungraded.
 
-CI #476 successfully rendered all three LUTs to 480×270, 2.00-second MP4s. For each preset, the first-frame hash differed from the matched ungraded encode and ffprobe validated output metadata. The real-footage test also confirmed an audio stream survives Warm Film export. CI #477 extends the three-preset LUT smoke test to include an AAC source track and requires ffprobe to confirm audio preservation for every LUT before registry status is promoted to VERIFIED.
+CI #477 successfully rendered all three LUTs to 480×270, 2.00-second MP4s. For every preset, the first-frame hash differed from the matched ungraded encode, ffprobe validated the MP4 metadata, and ffprobe confirmed the AAC audio stream was preserved. All three registry entries are VERIFIED.
 
 ## FrameJam
 
@@ -44,7 +44,7 @@ CI #476 successfully rendered all three LUTs to 480×270, 2.00-second MP4s. For 
 - Six upstream style.json guides are vendored in vendor/framejam/presets/.
 - Adapted into the existing style picker and searchable library. Applying a preset selects compatible bundled font, transition and title effect.
 - Actual EditorVideo treatments include color/temperature adjustment, letterbox bars, scanlines, HUD, paper texture, evidence vignette and title cards.
-- Six FrameJam and two Onda MP4 exports passed ffprobe in CI #476 against generated footage.
+- Six FrameJam and two Onda MP4 exports passed ffprobe in CI #477 against generated footage.
 
 ## Onda
 
@@ -52,7 +52,7 @@ CI #476 successfully rendered all three LUTs to 480×270, 2.00-second MP4s. For 
 - Pinned commit: 3c814051269597b31d350e931291940fdc6e604c
 - MIT license retained in vendor/onda/LICENSE.
 - BlurReveal and deterministic CameraShake are adapted as native Remotion components.
-- Two Onda MP4 exports passed ffprobe in CI #476.
+- Two Onda MP4 exports passed ffprobe in CI #477.
 
 ## Poly Haven decision
 
