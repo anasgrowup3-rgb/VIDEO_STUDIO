@@ -178,7 +178,7 @@ export const App: React.FC = () => {
         setSelectedResourceInfo(`Text effect applied: ${application.componentName}`);
       } else if (application.kind === "template") {
         setSelectedTemplateId(resource.id);
-        setSelectedResourceInfo(`Template composition available: ${application.compositionId}`);
+        setSelectedResourceInfo(`Template composition available (standalone template mode): ${application.compositionId}`);
       } else {
         setSelectedResourceInfo(`Component resolved: ${application.componentName ?? resource.name}`);
       }
@@ -232,7 +232,7 @@ export const App: React.FC = () => {
 
       <section className="center-panel">
         <div className="preview-header"><div><span className="eyebrow">LIVE COMPOSITION</span><h2>Editor preview</h2></div><span className="format-pill">{brief.aspectRatio}</span></div>
-        <div className="preview-frame">
+        <div className="preview-frame" style={{ aspectRatio: `${outputSize[0]} / ${outputSize[1]}` }}>
           <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, Math.ceil(previewProps.durationSeconds * previewProps.fps))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />
         </div>
         <div className="title-controls">
@@ -244,8 +244,8 @@ export const App: React.FC = () => {
           <div className="timeline-track"><div className="track-label">V1</div><div className="clip-block"><span>{asset ? asset.id : "No source clip"}</span><small>Video</small></div></div>
           <div className="timeline-track"><div className="track-label">A1</div><div className={`clip-block audio-clip ${selectedAudioId ? "" : "muted-clip"}`}><span>{selectedAudioId || "No audio resource selected"}</span><small>Audio</small></div></div>
           <div className="trim-controls">
-            <label>In <input type="number" min="0" step="0.1" value={trimStart} onChange={(e) => setTrimStart(Math.max(0, Number(e.target.value)))} /></label>
-            <label>Out <input type="number" min="0.1" step="0.1" value={trimEnd} onChange={(e) => setTrimEnd(Math.max(trimStart + 0.1, Number(e.target.value)))} /></label>
+            <label>In <input type="number" min="0" step="0.1" value={trimStart} onChange={(e) => setTrimStart(Math.min(trimEnd - 0.1, Math.max(0, Number(e.target.value))))} /></label>
+            <label>Out <input type="number" min="0.1" step="0.1" value={trimEnd} onChange={(e) => setTrimEnd(Math.min(asset?.durationSeconds ?? Infinity, Math.max(trimStart + 0.1, Number(e.target.value))))} /></label>
           </div>
         </div>
         <div className="render-bar">
