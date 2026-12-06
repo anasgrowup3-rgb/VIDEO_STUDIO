@@ -1,4 +1,4 @@
-import { FONT_CATALOG } from "./fonts.js";
+import { FONT_CATALOG } from "./fonts";
 
 export type ResourceStatus = "bundled" | "generated" | "integrated-code" | "reference-only" | "pending-verification";
 export type StudioResource = { id: string; name: string; category: "font" | "transition" | "text-effect" | "template" | "audio" | "3d"; status: ResourceStatus; license: string; source: string; apply: string; testComposition?: string };
