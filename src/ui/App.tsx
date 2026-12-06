@@ -235,7 +235,7 @@ export const App: React.FC = () => {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
-          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId,
+          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId, templateResourceId: selectedTemplateId || undefined,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
           captions: previewProps.captions, analysis,
           opusMotionId: selectedOpusMotion?.id, opusMotionProps, opusMotionMode: opusMode, opusMotionOpacity: 0.82,
