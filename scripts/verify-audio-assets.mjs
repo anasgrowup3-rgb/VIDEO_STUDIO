@@ -5,7 +5,8 @@ import { join } from "node:path";
 
 const manifests = [
   { path: "public/assets/audio/cc0/manifest.json", root: "public/assets/audio/cc0", expected: 103, kind: "SFX" },
-  { path: "public/assets/music/cc0/manifest.json", root: "public/assets/music/cc0", expected: 2, kind: "music" }
+  { path: "public/assets/music/cc0/manifest.json", root: "public/assets/music/cc0", expected: 2, kind: "music" },
+  { path: "public/assets/music/cc0/kenney-jingles/manifest.json", root: "public/assets/music/cc0/kenney-jingles", expected: 85, kind: "music jingles" }
 ];
 
 function probe(path) {
