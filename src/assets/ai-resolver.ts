@@ -49,3 +49,52 @@ export function recommendTemplateForEdit(brief: Pick<EditBrief, "platform" | "go
   if (!recommended) throw new Error(`No integrated template available for recommendation: ${preferredId}`);
   return recommended;
 }
+
+export function recommendTransitionForEdit(brief: Pick<EditBrief, "tone" | "pacing">): StudioResource {
+  const id = brief.pacing === "fast" || brief.pacing === "dynamic"
+    ? "remotion-push-cut"
+    : brief.tone === "cinematic" || brief.tone === "documentary"
+      ? "remotion-film-burn"
+      : brief.tone === "calm" || brief.tone === "emotional"
+        ? "remotion-fade"
+        : "remotion-slide";
+  const resource = RESOURCE_REGISTRY.find((item) => item.id === id && item.status === "integrated-code");
+  if (!resource) throw new Error(`No integrated transition available: ${id}`);
+  return resource;
+}
+
+export function recommendTextEffectForEdit(brief: Pick<EditBrief, "tone" | "captions">): StudioResource {
+  const id = brief.captions === "karaoke" || brief.captions === "burned-in"
+    ? "caption-pop"
+    : brief.tone === "energetic"
+      ? "local-kinetic-word-stack"
+      : brief.tone === "premium" || brief.tone === "documentary"
+        ? "local-lower-third-glass-card"
+        : "kinetic-title";
+  const resource = RESOURCE_REGISTRY.find((item) => item.id === id && item.status === "integrated-code");
+  if (!resource) throw new Error(`No integrated text effect available: ${id}`);
+  return resource;
+}
+
+export function recommendFontForEdit(brief: Pick<EditBrief, "tone">): StudioResource {
+  const id = brief.tone === "premium"
+    ? "manrope-variable"
+    : brief.tone === "energetic" || brief.tone === "playful"
+      ? "space-grotesk-variable"
+      : brief.tone === "cinematic" || brief.tone === "documentary" || brief.tone === "emotional"
+        ? "playfair-display-variable"
+        : brief.tone === "calm"
+          ? "lora-variable"
+          : "inter-variable";
+  const resource = RESOURCE_REGISTRY.find((item) => item.id === id && item.status === "bundled");
+  if (!resource) throw new Error(`No bundled font available: ${id}`);
+  return resource;
+}
+
+export function recommendAudioForEdit(brief: Pick<EditBrief, "music" | "tone" | "goal">): StudioResource | null {
+  if (brief.music === "none") return null;
+  const id = brief.tone === "calm" || brief.tone === "documentary" || brief.goal === "documentary"
+    ? "audio-ambient-pulse"
+    : "cc0-music-menu-loop";
+  return RESOURCE_REGISTRY.find((item) => item.id === id && item.status !== "reference-only") ?? null;
+}
