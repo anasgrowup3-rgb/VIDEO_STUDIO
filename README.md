@@ -4,7 +4,7 @@ AI-assisted video editing workspace built on TypeScript, React, Remotion and FFm
 
 ## Integrated resource library
 
-The searchable registry currently contains 305 resource entries (298 executable assets/components and 7 reference-only entries). The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
+The searchable registry currently contains 307 resource entries (298 executable assets/components and 9 reference-only entries). The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
 
 | Resource group | Integrated assets |
 |---|---|
@@ -18,22 +18,22 @@ The searchable registry currently contains 305 resource entries (298 executable 
 | Original audio | 5 project-generated WAV cues: click, pop, impact, whoosh, ambient pulse. |
 | Style recipes | 20 executable editing recipes for documentary, creator short-form, product, travel, sports, podcast, fashion, gaming, food, corporate, real estate, beauty and more. |
 
-The AI resolver returns usable resources only; reference-only entries are never offered as already integrated. It now recommends a concrete font, transition, text effect, licensed CC0 music loop (when requested), and template for each brief. The chosen template composition is rendered as a muted opening segment and included in the final EditorVideo export; a dedicated integration smoke test verifies this end-to-end path. The external Remotion resource catalog, Poly Haven models/HDRIs and the broader Kenney audio pack remain reference-only until individual assets are imported and checked.
+The AI resolver returns usable resources only; reference-only entries are never offered as already integrated. It now recommends a concrete font, transition, text effect, licensed CC0 music loop (when requested), and template for each brief. The chosen template composition is rendered as a muted opening segment and included in the final EditorVideo export; a dedicated integration smoke test verifies this end-to-end path. The external Remotion resource catalog, Poly Haven models/HDRIs, broader Kenney audio pack, Onda (70 components + 18 transitions), and Remotion Bits remain reference-only until individual assets are imported and checked.
 
 ## Extended AI motion catalog
 
-In addition to the 305-entry local resource registry, VIDEO_STUDIO installs the MIT-licensed Opus Motion Library as a Git dependency pinned to commit `7bde15aa904671fb0a1a06c2d88e7012dbab2069`. Counts are read from that exact package's machine-readable files at runtime:
+In addition to the 307-entry local resource registry, VIDEO_STUDIO installs the MIT-licensed Opus Motion Library as a Git dependency pinned to commit `7bde15aa904671fb0a1a06c2d88e7012dbab2069`. Counts are read from that exact package's machine-readable files at runtime:
 
 - 617 parameterised motions
 - 148 visual styles
 - 97 transitions
 - 33 ready-made recipes
 
-That is 895 entries in the pinned Opus catalog and 1,200 entries across the local and Opus catalogs before deduplication (some categories overlap conceptually). Search uses the upstream relevance suggester; the editor can inspect a motion's props and overlay capability, render it to MP4/WebM-alpha, and composite the rendered result into the final edit. The Opus render smoke command is included in CI; it must pass before all 617 motions should be described as render-verified.
+That is 895 entries in the pinned Opus catalog and 1,202 entries across the local and Opus catalogs before deduplication (some categories overlap conceptually). Search uses the upstream relevance suggester; the editor can inspect a motion's props and overlay capability, render it to MP4/WebM-alpha, and composite the rendered result into the final edit. The Opus render smoke command is included in CI; it must pass before all 617 motions should be described as render-verified.
 
 ## Pinned external sources
 
-- [RenderComp free Remotion templates](https://github.com/RenderComp/free-remotion-templates) — 50 MIT compositions, pinned in `vendor/rendercomp`.
+- [Onda Remotion components](https://github.com/degueba/onda) — 70 components + 18 transitions, MIT; reference-only pending import and per-component render tests.\n- [Remotion Bits](https://github.com/av/remotion-bits) — MIT component/utility library with charts, text, particles, transitions and 3D scenes; reference-only pending import and render tests.\n- [RenderComp free Remotion templates](https://github.com/RenderComp/free-remotion-templates) — 50 MIT compositions, pinned in `vendor/rendercomp`.
 - [Remotion Three template](https://github.com/remotion-dev/template-three) — MIT technique adapted for the Three.js scene; license retained.
 - [Barty-Bart CC0 sound effects library](https://github.com/Barty-Bart/motion-graphics) — selected OGG assets and source inventory pinned in `vendor/motion-graphics`.
 - [Two Simple Game Music Loops](https://opengameart.org/content/two-simple-game-music-loops) — CC0 menu and battle loops, pinned source in `vendor/super-bash-folds`.
