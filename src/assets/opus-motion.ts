@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { availableParallelism } from "node:os";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -103,6 +104,7 @@ export async function renderOpusMotion(input: {
     "--format", input.format,
     "--fps", String(input.fps),
     "--frames", String(input.frames),
+    "--concurrency", String(Math.max(1, Math.min(4, availableParallelism()))),
     "--out", outputPath
   ];
   if (input.style) args.push("--style", input.style);
