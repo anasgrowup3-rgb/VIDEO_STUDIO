@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { resolveResourcesForEdit, searchApplicableResources } from "../src/assets/ai-resolver.js";
+
+const brief = {
+  platform: "tiktok" as const, goal: "promotion" as const, tone: "energetic" as const,
+  pacing: "dynamic" as const, captions: "karaoke" as const
+};
+
+describe("AI resource resolver", () => {
+  it("returns usable fonts, transitions, text effects and generated audio", () => {
+    const bundle = resolveResourcesForEdit(brief);
+    expect(bundle.fonts.length).toBeGreaterThan(0);
+    expect(bundle.transitions.some((item) => item.id === "remotion-fade")).toBe(true);
+    expect(bundle.textEffects.some((item) => item.id === "caption-pop")).toBe(true);
+    expect(bundle.audio.some((item) => item.id === "audio-whoosh")).toBe(true);
+  });
+  it("does not offer unintegrated external assets as applicable resources", () => {
+    expect(searchApplicableResources("polyhaven")).toHaveLength(0);
+  });
+});
