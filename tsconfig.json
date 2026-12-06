@@ -21,7 +21,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "tests/**/*.ts",
-    "vendor/**/*.ts",
-    "vendor/**/*.tsx"
+    "vendor/rendercomp/**/*.ts",
+    "vendor/rendercomp/**/*.tsx"
   ]
 }
