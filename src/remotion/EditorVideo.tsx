@@ -45,13 +45,27 @@ const TimelineVideoClip: React.FC<{ clip: TimelineClip; transitionId: string; fo
   const from = 1 - enter;
   const transitionStyle: React.CSSProperties = (() => {
     switch (transitionId) {
+      case "remotion-fade": return { opacity: clip.opacity * progress };
       case "remotion-slide": return { opacity: clip.opacity * progress, transform: "translateX(" + from * 90 + "px)" };
       case "remotion-wipe": return { opacity: clip.opacity, clipPath: "inset(0 " + from * 100 + "% 0 0)" };
+      case "remotion-flip": return { opacity: clip.opacity * progress, transform: "perspective(900px) rotateY(" + from * 85 + "deg)" };
+      case "remotion-clock-wipe": return { opacity: clip.opacity, maskImage: "conic-gradient(#000 0deg " + enter * 360 + "deg, transparent " + enter * 360 + "deg)", WebkitMaskImage: "conic-gradient(#000 0deg " + enter * 360 + "deg, transparent " + enter * 360 + "deg)" };
+      case "remotion-iris": return { opacity: clip.opacity, clipPath: "circle(" + enter * 78 + "% at 50% 50%)" };
+      case "remotion-cube": return { opacity: clip.opacity * progress, transform: "translateX(" + from * 90 + "px) rotateY(" + from * 70 + "deg)" };
+      case "remotion-dissolve": return { opacity: clip.opacity * progress, filter: footageFilter + " blur(" + from * 14 + "px)" };
       case "remotion-zoom-in-out": return { opacity: clip.opacity * progress, transform: "scale(" + (1.12 - enter * 0.12) + ")" };
+      case "remotion-cross-zoom": return { opacity: clip.opacity * progress, transform: "scale(" + (1.5 - enter * 0.5) + ")" };
+      case "remotion-linear-blur": return { opacity: clip.opacity * progress, filter: footageFilter + " blur(" + from * 18 + "px)" };
+      case "remotion-blur-slide": return { opacity: clip.opacity * progress, filter: footageFilter + " blur(" + from * 16 + "px)", transform: "translateX(" + from * 120 + "px)" };
       case "remotion-film-burn": return { opacity: clip.opacity * progress, filter: footageFilter + " brightness(" + (0.72 + enter * 0.28) + ") saturate(" + (1.35 - from * 0.35) + ")" };
-      case "remotion-dissolve":
-      case "remotion-fade":
-      default: return { opacity: clip.opacity * progress, filter: transitionId === "remotion-dissolve" ? footageFilter + " blur(" + from * 5 + "px)" : footageFilter };
+      case "remotion-ripple": return { opacity: clip.opacity * progress, filter: footageFilter + " blur(" + from * 5 + "px)", transform: "skewX(" + Math.sin(frame / 2) * from * 8 + "deg)" };
+      case "remotion-swap": return { opacity: clip.opacity * progress, transform: "perspective(900px) rotateY(" + from * 90 + "deg)" };
+      case "remotion-push-cut": return { opacity: clip.opacity * progress, transform: "translateX(" + from * 260 + "px)" };
+      case "remotion-dreamy-zoom": return { opacity: clip.opacity * progress, filter: footageFilter + " blur(" + from * 12 + "px)", transform: "scale(" + (1.25 - enter * 0.25) + ") rotate(" + from * -3 + "deg)" };
+      case "remotion-book-flip": return { opacity: clip.opacity * progress, transformOrigin: "left center", transform: "rotateY(" + from * -88 + "deg)" };
+      case "remotion-crosswarp": return { opacity: clip.opacity * progress, transform: "skewX(" + from * 24 + "deg) scale(" + (1 + from * 0.12) + ")" };
+      case "remotion-zoom-blur": return { opacity: clip.opacity * progress, filter: footageFilter + " blur(" + from * 15 + "px)", transform: "scale(" + (1.5 - enter * 0.5) + ")" };
+      default: return { opacity: clip.opacity * progress };
     }
   })();
   return <Video src={staticFile("uploads/" + clip.assetId)} startFrom={clip.sourceStartFrame} endAt={clip.sourceStartFrame + Math.ceil(clip.durationFrames * clip.playbackRate)} playbackRate={clip.playbackRate} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: clip.opacity, filter: footageFilter, ...transitionStyle }} />;
