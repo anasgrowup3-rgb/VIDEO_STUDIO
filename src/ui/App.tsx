@@ -6,7 +6,7 @@ import { STYLE_LIBRARY } from "../styles/library";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
-type Plan = { recommendedTemplateId: string; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
+type Plan = { recommendedTemplateId: string; recommendedTransitionId: string; recommendedTextEffectId: string; recommendedFontId: string; recommendedAudioId: string | null; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
 type MediaAnalysis = { sceneChanges: Array<{ timeSeconds: number }>; silences: Array<{ startSeconds: number; endSeconds: number }>; analyzedAt: string; engine: "FFmpeg" };
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
 
@@ -153,7 +153,20 @@ export const App: React.FC = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not create edit plan");
       setPlan(data.plan);
-      setSelectedTemplateId((current) => current || data.plan.recommendedTemplateId);
+      setSelectedTransitionId(data.plan.recommendedTransitionId);
+      setSelectedEffectId(data.plan.recommendedTextEffectId);
+      setSelectedFontId(data.plan.recommendedFontId);
+      if (data.plan.recommendedAudioId) {
+        const audioResponse = await fetch("/api/resources/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resourceId: data.plan.recommendedAudioId }) });
+        const audioData = await audioResponse.json();
+        if (audioResponse.ok && audioData.application?.kind === "audio") {
+          setSelectedAudioId(data.plan.recommendedAudioId);
+          setSelectedAudioPath(audioData.application.assetPath);
+        }
+      } else {
+        setSelectedAudioId("");
+        setSelectedAudioPath("");
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not create edit plan");
     }
@@ -168,7 +181,7 @@ export const App: React.FC = () => {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
-          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId,
+          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId, templateResourceId: selectedTemplateId || undefined,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
           captions: previewProps.captions, analysis,
           brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)) }
@@ -286,7 +299,7 @@ export const App: React.FC = () => {
         </div>
         {job?.status === "completed" && job.url && <div className="render-result"><div className="result-heading"><strong>Rendered output</strong><a href={job.url} download>Download MP4 ↗</a></div><video controls src={job.url} /></div>}
         {job?.status === "failed" && <div className="error-banner">{job.error}</div>}
-        {plan && <div className="plan-summary"><span className="eyebrow">AI EDIT PLAN</span><strong>Recommended template: {plan.recommendedTemplateId}</strong>{selectedTemplateId && <small>Selected composition: {selectedTemplateId}</small>}<small>{plan.steps.length} editing steps · {Object.values(plan.resources).flat().length} resources available</small></div>}
+        {plan && <div className="plan-summary"><span className="eyebrow">AI EDIT PLAN</span><strong>Recommended template: {plan.recommendedTemplateId}</strong>{selectedTemplateId && <small>Selected composition: {selectedTemplateId}</small>}<small>{plan.steps.length} editing steps · {Object.values(plan.resources).flat().length} resources available</small><small>AI selected: {plan.recommendedTransitionId}, {plan.recommendedTextEffectId}, {plan.recommendedFontId}{plan.recommendedAudioId ? `, ${plan.recommendedAudioId}` : ""}</small></div>}
       </section>
 
       <aside className="right-panel panel">
