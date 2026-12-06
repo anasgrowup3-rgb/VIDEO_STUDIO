@@ -15,7 +15,7 @@ import { checkFfmpegAvailability, probeMedia } from "../src/media/probe";
 import { detectSceneChanges, detectSilence } from "../src/media/analyze";
 import type { MediaAnalysis } from "../src/domain";
 import type { EditorVideoProps } from "../src/remotion/EditorVideo";
-import { getOpusMotionInfo, renderOpusMotion, searchOpusMotions } from "../src/assets/opus-motion";
+import { getOpusMotionInfo, getOpusMotionStats, renderOpusMotion, searchOpusMotions } from "../src/assets/opus-motion";
 
 const PORT = Number(process.env.PORT ?? 3001);
 const PUBLIC_DIR = resolve("public");
@@ -83,7 +83,7 @@ app.get("/api/resources/opus", async (req, res) => {
     const query = String(req.query.query ?? "");
     const limit = Number(req.query.limit ?? 12);
     const results = await searchOpusMotions(query, limit);
-    res.json({ source: "Opus Motion Library", total: results.length, results });
+    res.json({ source: "Opus Motion Library", total: results.length, stats: getOpusMotionStats(), results });
   } catch (error) {
     res.status(422).json({ error: error instanceof Error ? error.message : "Opus Motion search failed." });
   }
@@ -95,7 +95,8 @@ app.get("/api/resources", (req, res) => {
   const categories = ["font", "template", "transition", "text-effect", "audio", "3d"];
   const category = categories.includes(requested) ? requested as StudioResource["category"] : undefined;
   const resources = findResources(query, category);
-  res.json({ total: resources.length, librarySize: RESOURCE_REGISTRY.length, resources });
+  const opusStats = getOpusMotionStats();
+  res.json({ total: resources.length, librarySize: RESOURCE_REGISTRY.length + opusStats.total, localLibrarySize: RESOURCE_REGISTRY.length, opusStats, resources });
 });
 
 app.post("/api/resources/apply", (req, res) => {
