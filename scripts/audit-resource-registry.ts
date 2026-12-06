@@ -20,7 +20,7 @@ const directCategoryCounts = Object.fromEntries(
 );
 const fontEntries = [...fontSource.matchAll(/\{\s*id:\s*"([^"]+)"[^}]*\}/g)].map((match) => match[0]);
 const fontIds = fontEntries.map((entry) => entry.match(/id:\s*"([^"]+)"/)?.[1] ?? "");
-const fontStatusCounts = { bundled: fontEntries.filter((entry) => /status:\s*"bundled"/.test(entry)).length };
+const fontStatusCounts: Record<string, number> = { bundled: fontEntries.filter((entry) => /status:\s*"bundled"/.test(entry)).length };
 const resources = [...CC0_AUDIO_RESOURCES, ...KENNEY_JINGLE_RESOURCES];
 const catalogStatusCounts = Object.fromEntries(
   ["bundled", "generated", "integrated-code", "reference-only", "pending-verification"].map((status) => [
