@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Video, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { getStyle } from "../styles/library";
-import type { Timeline } from "../timeline/model";
+import type { Timeline, TimelineClip } from "../timeline/model";
 import { CaptionPop } from "./effects/TextEffects";
 import { OndaBlurReveal } from "./effects/OndaBlurReveal";
 import { OndaCameraShake } from "./effects/OndaCameraShake";
@@ -36,6 +36,26 @@ export type EditorVideoProps = {
   templateDurationFrames?: number;
 };
 
+const TimelineVideoClip: React.FC<{ clip: TimelineClip; transitionId: string; footageFilter: string }> = ({ clip, transitionId, footageFilter }) => {
+  const frame = useCurrentFrame();
+  const transitionFrames = Math.min(18, Math.max(4, Math.floor(clip.durationFrames / 4)));
+  const enter = interpolate(frame, [0, transitionFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const leave = interpolate(frame, [clip.durationFrames - transitionFrames, clip.durationFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const progress = Math.min(enter, leave);
+  const from = 1 - enter;
+  const transitionStyle: React.CSSProperties = (() => {
+    switch (transitionId) {
+      case "remotion-slide": return { opacity: progress, transform: "translateX(" + from * 90 + "px)" };
+      case "remotion-wipe": return { opacity: clip.opacity, clipPath: "inset(0 " + from * 100 + "% 0 0)" };
+      case "remotion-zoom-in-out": return { opacity: progress, transform: "scale(" + (1.12 - enter * 0.12) + ")" };
+      case "remotion-film-burn": return { opacity: progress, filter: "brightness(" + (0.72 + enter * 0.28) + ") saturate(" + (1.35 - from * 0.35) + ")" };
+      case "remotion-dissolve":
+      case "remotion-fade":
+      default: return { opacity: progress, filter: transitionId === "remotion-dissolve" ? "blur(" + from * 5 + "px)" : undefined };
+    }
+  })();
+  return <Video src={staticFile("uploads/" + clip.assetId)} startFrom={clip.sourceStartFrame} endAt={clip.sourceStartFrame + Math.ceil(clip.durationFrames * clip.playbackRate)} playbackRate={clip.playbackRate} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: clip.opacity, filter: footageFilter, ...transitionStyle }} />;
+};
 export const EditorVideo: React.FC<EditorVideoProps> = ({
   assetPath, title, subtitle, styleId, audioPath, fontFamily, transitionId, effectId, trimStartFrame, trimEndFrame, captions,
   motionAssetPath = "", motionAssetMode = "overlay", motionAssetOpacity = 0.85, motionAssetLoop = false,
@@ -104,7 +124,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   return <AbsoluteFill style={{ backgroundColor: "#080b12", fontFamily, overflow: "hidden", perspective: 1200 }}>
     <OndaCameraShake active={effectId === "onda-camera-shake"} duration={24} intensity={4} seed={7}>
     {timeline && timelineVideoClips.length > 0
-      ? timelineVideoClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames} layout="none"><Video src={staticFile(`uploads/${clip.assetId}`)} startFrom={clip.sourceStartFrame} endAt={clip.sourceStartFrame + Math.ceil(clip.durationFrames * clip.playbackRate)} playbackRate={clip.playbackRate} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: clip.opacity, filter: footageFilter }} /></Sequence>)
+      ? timelineVideoClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames} layout="none"><TimelineVideoClip clip={clip} transitionId={transitionId} footageFilter={footageFilter} /></Sequence>)
       : motionAssetPath && motionAssetMode === "replace"
       ? <Video src={staticFile(motionAssetPath)} loop={motionAssetLoop} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       : assetPath
