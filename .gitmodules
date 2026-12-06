@@ -10,3 +10,6 @@
 [submodule "vendor/kenney-music-jingles"]
 	path = vendor/kenney-music-jingles
 	url = https://github.com/Boyquotes/kenney-music-jingles-for-godot.git
+[submodule "vendor/curvable-motion"]
+	path = vendor/curvable-motion
+	url = https://github.com/Curvable/motion.git
