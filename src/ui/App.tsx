@@ -6,7 +6,7 @@ import { STYLE_LIBRARY } from "../styles/library";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
-type Plan = { recommendedTemplateId: string; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
+type Plan = { recommendedTemplateId: string; recommendedResources: { fontId: string; transitionId: string; textEffectId: string; audioId?: string; templateId: string }; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
 type MediaAnalysis = { sceneChanges: Array<{ timeSeconds: number }>; silences: Array<{ startSeconds: number; endSeconds: number }>; analyzedAt: string; engine: "FFmpeg" };
 type OpusStats = { motions: number; styles: number; transitions: number; recipes: number; total: number };
 type OpusMotion = { kind: "motion"; id: string; score: number; why: string[]; overlay?: boolean; overlayProps?: Record<string, unknown>; props?: Record<string, unknown>; title?: string; category?: string; };
@@ -214,6 +214,16 @@ export const App: React.FC = () => {
       setOpusResults(data.opusSuggestions ?? []);
       setOpusStats(data.opusStats ?? null);
       setSelectedTemplateId((current) => current || data.plan.recommendedTemplateId);
+      setSelectedFontId(data.plan.recommendedResources.fontId);
+      setSelectedTransitionId(data.plan.recommendedResources.transitionId);
+      setSelectedEffectId(data.plan.recommendedResources.textEffectId);
+      if (data.plan.recommendedResources.audioId) {
+        const audioResource = resources.find((resource) => resource.id === data.plan.recommendedResources.audioId);
+        if (audioResource) await useResource(audioResource);
+      } else {
+        setSelectedAudioId("");
+        setSelectedAudioPath("");
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not create edit plan");
     }
