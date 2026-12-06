@@ -42,7 +42,8 @@
     "render:showcase-smoke": "tsx scripts/render-showcase-smoke.ts",
     "assets:audit": "tsx scripts/audit-resource-registry.ts",
     "render:resource-pack-smoke": "tsx scripts/render-resource-pack-smoke.ts",
-    "render:lut-smoke": "tsx scripts/render-lut-smoke.ts"
+    "render:lut-smoke": "tsx scripts/render-lut-smoke.ts",
+    "render:real-footage-smoke": "tsx scripts/render-real-footage-smoke.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
