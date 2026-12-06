@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { getHookRecipe, HOOK_RECIPES } from "../src/styles/hooks";
 
 describe("hook and storytelling recipe library", () => {
-  it("contains unique, actionable recipes across opening, retention and ending patterns", () => {
+  it("contains all twelve unique, actionable recipes across opening, retention and ending patterns", () => {
     const ids = HOOK_RECIPES.map((recipe) => recipe.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(HOOK_RECIPES.length).toBeGreaterThanOrEqual(10);
+    expect(HOOK_RECIPES).toHaveLength(12);
+    expect(new Set(ids).size).toBe(12);
     for (const recipe of HOOK_RECIPES) {
       expect(recipe.opening.trim().length).toBeGreaterThan(12);
       expect(recipe.visualDirection.trim().length).toBeGreaterThan(12);
