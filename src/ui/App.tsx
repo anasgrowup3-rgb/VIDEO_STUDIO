@@ -52,6 +52,7 @@ export const App: React.FC = () => {
   const [opusStats, setOpusStats] = useState<OpusStats | null>(null);
   const [opusSearching, setOpusSearching] = useState(false);
   const [selectedOpusMotion, setSelectedOpusMotion] = useState<OpusMotion | null>(null);
+  const [opusPreviewPath, setOpusPreviewPath] = useState("");
   const [opusPropsText, setOpusPropsText] = useState("{}");
   const [opusMode, setOpusMode] = useState<"overlay" | "replace">("overlay");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
@@ -109,8 +110,9 @@ export const App: React.FC = () => {
   const previewProps = useMemo<EditorVideoProps>(() => ({
     assetPath: asset?.path ?? "", durationSeconds: Math.max(1, trimEnd - trimStart), outputWidth: outputSize[0], outputHeight: outputSize[1], fps: 30,
     title, subtitle, styleId, audioPath: selectedAudioPath, fontFamily: FONT_CATALOG.find((font) => font.id === selectedFontId)?.family ?? "Inter",
-    transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: captionText.trim() ? [{ text: captionText.trim(), startFrame: 30, endFrame: Math.max(1, Math.floor((trimEnd - trimStart) * 30)) }] : []
-  }), [asset, trimEnd, trimStart, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText]);
+    transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: captionText.trim() ? [{ text: captionText.trim(), startFrame: 30, endFrame: Math.max(1, Math.floor((trimEnd - trimStart) * 30)) }] : [],
+    motionAssetPath: opusPreviewPath, motionAssetMode: opusMode, motionAssetOpacity: 0.82, motionAssetLoop: false
+  }), [asset, trimEnd, trimStart, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText, opusPreviewPath, opusMode]);
   type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
   const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
 
@@ -170,14 +172,35 @@ export const App: React.FC = () => {
     }
   };
 
-  const chooseOpusMotion = (motion: OpusMotion) => {
-    setSelectedOpusMotion(motion);
-    setOpusPropsText(JSON.stringify(motion.props ?? {}, null, 2));
-    setOpusMode(motion.overlay ? "overlay" : "replace");
-    setSelectedResourceInfo(`Opus Motion selected: ${motion.id} · ${motion.overlay ? "transparent overlay" : "full-frame scene"}`);
+  const renderOpusPreview = async (motion: OpusMotion, propsText: string, mode: "overlay" | "replace") => {
+    setOpusPreviewPath("");
+    try {
+      const parsedProps: unknown = JSON.parse(propsText);
+      if (!parsedProps || typeof parsedProps !== "object" || Array.isArray(parsedProps)) throw new Error("Motion parameters must be a JSON object.");
+      if (mode === "overlay" && !motion.overlay) throw new Error("This motion is not transparent-overlay capable.");
+      const response = await fetch("/api/resources/opus/preview", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: motion.id, props: parsedProps, mode, aspectRatio: brief.aspectRatio })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Motion preview failed.");
+      setOpusPreviewPath(data.assetPath);
+      setSelectedResourceInfo(`Rendered preview: ${motion.id} · ${data.durationSeconds}s`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Motion preview failed.");
+    }
   };
 
-  const createPlan = async () => {
+  const chooseOpusMotion = (motion: OpusMotion) => {
+    setSelectedOpusMotion(motion);
+    const propsText = JSON.stringify(motion.props ?? {}, null, 2);
+    const mode = motion.overlay ? "overlay" : "replace";
+    setOpusPropsText(propsText);
+    setOpusMode(mode);
+    setSelectedResourceInfo(`Opus Motion selected: ${motion.id} · ${motion.overlay ? "transparent overlay" : "full-frame scene"}`);
+    void renderOpusPreview(motion, propsText, mode);
+  };
+
     setError("");
     try {
       const response = await fetch("/api/plans", {
@@ -362,7 +385,8 @@ export const App: React.FC = () => {
             <strong>Applied motion: {selectedOpusMotion.id}</strong>
             <label className="field-label">Layer mode<select value={opusMode} onChange={(e) => setOpusMode(e.target.value as "overlay" | "replace")}><option value="overlay" disabled={!selectedOpusMotion.overlay}>Transparent overlay</option><option value="replace">Full-frame scene</option></select></label>
             <label className="field-label">Motion parameters (JSON)<textarea rows={5} value={opusPropsText} onChange={(e) => setOpusPropsText(e.target.value)} /></label>
-            <button className="secondary-button full" onClick={() => { setSelectedOpusMotion(null); setOpusPropsText("{}"); }}>Remove motion layer</button>
+            <button className="secondary-button full" onClick={() => void renderOpusPreview(selectedOpusMotion, opusPropsText, opusMode)}>Refresh rendered preview</button>
+            <button className="secondary-button full" onClick={() => { setSelectedOpusMotion(null); setOpusPreviewPath(""); setOpusPropsText("{}"); }}>Remove motion layer</button>
           </div>}
         </section>
         <div className="resource-list">
