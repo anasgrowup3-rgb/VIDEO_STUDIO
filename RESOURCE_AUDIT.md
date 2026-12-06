@@ -27,11 +27,14 @@ The registry audit checks unique IDs, required metadata and category counts. Ref
 - Coverage includes questions, curiosity/open loops, contrast, visual openings, action, storytelling, proof-first, three-beat retention and looped endings.
 - Each recipe contains opening copy, visual direction, a retention beat, an ending pattern and suitable use cases.
 - The editor Direction panel applies a selected recipe to the title, subtitle/visual direction and supporting caption/retention text.
+- Unit coverage validates recipe uniqueness, required editorial fields and category coverage. Browser-level upload → edit → save → reopen automation is not currently present.
 - Recipes are editorial instructions and remain outside executable asset counts.
 
 ## LUTs
 
-Three original 9×9×9 3D LUTs are included in `public/luts/`: Cinematic Neutral, Warm Film and Teal & Orange. They are authored for this project and dedicated to CC0 1.0 in `public/luts/README.md`. The editor offers them in its resource picker and export controls. FFmpeg's `lut3d` filter grades the rendered MP4; live preview is explicitly labelled ungraded. CI's `render:lut-smoke` compares each graded frame with a matched ungraded encode and validates MP4 metadata with ffprobe. Status is INTEGRATED until that CI test passes.
+Three original 9×9×9 3D LUTs are included in `public/luts/`: Cinematic Neutral, Warm Film and Teal & Orange. They are authored for this project and dedicated to CC0 1.0 in `public/luts/README.md`. The editor offers them in its resource picker and export controls. FFmpeg's `lut3d` filter grades the rendered MP4; live preview is explicitly labelled ungraded.
+
+Verification status: INTEGRATED, not yet VERIFIED. CI #475 stopped at the resource-registry unit assertion before the LUT render step could execute. The dedicated `render:lut-smoke` must pass for all three presets before status is promoted.
 
 ## FrameJam
 

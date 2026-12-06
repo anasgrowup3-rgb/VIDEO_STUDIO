@@ -9,8 +9,8 @@ Updated: 2026-12-06
 | Opus Motion Library | MIT; pinned `7bde15aa904671fb0a1a06c2d88e7012dbab2069` | 617 motions, 148 styles, 97 transitions, 33 recipes; representative render smoke | INTEGRATED; representative CI smoke-tested |
 | FrameJam | MIT; pinned `bc45364aff90ba931d350e931291940fdc6e604c` | Six style manifests adapted to Style Picker and EditorVideo | VERIFIED; six MP4 renders + ffprobe in CI #435 |
 | Onda | MIT; pinned `3c814051269597b31fee1603bef7ccfb93d091b6` | BlurReveal title entrance and deterministic CameraShake in EditorVideo | VERIFIED; two MP4 renders + ffprobe in CI #435 |
-| VIDEO_STUDIO LUT presets | Original project-authored LUTs; CC0 1.0 | Three 9×9×9 .cube files; FFmpeg lut3d post-render grading; UI resource picker and export control | INTEGRATED; dedicated pixel-difference MP4 CI test added, awaiting run result |
-| Hook recipes | Original project editorial content | 12 opening/retention/ending patterns connected to Direction controls | INTEGRATED; unit tests added, awaiting CI result |
+| VIDEO_STUDIO LUT presets | Original project-authored LUTs; CC0 1.0 | Three 9×9×9 .cube files; FFmpeg lut3d post-render grading; UI resource picker and export control | INTEGRATED; CI #475 failed before the LUT render step; rerun required |
+| Hook recipes | Original project editorial content | 12 opening/retention/ending patterns connected to Direction controls | INTEGRATED; hook-library unit tests passed in CI #475; editor/browser workflow not yet E2E-verified |
 | Poly Haven | Assets CC0; live API requires unique User-Agent and visible credit | Existing ThreeDScene lacks HDRI and glTF model loader; no imported asset would be executable yet | DISCOVERED / reference-only; intentionally not bundled |
 | whisper.cpp | MIT; model weights have separate terms | Optional local CLI, FFmpeg extraction and timestamped segment parser | INTEGRATED in code; parser tested; user model execution optional |
 | BRAG | Repository MIT; media has separate licenses | Project Showcase workflow adapted separately | ADAPTED; showcase render CI-tested |

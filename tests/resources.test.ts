@@ -13,7 +13,7 @@ describe("integrated resource library", () => {
     expect(RESOURCE_REGISTRY.length).toBe(318);
     expect(findResources("framejam-", "style")).toHaveLength(6);
     expect(findResources("onda-", "motion-effect")).toHaveLength(2);
-    expect(new Set(RESOURCE_REGISTRY.map((resource) => resource.id)).size).toBe(315);
+    expect(new Set(RESOURCE_REGISTRY.map((resource) => resource.id)).size).toBe(318);
     expect(FONT_CATALOG.every((font) => font.status === "bundled" && font.license.length > 0)).toBe(true);
   });
   it("exposes twenty executable Remotion transitions and fifty MIT templates to AI search", () => {
