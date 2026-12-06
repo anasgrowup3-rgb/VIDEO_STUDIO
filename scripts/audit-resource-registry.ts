@@ -15,7 +15,7 @@ const catalogResources=[...CC0_AUDIO_RESOURCES,...KENNEY_JINGLE_RESOURCES];
 const ids=[...directIds,...fontIds,...catalogResources.map((r)=>r.id),...FRAMEJAM_STYLE_LIBRARY.map((s)=>s.id),...ONDA_MOTION_RESOURCES.map((r)=>r.id)];
 const duplicateIds=ids.filter((id,i)=>ids.indexOf(id)!==i);
 const opus=getOpusMotionStats();
-const categories=["font","template","transition","text-effect","audio","3d","style","motion-effect"];
+const categories=["font","template","transition","text-effect","audio","3d","style","motion-effect","lut"];
 const statuses=["bundled","generated","integrated-code","reference-only","pending-verification"];
 const stages=["DISCOVERED","DOWNLOADED","LICENSE_VERIFIED","INTEGRATED","RENDER_TESTED","VERIFIED"];
 const categoryCounts=Object.fromEntries(categories.map((c)=>[c,RESOURCE_REGISTRY.filter((r)=>r.category===c).length]));
