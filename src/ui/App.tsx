@@ -3,6 +3,7 @@ import { Player } from "@remotion/player";
 import { FONT_CATALOG } from "../assets/fonts";
 import { EditorVideo, type EditorVideoProps } from "../remotion/EditorVideo";
 import { STYLE_LIBRARY } from "../styles/library";
+import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
@@ -34,6 +35,9 @@ const defaults = {
 
 export const App: React.FC = () => {
   const [asset, setAsset] = useState<Asset | null>(null);
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [timeline, setTimeline] = useState<Timeline>(() => createTimeline(30));
+  const [selectedTimelineClipId, setSelectedTimelineClipId] = useState("");
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<MediaAnalysis | null>(null);
@@ -117,12 +121,13 @@ export const App: React.FC = () => {
 
   const selectedStyle = useMemo(() => STYLE_LIBRARY.find((s) => s.id === styleId), [styleId]);
   const outputSize = useMemo(() => OUTPUT_SIZES[brief.aspectRatio] ?? [1920, 1080], [brief.aspectRatio]);
+  const timelineSeconds = Math.max(1, timelineDurationFrames(timeline) / timeline.fps);
   const previewProps = useMemo<EditorVideoProps>(() => ({
-    assetPath: asset?.path ?? "", durationSeconds: Math.max(1, trimEnd - trimStart), outputWidth: outputSize[0], outputHeight: outputSize[1], fps: 30,
+    assetPath: asset?.path ?? "", durationSeconds: timelineSeconds, outputWidth: outputSize[0], outputHeight: outputSize[1], fps: timeline.fps,
     title, subtitle, styleId, audioPath: selectedAudioPath, fontFamily: FONT_CATALOG.find((font) => font.id === selectedFontId)?.family ?? "Inter",
     transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: captionText.trim() ? [{ text: captionText.trim(), startFrame: 30, endFrame: Math.max(1, Math.floor((trimEnd - trimStart) * 30)) }] : [],
-    motionAssetPath: opusPreviewPath, motionAssetMode: opusMode, motionAssetOpacity: 0.82, motionAssetLoop: false
-  }), [asset, trimEnd, trimStart, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText, opusPreviewPath, opusMode]);
+    motionAssetPath: opusPreviewPath, motionAssetMode: opusMode, motionAssetOpacity: 0.82, motionAssetLoop: false, timeline
+  }), [asset, timeline, timelineSeconds, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText, opusPreviewPath, opusMode]);
   type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
   const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
 
@@ -130,7 +135,7 @@ export const App: React.FC = () => {
     setSavingProject(true);
     setError("");
     const data = {
-      asset, analysis, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
+      asset, assets, timeline, analysis, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
       selectedAudioId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId,
       selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode
     };
@@ -162,7 +167,20 @@ export const App: React.FC = () => {
       if (!response.ok) throw new Error(result.error ?? "Project could not be loaded.");
       const data = result.project.data as Record<string, unknown>;
       setActiveProjectId(id);
-      setAsset((data.asset as Asset | null) ?? null);
+      const restoredAsset = (data.asset as Asset | null) ?? null;
+      setAsset(restoredAsset);
+      setAssets(Array.isArray(data.assets) ? data.assets as Asset[] : (restoredAsset ? [restoredAsset] : []));
+      if (data.timeline && typeof data.timeline === "object") setTimeline(data.timeline as Timeline);
+      else if (restoredAsset?.kind === "video") {
+        const fps = restoredAsset.fps && restoredAsset.fps > 0 ? Math.min(60, Math.max(24, Math.round(restoredAsset.fps))) : 30;
+        const startFrame = Math.max(0, Math.floor((typeof data.trimStart === "number" ? data.trimStart : 0) * fps));
+        const endFrame = Math.max(startFrame + 1, Math.ceil((typeof data.trimEnd === "number" ? data.trimEnd : restoredAsset.durationSeconds ?? 30) * fps));
+        setTimeline({ version: 1, fps, tracks: [
+          { id: "V1", kind: "video", name: "Video 1", muted: false, locked: false, clips: [{ id: crypto.randomUUID(), assetId: restoredAsset.id, kind: "video", startFrame: 0, durationFrames: endFrame - startFrame, sourceStartFrame: startFrame, volume: 1, playbackRate: 1, opacity: 1 }] },
+          { id: "A1", kind: "audio", name: "Audio 1", muted: false, locked: false, clips: [] }
+        ] });
+      } else setTimeline(createTimeline(30));
+      setSelectedTimelineClipId("");
       setAnalysis((data.analysis as MediaAnalysis | null) ?? null);
       setBrief((data.brief as typeof defaults) ?? defaults);
       setStyleId(typeof data.styleId === "string" ? data.styleId : "creator-fast-cut");
@@ -199,11 +217,30 @@ export const App: React.FC = () => {
       const response = await fetch("/api/assets", { method: "POST", body: form });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Upload failed");
-      setAsset(data.asset);
+      const uploadedAsset = data.asset as Asset;
+      setAssets((current) => [...current.filter((item) => item.id !== uploadedAsset.id), uploadedAsset]);
+      if (uploadedAsset.kind === "video") setAsset(uploadedAsset);
+      const detectedFps = uploadedAsset.fps && uploadedAsset.fps > 0 ? Math.min(60, Math.max(24, Math.round(uploadedAsset.fps))) : 30;
+      const newClipId = crypto.randomUUID();
+      setSelectedTimelineClipId(newClipId);
+      setTimeline((current) => {
+        const hasVideo = current.tracks.some((track) => track.kind === "video" && track.clips.length > 0);
+        const fps = uploadedAsset.kind === "video" && !hasVideo ? detectedFps : current.fps;
+        const base = current.fps === fps ? current : { ...current, fps };
+        const kind = uploadedAsset.kind === "audio" ? "audio" as const : "video" as const;
+        const track = base.tracks.find((item) => item.kind === kind);
+        if (!track) return base;
+        const id = newClipId;
+        const durationFrames = Math.max(1, Math.ceil((uploadedAsset.durationSeconds ?? 1) * fps));
+        const startFrame = kind === "audio" ? 0 : Math.max(0, ...base.tracks.filter((item) => item.kind === "video").flatMap((item) => item.clips.map((clip) => clip.startFrame + clip.durationFrames)));
+        return { ...base, tracks: base.tracks.map((item) => item.id === track.id ? { ...item, clips: [...item.clips, { id, assetId: uploadedAsset.id, kind, startFrame, durationFrames, sourceStartFrame: 0, volume: 1, playbackRate: 1, opacity: 1 }] } : item) };
+      });
       setAnalysis(null);
-      setTrimStart(0);
-      setTrimEnd(Math.max(1, Math.floor(data.asset.durationSeconds ?? 30)));
-      setBrief((current) => ({ ...current, targetDurationSeconds: Math.max(1, Math.floor(data.asset.durationSeconds ?? 30)) }));
+      if (uploadedAsset.kind === "video") {
+        setTrimStart(0);
+        setTrimEnd(Math.max(1, Math.floor(uploadedAsset.durationSeconds ?? 30)));
+        setBrief((current) => ({ ...current, targetDurationSeconds: Math.max(1, Math.floor(uploadedAsset.durationSeconds ?? 30)) }));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
     } finally {
@@ -308,7 +345,7 @@ export const App: React.FC = () => {
   };
 
   const render = async () => {
-    if (!asset) return;
+    if (!asset || asset.kind !== "video") return;
     setError("");
     setJob(null);
     try {
@@ -322,7 +359,7 @@ export const App: React.FC = () => {
       const response = await fetch("/api/render", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
+          assetId: asset.id, timeline, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
           fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId, templateResourceId: selectedTemplateId || undefined,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
           captions: previewProps.captions, analysis,
@@ -392,18 +429,18 @@ export const App: React.FC = () => {
 
     <main className="workspace">
       <aside className="left-panel panel">
-        <div className="panel-heading"><div><span className="eyebrow">01 / SOURCE</span><h2>Media</h2></div><span className="count-pill">{asset ? "1 file" : "0 files"}</span></div>
+        <div className="panel-heading"><div><span className="eyebrow">01 / SOURCE</span><h2>Media</h2></div><span className="count-pill">{assets.length} files</span></div>
         <label className="upload-zone">
-          <input type="file" accept="video/*" onChange={(e) => upload(e.target.files?.[0])} />
+          <input type="file" accept="video/*,audio/*" onChange={(e) => upload(e.target.files?.[0])} />
           <span className="upload-icon">↑</span>
           <strong>{uploading ? "Uploading…" : "Import media"}</strong>
-          <small>MP4, MOV, WebM, MP3, WAV</small>
+          <small>MP4, MOV, WebM, MP3, WAV · imports add timeline clips</small>
         </label>
-        {asset && <div className="asset-card">
-          <div className="asset-thumb">▶</div>
-          <div className="asset-meta"><strong>{asset.id}</strong><small>{asset.durationSeconds?.toFixed(1) ?? "—"} sec · {asset.width ?? "?"}×{asset.height ?? "?"}</small></div>
-          <button className="icon-button" onClick={() => setAsset(null)} title="Remove source">×</button>
-        </div>}
+        {assets.map((item) => <div className="asset-card" key={item.id}>
+          <div className="asset-thumb">{item.kind === "audio" ? "♫" : "▶"}</div>
+          <div className="asset-meta"><strong>{item.id}</strong><small>{item.kind} · {item.durationSeconds?.toFixed(1) ?? "—"} sec · {item.width ?? "?"}×{item.height ?? "?"}</small></div>
+          <button className="icon-button" onClick={() => { setAssets((current) => current.filter((entry) => entry.id !== item.id)); setTimeline((current) => ({ ...current, tracks: current.tracks.map((track) => ({ ...track, clips: track.clips.filter((clip) => clip.assetId !== item.id) })) })); if (asset?.id === item.id) setAsset(assets.find((entry) => entry.kind === "video" && entry.id !== item.id) ?? null); }} title="Remove source and timeline clips">×</button>
+        </div>)}
         {asset && <button className="secondary-button full analyze-button" disabled={analyzing} onClick={analyzeSource}>{analyzing ? "Analyzing shots and silence…" : "Analyze source with FFmpeg"}</button>}
         {analysis && <div className="analysis-summary"><strong>{analysis.sceneChanges.length + 1} detected shots</strong><span>{analysis.silences.length} quiet intervals · FFmpeg</span><small>{analysis.sceneChanges.slice(0, 6).map((scene) => scene.timeSeconds.toFixed(1) + "s").join(" · ") || "No scene boundaries detected"}</small></div>}
         <div className="section-divider" />
@@ -430,7 +467,7 @@ export const App: React.FC = () => {
       <section className="center-panel">
         <div className="preview-header"><div><span className="eyebrow">LIVE COMPOSITION</span><h2>Editor preview</h2></div><span className="format-pill">{brief.aspectRatio}</span></div>
         <div className="preview-frame" style={{ aspectRatio: `${outputSize[0]} / ${outputSize[1]}` }}>
-          <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, Math.ceil(previewProps.durationSeconds * previewProps.fps))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />
+          <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, timelineDurationFrames(timeline))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />
         </div>
         <div className="title-controls">
           <label className="field-label">Main title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
@@ -438,10 +475,14 @@ export const App: React.FC = () => {
         </div>
         <label className="field-label">Caption overlay<input value={captionText} onChange={(e) => setCaptionText(e.target.value)} placeholder="Add one caption line for the clip…" /></label>
         <div className="timeline-panel">
-          <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Non-destructive source range</strong></div><span className="count-pill">{Math.max(0, trimEnd - trimStart).toFixed(1)} sec</span></div>
-          <div className="timeline-track"><div className="track-label">V1</div><div className="clip-block"><span>{asset ? asset.id : "No source clip"}</span><small>Video</small></div></div>
-          {selectedOpusMotion && <div className="timeline-track"><div className="track-label">M1</div><div className="clip-block"><span>{selectedOpusMotion.id}</span><small>{opusMode === "overlay" ? "Motion overlay" : "Motion scene"}</small></div></div>}
-          <div className="timeline-track"><div className="track-label">A1</div><div className={`clip-block audio-clip ${selectedAudioId ? "" : "muted-clip"}`}><span>{selectedAudioId || "No audio resource selected"}</span><small>Audio</small></div></div>
+          <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Multi-track composition · {timeline.fps} FPS</strong></div><span className="count-pill">{timelineSeconds.toFixed(1)} sec</span></div>
+          {timeline.tracks.filter((track) => track.kind !== "subtitle").map((track) => <div className="timeline-track" key={track.id}><div className="track-label">{track.id}</div><div className="timeline-clips">{track.clips.map((clip) => <button key={clip.id} className={`clip-block ${clip.kind === "audio" ? "audio-clip" : ""} ${selectedTimelineClipId === clip.id ? "selected" : ""}`} onClick={() => setSelectedTimelineClipId(clip.id)}><span>{assets.find((item) => item.id === clip.assetId)?.id ?? clip.assetId}</span><small>{(clip.durationFrames / timeline.fps).toFixed(1)}s · {clip.kind}</small></button>)}{!track.clips.length && <span className="empty-resources">Empty track</span>}</div></div>)}
+          <div className="timeline-edit-actions">
+            <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); return clip ? splitTimelineClip(current, clip.id, clip.startFrame + Math.floor(clip.durationFrames / 2)) : current; })}>Split</button>
+            <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); return clip ? duplicateTimelineClip(current, clip.id, clip.durationFrames) : current; })}>Duplicate</button>
+            <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); return clip ? moveTimelineClip(current, clip.id, clip.startFrame + current.fps) : current; })}>Move +1s</button>
+            <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => { setTimeline((current) => deleteTimelineClip(current, selectedTimelineClipId)); setSelectedTimelineClipId(""); }}>Delete</button>
+          </div>
           <div className="trim-controls">
             <label>In <input type="number" min="0" step="0.1" value={trimStart} onChange={(e) => setTrimStart(Math.min(trimEnd - 0.1, Math.max(0, Number(e.target.value))))} /></label>
             <label>Out <input type="number" min="0.1" step="0.1" value={trimEnd} onChange={(e) => setTrimEnd(Math.min(asset?.durationSeconds ?? Infinity, Math.max(trimStart + 0.1, Number(e.target.value))))} /></label>

@@ -378,13 +378,15 @@ app.post("/api/render", async (req, res) => {
         inputProps.motionAssetOpacity = input.opusMotionOpacity;
         inputProps.motionAssetLoop = Boolean(opusMotionInfo.loopable && totalFrames > clipFrames);
       }
-      const timelineFrames = input.timeline ? timelineDurationFrames(input.timeline) : Math.ceil(inputProps.durationSeconds * fps);\n      const composition = await selectComposition({ serveUrl, id: "EditorVideo", inputProps: { ...inputProps, durationSeconds: timelineFrames / fps } });
+      const timelineFrames = input.timeline ? timelineDurationFrames(input.timeline) : Math.ceil(inputProps.durationSeconds * fps);
+      const renderProps = { ...inputProps, durationSeconds: timelineFrames / fps };
+      const composition = await selectComposition({ serveUrl, id: "EditorVideo", inputProps: renderProps });
       await renderMedia({
         composition,
         serveUrl,
         codec: "h264",
         outputLocation,
-        inputProps,
+        inputProps: renderProps,
         chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
         timeoutInMilliseconds: 120_000,
         onProgress: ({ progress }) => { job.progress = progress; }

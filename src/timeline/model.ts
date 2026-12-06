@@ -99,7 +99,9 @@ export function trimTimelineClip(timeline: Timeline, clipId: string, input: { st
     const durationFrames = input.durationFrames ?? clip.durationFrames;
     if (!Number.isInteger(startFrame) || startFrame < 0 || !Number.isInteger(durationFrames) || durationFrames < 1) throw new Error("Invalid clip trim range.");
     const delta = startFrame - clip.startFrame;
-    return { ...clip, startFrame, sourceStartFrame: clip.sourceStartFrame + Math.max(0, Math.round(delta * clip.playbackRate)), durationFrames };
+    const sourceStartFrame = clip.sourceStartFrame + Math.round(delta * clip.playbackRate);
+    if (sourceStartFrame < 0) throw new Error("Trim cannot move before the source media start.");
+    return { ...clip, startFrame, sourceStartFrame, durationFrames };
   }) }));
   if (!found) throw new Error(`Timeline clip not found: ${clipId}`);
   return TimelineSchema.parse({ ...parsed, tracks });
@@ -124,7 +126,11 @@ export function duplicateTimelineClip(timeline: Timeline, clipId: string, offset
   const tracks = parsed.tracks.map((track) => ({ ...track, clips: track.clips.flatMap((clip) => {
     if (clip.id !== clipId) return [clip];
     found = true;
-    return [clip, { ...clip, id: `${clip.id}-copy-${clip.startFrame + offsetFrames}`, startFrame: Math.max(0, clip.startFrame + offsetFrames) }];
+    const startFrame = Math.max(0, clip.startFrame + offsetFrames);
+    let copyId = `${clip.id}-copy-${startFrame}`;
+    let suffix = 2;
+    while (parsed.tracks.some((item) => item.clips.some((candidate) => candidate.id === copyId))) copyId = `${clip.id}-copy-${startFrame}-${suffix++}`;
+    return [clip, { ...clip, id: copyId, startFrame }];
   }) }));
   if (!found) throw new Error(`Timeline clip not found: ${clipId}`);
   return TimelineSchema.parse({ ...parsed, tracks });
