@@ -15,7 +15,7 @@ await renderMedia({
   outputLocation,
   scale: 0.5,
   concurrency: 2,
-  delayRenderTimeoutInMilliseconds: 120_000,
+  timeoutInMilliseconds: 120_000,
   chromiumOptions: {
     gl: "angle",
     features: { CanvasDrawElement: true }
