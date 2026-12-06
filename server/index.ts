@@ -1,0 +1,207 @@
+import express from "express";
+import multer from "multer";
+import { randomUUID } from "node:crypto";
+import { mkdir, readdir, stat } from "node:fs/promises";
+import { basename, extname, join, resolve } from "node:path";
+import { bundle } from "@remotion/bundler";
+import { renderMedia, selectComposition } from "@remotion/renderer";
+import { z } from "zod";
+import { createEditBrief } from "../src/interview";
+import { createEditPlan } from "../src/planning";
+import { resolveResourceApplication } from "../src/assets/apply-resource";
+import { findResources, type StudioResource } from "../src/assets/registry";
+import { getStyle } from "../src/styles/library";
+import { checkFfmpegAvailability, probeMedia } from "../src/media/probe";
+import type { EditorVideoProps } from "../src/remotion/EditorVideo";
+
+const PORT = Number(process.env.PORT ?? 3001);
+const PUBLIC_DIR = resolve("public");
+const UPLOAD_DIR = join(PUBLIC_DIR, "uploads");
+const OUTPUT_DIR = resolve("renders");
+await Promise.all([mkdir(UPLOAD_DIR, { recursive: true }), mkdir(OUTPUT_DIR, { recursive: true })]);
+
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+  filename: (_req, file, cb) => cb(null, `${randomUUID()}${extname(file.originalname).toLowerCase()}`)
+});
+const allowedExtensions = new Set([".mp4", ".mov", ".m4v", ".webm", ".mp3", ".wav", ".ogg", ".m4a", ".aac"]);
+const upload = multer({
+  storage,
+  limits: { fileSize: 1024 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!allowedExtensions.has(extname(file.originalname).toLowerCase())) return cb(new Error("Unsupported media extension."));
+    cb(null, true);
+  }
+});
+
+type Job = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string; plan?: unknown };
+const jobs = new Map<string, Job>();
+
+const RenderSchema = z.object({
+  assetId: z.string().min(1),
+  title: z.string().max(300).default(""),
+  subtitle: z.string().max(300).default(""),
+  styleId: z.string().default("cinematic-documentary"),
+  audioResourceId: z.string().optional(),
+  aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("16:9"),
+  trimStartSeconds: z.number().min(0).default(0),
+  trimEndSeconds: z.number().positive().optional(),
+  captions: z.array(z.object({ text: z.string().min(1).max(300), startFrame: z.number().int().min(0), endFrame: z.number().int().positive() })).default([]),
+  brief: z.unknown().optional()
+});
+
+const dimensions: Record<string, [number, number]> = {
+  "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350]
+};
+
+const app = express();
+app.use(express.json({ limit: "2mb" }));
+app.use("/uploads", express.static(UPLOAD_DIR));
+app.use("/renders", express.static(OUTPUT_DIR));
+
+app.get("/api/health", async (_req, res) => {
+  const ffmpeg = await checkFfmpegAvailability();
+  res.json({ status: "ok", ffmpeg, remotionBundle: Boolean(serveUrl) });
+});
+
+app.get("/api/resources", (req, res) => {
+  const query = String(req.query.query ?? "");
+  const requested = String(req.query.category ?? "");
+  const categories = ["font", "template", "transition", "text-effect", "audio", "3d"];
+  const category = categories.includes(requested) ? requested as StudioResource["category"] : undefined;
+  const resources = findResources(query, category);
+  res.json({ total: resources.length, resources });
+});
+
+app.post("/api/assets", upload.single("file"), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "No media file was uploaded." });
+  try {
+    const asset = await probeMedia(req.file.path, req.file.filename);
+    res.status(201).json({ asset: { ...asset, url: `/uploads/${req.file.filename}`, path: `uploads/${req.file.filename}` } });
+  } catch (error) {
+    res.status(422).json({ error: error instanceof Error ? error.message : "Could not inspect uploaded media." });
+  }
+});
+
+app.get("/api/assets", async (_req, res) => {
+  const files = await readdir(UPLOAD_DIR);
+  const assets = await Promise.all(files.map(async (filename) => {
+    try {
+      const asset = await probeMedia(join(UPLOAD_DIR, filename), filename);
+      return { ...asset, path: `uploads/${filename}`, url: `/uploads/${filename}` };
+    } catch { return null; }
+  }));
+  res.json({ assets: assets.filter(Boolean) });
+});
+
+app.post("/api/plans", (req, res) => {
+  const brief = createEditBrief(req.body?.brief);
+  const plan = createEditPlan(brief, Array.isArray(req.body?.assets) ? req.body.assets : []);
+  res.json({ brief, plan });
+});
+
+app.post("/api/render", async (req, res) => {
+  const parsed = RenderSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid render request." });
+  const input = parsed.data;
+  const filename = basename(input.assetId);
+  if (filename !== input.assetId) return res.status(400).json({ error: "Invalid asset identifier." });
+  const sourcePath = join(UPLOAD_DIR, filename);
+  const sourceInfo = await probeMedia(sourcePath, filename);
+  if (sourceInfo.kind !== "video") return res.status(400).json({ error: "The editor render currently requires a video source." });
+  const trimStart = input.trimStartSeconds;
+  const trimEnd = input.trimEndSeconds ?? sourceInfo.durationSeconds ?? 30;
+  if (trimStart >= trimEnd || (sourceInfo.durationSeconds && trimEnd > sourceInfo.durationSeconds + 0.05)) {
+    return res.status(400).json({ error: "Trim range is outside the source clip." });
+  }
+  const [outputWidth, outputHeight] = dimensions[input.aspectRatio];
+  const fps = sourceInfo.fps && sourceInfo.fps > 0 ? Math.min(60, Math.max(24, Math.round(sourceInfo.fps))) : 30;
+  let audioPath = "";
+  if (input.audioResourceId) {
+    const application = resolveResourceApplication(input.audioResourceId);
+    if (application.kind !== "audio") return res.status(400).json({ error: "Selected resource is not an audio asset." });
+    audioPath = application.assetPath;
+    await stat(join(PUBLIC_DIR, audioPath));
+  }
+  const rawBrief = (input.brief && typeof input.brief === "object") ? input.brief as Record<string, unknown> : {};
+  const briefBase = createEditBrief({
+    ...rawBrief,
+    projectTitle: String(rawBrief.projectTitle ?? "Video edit"),
+    platform: rawBrief.platform ?? "youtube",
+    goal: rawBrief.goal ?? "storytelling",
+    audience: rawBrief.audience ?? "general audience",
+    targetDurationSeconds: Math.max(1, trimEnd - trimStart),
+    aspectRatio: input.aspectRatio,
+    tone: rawBrief.tone ?? "cinematic",
+    pacing: rawBrief.pacing ?? "balanced",
+    captions: rawBrief.captions ?? "none",
+    music: audioPath ? "licensed-library" : "none",
+    language: rawBrief.language ?? "en",
+    mustKeep: rawBrief.mustKeep ?? [],
+    mustAvoid: rawBrief.mustAvoid ?? [],
+    references: rawBrief.references ?? []
+  });
+  const brief = { ...briefBase, styleId: getStyle(input.styleId) ? input.styleId : briefBase.styleId, outputWidth, outputHeight, fps };
+  const plan = createEditPlan(brief, [sourceInfo]);
+  const jobId = randomUUID();
+  const outputLocation = join(OUTPUT_DIR, `${jobId}.mp4`);
+  const inputProps: EditorVideoProps = {
+    assetPath: `uploads/${filename}`,
+    durationSeconds: trimEnd - trimStart,
+    outputWidth,
+    outputHeight,
+    fps,
+    title: input.title,
+    subtitle: input.subtitle,
+    styleId: brief.styleId,
+    audioPath,
+    trimStartFrame: Math.floor(trimStart * fps),
+    trimEndFrame: Math.floor(trimEnd * fps),
+    captions: input.captions
+  };
+  jobs.set(jobId, { status: "queued", progress: 0, plan });
+  res.status(202).json({ jobId, plan });
+
+  void (async () => {
+    const job = jobs.get(jobId)!;
+    try {
+      job.status = "rendering";
+      const composition = await selectComposition({ serveUrl, id: "EditorVideo", inputProps });
+      await renderMedia({
+        composition,
+        serveUrl,
+        codec: "h264",
+        outputLocation,
+        inputProps,
+        chromiumOptions: { gl: "swangle" },
+        onProgress: ({ progress }) => { job.progress = progress; }
+      });
+      const outputInfo = await probeMedia(outputLocation, jobId);
+      if (outputInfo.kind !== "video" || outputInfo.width !== outputWidth || outputInfo.height !== outputHeight) {
+        throw new Error("Rendered output failed media validation.");
+      }
+      job.status = "completed";
+      job.progress = 1;
+      job.url = `/renders/${jobId}.mp4`;
+    } catch (error) {
+      job.status = "failed";
+      job.error = error instanceof Error ? error.message : "Render failed.";
+    }
+  })();
+});
+
+app.get("/api/renders/:id", (req, res) => {
+  const job = jobs.get(req.params.id);
+  if (!job) return res.status(404).json({ error: "Render job not found." });
+  res.json(job);
+});
+
+app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const message = error instanceof Error ? error.message : "Unexpected server error.";
+  res.status(400).json({ error: message });
+});
+
+const serveUrl = await bundle({ entryPoint: resolve("src/index.ts") });
+app.listen(PORT, () => {
+  process.stdout.write(`VIDEO_STUDIO API listening on http://localhost:${PORT}\n`);
+});
