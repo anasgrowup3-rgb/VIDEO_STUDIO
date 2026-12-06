@@ -4,14 +4,14 @@ AI-assisted video editing workspace built on TypeScript, React, Remotion and FFm
 
 ## Integrated resource library
 
-The searchable registry currently contains 291 resource entries (288 executable assets/components and 3 reference-only entries). The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
+The searchable registry currently contains 305 resource entries (298 executable assets/components and 7 reference-only entries). The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
 
 | Resource group | Integrated assets |
 |---|---|
-| Remotion templates | 50 MIT-licensed compositions from RenderComp, pinned as a Git submodule, the vertical QuoteShorts template, and 4 local MIT compositions (Bokeh, card flip, slide wipe, social reel). |
+| Remotion templates | 50 MIT-licensed compositions from RenderComp, the vertical QuoteShorts template, 4 local MIT compositions (Bokeh, card flip, slide wipe, social reel), and 3 Curvable background compositions. |
 | Fonts | Inter 400/600/700, Roboto Mono 400/700, and four variable families (Inter, Montserrat, Space Grotesk, Roboto) via Fontsource: 9 catalogued faces across 6 family/style entries, including real WOFF2 files installed from npm packages. Each font package declares OFL-1.1 or Apache 2.0; exact notices are in `licenses/`. |
 | Transitions | 20 executable Remotion TransitionSeries presentations: fade, slide, wipe, flip, clock wipe, iris, cube, dissolve, zoom-in-out, cross zoom, linear blur, blur slide, film burn, ripple, swap, push cut, dreamy zoom, book flip, crosswarp, zoom blur. Each has its own Remotion Studio composition and a dedicated still-render smoke check. |
-| Typography / 2D motion | Kinetic title, word reveal, caption pop, animated lower third, glitch text, kinetic word stack and glass lower-third card. |
+| Typography / 2D motion | 14 text effects including Kinetic title, word reveal, caption pop, glitch text, kinetic word stack, glass lower-third card and seven Curvable text animations. |
 | 3D motion | CSS 3D parallax card and a real React Three Fiber / Three.js scene. |
 | Sound effects | 103 selected CC0 OGG sound effects, copied from a pinned source submodule only after checking its per-file manifest and CC0 declaration. |
 | Music | 2 CC0 OGG background loops plus 85 short CC0 Kenney musical cues/jingles, copied from pinned sources and SHA-256 indexed. The 85 cues are short stingers, not full-length background tracks. |
@@ -94,4 +94,4 @@ GitHub Actions checks install, TypeScript, tests, actual Remotion renders, sourc
 
 ## Current limitations
 
-The library contains 55 executable templates, 20 Remotion transitions, 9 font entries, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, edit-plan generation, render progress and MP4 output validation. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
+The library contains 58 executable templates, 20 Remotion transitions, 9 font entries, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, edit-plan generation, render progress and MP4 output validation. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
