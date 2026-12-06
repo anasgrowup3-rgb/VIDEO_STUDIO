@@ -1,14 +1,14 @@
 # VIDEO_STUDIO
 
-AI-assisted video editing workspace built on TypeScript, React, Remotion and FFmpeg.
+Video editing and Project Showcase workspace built on TypeScript, React, Remotion and FFmpeg.
 
 ## Integrated resource library
 
-The searchable registry currently contains 307 resource entries (298 executable assets/components and 9 reference-only entries). The searchable registry is in `src/assets/registry.ts`; deterministic resource matching is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
+The runtime audit reports 307 local resource entries: 199 bundled, 5 generated, 94 integrated-code and 9 reference-only. These legacy labels are not the six-stage verification vocabulary. The searchable registry is in `src/assets/registry.ts`; deterministic resource matching is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
 
 | Resource group | Integrated assets |
 |---|---|
-| Remotion templates | 50 MIT-licensed compositions from RenderComp, the vertical QuoteShorts template, 4 local MIT compositions (Bokeh, card flip, slide wipe, social reel), and 3 Curvable background compositions. |
+| Remotion templates | 65 local executable templates, including 50 MIT-licensed RenderComp compositions, QuoteShorts, local MIT compositions and Curvable backgrounds. |
 | Fonts | Inter 400/600/700, Roboto Mono 400/700, and four variable families (Inter, Montserrat, Space Grotesk, Roboto) via Fontsource: 9 bundled font entries across 5 families, including real WOFF2 files installed from npm packages. Each font package declares OFL-1.1 or Apache 2.0; exact notices are in `licenses/`. |
 | Transitions | 20 executable Remotion TransitionSeries presentations: fade, slide, wipe, flip, clock wipe, iris, cube, dissolve, zoom-in-out, cross zoom, linear blur, blur slide, film burn, ripple, swap, push cut, dreamy zoom, book flip, crosswarp, zoom blur. Each has its own Remotion Studio composition and a dedicated still-render smoke check. |
 | Typography / 2D motion | 14 text effects including Kinetic title, word reveal, caption pop, glitch text, kinetic word stack, glass lower-third card and seven Curvable text animations. |
@@ -18,9 +18,9 @@ The searchable registry currently contains 307 resource entries (298 executable 
 | Original audio | 5 project-generated WAV cues: click, pop, impact, whoosh, ambient pulse. |
 | Style recipes | 20 executable editing recipes for documentary, creator short-form, product, travel, sports, podcast, fashion, gaming, food, corporate, real estate, beauty and more. |
 
-The AI resolver returns usable resources only; reference-only entries are never offered as already integrated. It now recommends a concrete font, transition, text effect, licensed CC0 music loop (when requested), and template for each brief. The chosen template composition is rendered as a muted opening segment and included in the final EditorVideo export; a dedicated integration smoke test verifies this end-to-end path. The external Remotion resource catalog, Poly Haven models/HDRIs, broader Kenney audio pack, Onda (70 components + 18 transitions), and Remotion Bits remain reference-only until individual assets are imported and checked.
+The deterministic resource resolver returns usable resources only; reference-only entries are never offered as already integrated. It now recommends a concrete font, transition, text effect, licensed CC0 music loop (when requested), and template for each brief. The chosen template composition is rendered as a muted opening segment and included in the final EditorVideo export; a dedicated integration smoke test verifies this end-to-end path. The external Remotion resource catalog, Poly Haven models/HDRIs, broader Kenney audio pack, Onda (70 components + 18 transitions), and Remotion Bits remain reference-only until individual assets are imported and checked.
 
-## Extended AI motion catalog
+## Extended motion catalog
 
 In addition to the 307-entry local resource registry, VIDEO_STUDIO installs the MIT-licensed Opus Motion Library as a Git dependency pinned to commit `7bde15aa904671fb0a1a06c2d88e7012dbab2069`. Counts are read from that exact package's machine-readable files at runtime:
 
@@ -29,11 +29,13 @@ In addition to the 307-entry local resource registry, VIDEO_STUDIO installs the 
 - 97 transitions
 - 33 ready-made recipes
 
-That is 895 entries in the pinned Opus catalog and 1,202 entries across the local and Opus catalogs before deduplication (some categories overlap conceptually). Search uses the upstream relevance suggester; the editor can inspect a motion's props and overlay capability, render it to MP4/WebM-alpha, and composite the rendered result into the final edit. The upstream package file allowlist omits `specs/demo.json` even though its Remotion root imports it. VIDEO_STUDIO restores the pinned MIT-licensed demo fixture in a local `postinstall` compatibility patch and installs the package’s declared Remotion peer dependencies. The Opus render smoke command is included in CI; it must pass before all 617 motions should be described as render-verified.
+That is 895 entries in the pinned Opus catalog and 1,202 entries across the local and Opus catalogs before conceptual deduplication (some categories overlap conceptually). Search uses the upstream relevance suggester; the editor can inspect a motion's props and overlay capability, render it to MP4/WebM-alpha, and composite the rendered result into the final edit. The upstream package file allowlist omits `specs/demo.json` even though its Remotion root imports it. VIDEO_STUDIO restores the pinned MIT-licensed demo fixture in a local `postinstall` compatibility patch and installs the package’s declared Remotion peer dependencies. The Opus render smoke command is included in CI; only the tested representative motion should be described as render-verified.
 
 ## Pinned external sources
 
-- [Onda Remotion components](https://github.com/degueba/onda) — 70 components + 18 transitions, MIT; reference-only pending import and per-component render tests.\n- [Remotion Bits](https://github.com/av/remotion-bits) — MIT component/utility library with charts, text, particles, transitions and 3D scenes; reference-only pending import and render tests.\n- [RenderComp free Remotion templates](https://github.com/RenderComp/free-remotion-templates) — 50 MIT compositions, pinned in `vendor/rendercomp`.
+- [Onda Remotion components](https://github.com/degueba/onda) — 70 components + 18 transitions, MIT; reference-only pending import and per-component render tests.
+- [Remotion Bits](https://github.com/av/remotion-bits) — MIT component/utility library with charts, text, particles, transitions and 3D scenes; reference-only pending import and render tests.
+- [RenderComp free Remotion templates](https://github.com/RenderComp/free-remotion-templates) — 50 MIT compositions, pinned in `vendor/rendercomp`.
 - [Remotion Three template](https://github.com/remotion-dev/template-three) — MIT technique adapted for the Three.js scene; license retained.
 - [Barty-Bart CC0 sound effects library](https://github.com/Barty-Bart/motion-graphics) — selected OGG assets and source inventory pinned in `vendor/motion-graphics`.
 - [Two Simple Game Music Loops](https://opengameart.org/content/two-simple-game-music-loops) — CC0 menu and battle loops, pinned source in `vendor/super-bash-folds`.
@@ -101,7 +103,7 @@ Optional local speech transcription uses [whisper.cpp](https://github.com/ggml-o
 
 ## CI
 
-GitHub Actions checks install, TypeScript, tests, actual Remotion renders, source submodules, generated audio, CC0 file copying, and 3D rendering. It also renders one still frame from each of the 50 upstream template compositions. A green CI run is the verification gate; TypeScript alone is not treated as proof of render compatibility.
+GitHub Actions checks install, TypeScript, UI build, unit tests, runtime resource inventory, actual Remotion renders, source submodules, audio, 3D, transitions, 50 upstream templates, template application, multi-track timeline and Project Showcase screenshot/audio export. CI #423 passed 34/34 steps. A green CI run is the verification gate; TypeScript alone is not proof of render compatibility.
 
 ## Licensing
 
@@ -117,4 +119,4 @@ GitHub Actions checks install, TypeScript, tests, actual Remotion renders, sourc
 
 ## Current limitations
 
-The library contains 58 executable templates, 20 Remotion transitions, 14 text effects, 9 font entries, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a local editor UI with multiple video/audio imports, a versioned multi-track timeline, basic clip operations, a Remotion preview driven by the timeline, FFmpeg scene/silence analysis, optional local whisper.cpp segment transcription, local JSON project persistence, render progress and MP4 validation. The multi-track render smoke test passed in CI #418. Project Showcase research, storyboard, user screenshot upload and a dedicated Remotion render path have been added; the showcase render smoke is awaiting CI verification. Remaining major gaps include a dedicated editable subtitle lane, undo/redo, timeline zoom/playhead, transitions between source clips, professional audio mixing/ducking, AI shot selection, coherent automatic story assembly, an optional real LLM provider, persistent render-job recovery, automatic website screenshot capture and imported Poly Haven model/HDRI assets. The current edit planner/resource recommender is deterministic and must not be described as LLM-powered. Source media is never overwritten.
+The runtime audit reports 65 templates, 20 transitions, 14 text effects, 9 fonts, 196 audio assets and 3 3D resources. Across 307 local entries: 199 bundled, 5 generated, 94 integrated-code and 9 reference-only. Opus Motion adds 895 records (617 motions, 148 styles, 97 transitions, 33 recipes). The repository now includes a local editor UI with multiple video/audio imports, a versioned multi-track timeline, basic clip operations, a Remotion preview driven by the timeline, FFmpeg scene/silence analysis, optional local whisper.cpp segment transcription, local JSON project persistence, render progress and MP4 validation. The multi-track render smoke test passed in CI #418. Project Showcase research, storyboard, user screenshot upload and a dedicated Remotion render path have been added; CI #423 verified a real screenshot + audio MP4 render (540×960, 15.02 seconds). Remaining major gaps include a dedicated editable subtitle lane, undo/redo, timeline zoom/playhead, transitions between source clips, professional audio mixing/ducking, AI shot selection, coherent automatic story assembly, an optional real LLM provider, persistent render-job recovery, automatic website screenshot capture and imported Poly Haven model/HDRI assets. The current edit planner/resource recommender and Showcase script draft are deterministic and must not be described as LLM-powered. Source media is never overwritten.

@@ -1,48 +1,55 @@
 # VIDEO_STUDIO implementation backlog
 
-## P0 — finish current timeline foundation
-- [ ] Wait for CI #418; fix any compile, unit or render failures before expanding.
-- [ ] Verify the new CI render smoke for two sequential video clips plus a real audio track; fix any Remotion or ffprobe failures.
-- [x] Surface timeline data in project save/restore payloads and basic UI clip operations (split, move, trim, duplicate, delete).
-- [ ] Add undo/redo, zoom/playhead, clip selection polish and timeline keyboard shortcuts.
-- [ ] Ensure preview and export consume the exact same serialized timeline; add preview regression tests.
-- [ ] Add subtitle track model and render timed captions from timeline data.
+## P0 — security and reproducibility
+- [ ] Obtain the full npm audit advisory report; CI npm install previously reported 11 advisories (1 moderate, 8 high, 2 critical). Triage direct/transitive paths and apply targeted, non-breaking upgrades.
+- [ ] Generate and commit a reviewed package-lock.json, then change CI from npm install to npm ci.
+- [ ] Add non-local deployment authentication, upload content sniffing, rate limits, disk quotas and cleanup policies.
+- [ ] Review SSRF protection with adversarial tests (DNS rebinding, IPv4-mapped IPv6, redirects and non-standard ports) before exposing public project research beyond local use.
+
+## P0 — timeline acceptance
+- [x] Versioned video/audio timeline model and basic split/move/trim/duplicate/delete operations.
+- [x] Save/restore timeline state in local JSON projects.
+- [x] Render two real sequential video clips with an independent audio track; CI #418 ffprobe smoke passed.
+- [ ] Add undo/redo, zoom, playhead scrubbing, keyboard shortcuts and precise clip selection.
+- [ ] Add a dedicated editable subtitle lane whose clips drive both preview and export.
+- [ ] Add per-clip volume/speed/fades and transitions between source clips.
+- [ ] Verify preview/export parity for trims, speed, audio offsets and different source frame rates.
 
 ## P1 — real AI media workflow
-- [x] Integrate optional local whisper.cpp adapter with explicit executable/model configuration, availability probe and JSON segment timestamp parsing.
-- [ ] Add cancellable transcription jobs, SRT/VTT import/export and actual local-model transcription test with a user-provided model.
-- [ ] Add transcript editing and subtitle style/language controls.
-- [ ] Build scene thumbnail extraction and contact sheets; select useful shots based on transcript and scene boundaries.
-- [ ] Add optional LLM provider interface (OpenAI-compatible endpoint/local model), secret-safe server configuration, provider health and deterministic fallback disclosure.
-- [ ] Generate a coherent multi-shot sequence with editable story beats; never label deterministic rules as AI.
+- [x] Optional local whisper.cpp adapter, availability check and timestamped segment parser.
+- [ ] Run actual transcription with a user-provided whisper-cli/model; add cancellable jobs and model error recovery.
+- [ ] Add transcript editor, SRT/VTT import/export, subtitle styles and language controls.
+- [ ] Generate scene thumbnails/contact sheets; rank highlights using transcript and scene boundaries.
+- [ ] Add an optional user-configured LLM provider interface (OpenAI-compatible endpoint/local model), server-side secrets, provider health and deterministic fallback disclosure.
+- [ ] Generate coherent multi-shot story sequences with editable beats; never label rules-based output as AI.
 
 ## P1 — Project Showcase
-- [ ] Add a separate mode and project intake schema for URL, local repo path or GitHub repository.
-- [ ] Research only user-authorized public sources; summarize project value, audience, features and proof points.
-- [ ] Generate storyboard/script, capture screenshots or supplied media, select rights-cleared audio and render an independent showcase composition.
-- [ ] Include share copy and provenance. Do not invoke paid services or copy assets with unknown terms.
+- [x] Separate Project Showcase mode for GitHub repositories and public HTTPS websites.
+- [x] Public metadata/README/page-heading research with private-network blocking and bounded HTML reads.
+- [x] Editable four-beat storyboard, user screenshot upload, uploaded music selection and dedicated Remotion render API.
+- [x] CI #423 screenshot + audio MP4 render and ffprobe validation.
+- [ ] Add live website/GitHub research integration tests with safe fixtures.
+- [ ] Add automatic website screenshot capture with strict SSRF controls.
+- [ ] Add optional LLM script refinement, voiceover and claim-review UX; paid providers remain disabled unless user supplies credentials and authorizes use.
+- [ ] Add share-copy/thumbnail generation and provenance in saved showcase projects.
 
 ## P1 — resource library
-- [ ] Normalize every resource to DISCOVERED, DOWNLOADED, LICENSE_VERIFIED, INTEGRATED, RENDER_TESTED, VERIFIED, with source, license, compatibility, file/hash and test evidence.
-- [ ] Reconcile README's catalog totals against actual registry and upstream manifests.
-- [ ] Add license and render checks for any newly imported asset; keep reference-only entries non-applicable.
-
-## P0 — security and reproducibility
-- [ ] Obtain the full npm audit advisory report; CI npm install reported 11 vulnerabilities (1 moderate, 8 high, 2 critical). Triage direct/transitive paths and apply non-breaking targeted upgrades.
-- [ ] Generate and commit a reviewed package-lock.json, then change CI from npm install to npm ci.
-- [ ] Add upload content sniffing, non-local deployment authentication, request limits and SSRF protections before exposing any project research endpoint.
+- [x] Add runtime resource audit: 307 local resources, 895 Opus Motion records, no duplicate IDs or required metadata gaps.
+- [ ] Normalize every resource to DISCOVERED, DOWNLOADED, LICENSE_VERIFIED, INTEGRATED, RENDER_TESTED, VERIFIED with per-item evidence.
+- [ ] Do not infer RENDER_TESTED/VERIFIED from catalog presence or broad smoke tests; record exact CI/test evidence per asset.
+- [ ] Reconcile individual licenses and compatibility for the 307 local entries and pinned upstream catalogs.
+- [ ] Import only selected compatible OriginKit/Poly Haven resources after individual terms and Remotion render behavior are verified.
 
 ## P2 — professional production
 - [ ] Persistent render queue/job records and recovery after process restart.
-- [ ] Retry/cancel, disk quotas, cleanup policies, upload MIME/content sniffing, rate limits and authentication for non-local deployments.
-- [ ] Audio normalization, ducking, fades, speed controls, color controls and export presets.
-- [ ] Showcase and editing workflow usability, mobile layout, accessibility and keyboard shortcuts.
+- [ ] Audio normalization, ducking, fades, voiceover and music sidechain controls.
+- [ ] Color controls/LUT pipeline and export presets for TikTok, Reels, Shorts and YouTube.
+- [ ] Mobile layout, accessibility, keyboard shortcuts and large-file performance.
 - [ ] Full E2E: upload → analyze → transcribe → plan → confirm → edit → preview → render → ffprobe → save → reopen.
 
 ## Evaluated integrations
-- [ ] BRAG skill: adapt as a separate Project Showcase workflow after validating skill contents and all bundled media licenses.
-- [ ] OriginKit: import only components whose individual license and redistribution terms are explicit; video-render compatibility must be proven with Remotion.
-- [ ] FrameJam: optional local review/MCP integration; do not expose unauthenticated service beyond loopback.
-- [ ] Poly Haven: implement opt-in CC0 asset browser with required API User-Agent and visible Powered by Poly Haven credit.
-- [ ] Whisper.cpp: optional local transcription engine; document model download/size and experimental word timing quality.
-- [ ] HyperFrames: evaluate as optional alternative rendering adapter, not an unplanned replacement of Remotion.
+- BRAG workflow adapted to the separate Project Showcase mode; HyperFrames is not added as a second renderer.
+- OriginKit source is not imported: API key and per-component redistribution terms require review.
+- FrameJam remains an optional local human-review tool, not a renderer.
+- Poly Haven CC0 asset browser is not yet implemented; visible attribution and API User-Agent requirements remain.
+- Awesome Remotion is a discovery index only; each listed project's own license must be checked.
