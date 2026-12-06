@@ -11,7 +11,9 @@
     "test:watch": "vitest",
     "render": "remotion render src/index.ts Main out/video.mp4",
     "lint": "tsc --noEmit",
-    "render:smoke": "remotion render src/index.ts KineticTitle /tmp/video-studio-smoke.mp4 --frames=0-29"
+    "render:smoke": "remotion render src/index.ts KineticTitle /tmp/video-studio-smoke.mp4 --frames=0-29",
+    "assets:generate-audio": "node scripts/generate-audio-assets.mjs",
+    "render:audio-smoke": "remotion render src/index.ts AudioSfxShowcase /tmp/video-studio-audio-smoke.mp4"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.300",
