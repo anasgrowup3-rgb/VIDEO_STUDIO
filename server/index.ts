@@ -310,7 +310,7 @@ app.post("/api/render", async (req, res) => {
         outputLocation,
         inputProps,
         chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
-        delayRenderTimeoutInMilliseconds: 120_000,
+        timeoutInMilliseconds: 120_000,
         onProgress: ({ progress }) => { job.progress = progress; }
       });
       const outputInfo = await probeMedia(outputLocation, jobId);
