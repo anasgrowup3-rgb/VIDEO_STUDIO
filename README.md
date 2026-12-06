@@ -94,4 +94,4 @@ GitHub Actions checks install, TypeScript, tests, actual Remotion renders, sourc
 
 ## Current limitations
 
-This is now a substantial resource and composition foundation, not yet a complete nonlinear editor. Full editor UI/timeline, media upload and project persistence, speech transcription, AI shot selection, full FFmpeg render orchestration, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
+The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, edit-plan generation, render progress and MP4 output validation. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
