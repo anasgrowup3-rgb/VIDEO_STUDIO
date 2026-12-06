@@ -1,5 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
+import "../assets/fonts.js";
+import { ResourceShowcase } from "./ResourceShowcase.js";
 import { MainVideo, type MainVideoProps } from "./Video.js";
 
 const defaultProps: MainVideoProps = {
@@ -10,13 +12,8 @@ const defaultProps: MainVideoProps = {
 };
 
 export const RemotionRoot: React.FC = () => (
-  <Composition
-    id="Main"
-    component={MainVideo}
-    durationInFrames={300}
-    fps={30}
-    width={1920}
-    height={1080}
-    defaultProps={defaultProps}
-  />
+  <>
+    <Composition id="Main" component={MainVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={defaultProps} />
+    <ResourceShowcase />
+  </>
 );
