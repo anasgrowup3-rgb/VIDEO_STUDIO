@@ -8,10 +8,10 @@ The searchable registry currently contains 313 resource entries (306 executable 
 
 | Resource group | Integrated assets |
 |---|---|
-| Remotion templates | 58 integrated compositions: 50 MIT-licensed RenderComp templates, the vertical QuoteShorts template, 4 local MIT compositions, and 3 Curvable motion backgrounds. |
+| Remotion templates | 65 integrated templates: 50 MIT-licensed RenderComp templates, the vertical QuoteShorts template, 4 local MIT compositions, 3 Curvable motion backgrounds and 7 Curvable text animations. |
 | Fonts | Inter 400/600/700, Roboto Mono 400/700, and 12 variable families (Inter, Montserrat, Space Grotesk, Roboto, Oswald, DM Sans, Manrope, Plus Jakarta Sans, Nunito Sans, Lora, Playfair Display, Archivo): 17 catalogued faces across 14 font families, with real self-hosted WOFF2 binaries installed from Fontsource packages. All included families declare SIL OFL 1.1. |
 | Transitions | 20 executable Remotion TransitionSeries presentations: fade, slide, wipe, flip, clock wipe, iris, cube, dissolve, zoom-in-out, cross zoom, linear blur, blur slide, film burn, ripple, swap, push cut, dreamy zoom, book flip, crosswarp, zoom blur. Each has its own Remotion Studio composition and a dedicated still-render smoke check. |
-| Typography / 2D motion | 14 integrated text/typography effects: 4 project effects, 3 MIT RenderComp overlays and 7 Curvable text animations. |
+| Typography / 2D motion | 7 integrated text/typography overlays: 4 project effects and 3 MIT RenderComp overlays. The 7 Curvable text animations are available as standalone templates. |
 | 3D motion | CSS 3D parallax card and a real React Three Fiber / Three.js scene. |
 | Sound effects | 103 selected CC0 OGG sound effects, copied from a pinned source submodule only after checking its per-file manifest and CC0 declaration. |
 | Music | 2 CC0 OGG background loops plus 85 short CC0 Kenney musical cues/jingles, copied from pinned sources and SHA-256 indexed. The 85 cues are short stingers, not full-length background tracks. |
@@ -35,7 +35,7 @@ The AI resolver returns usable resources only; reference-only entries are never 
 - `ParallaxCard`, `ThreeDScene`, `LowerThird`
 - `AudioSfxShowcase`, `CC0AudioShowcase`, `CC0MusicShowcase`
 - `QuoteShorts` (vertical 1080×1920)
-- 58 integrated template compositions, 14 text-effect compositions, 2 spatial compositions and 20 individual transition preview compositions, grouped in Remotion Studio.
+- 65 integrated template compositions, 7 text-effect compositions, 2 spatial compositions and 20 individual transition preview compositions, grouped in Remotion Studio.
 
 ## Setup
 
@@ -96,4 +96,4 @@ GitHub Actions checks installation, all 14 font packages and WOFF2 binaries, Typ
 
 ## Current limitations
 
-The library contains 58 integrated templates, 20 executable Remotion transitions, 17 font faces across 14 families, 14 text effects, 2 spatial components, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, edit-plan generation, render progress and MP4 output validation. The edit planner now selects concrete transition, typography, font and audio resource IDs and applies those selections to the editor. Choosing a full template shows a real rendered still preview and exports that standalone Remotion composition; it does not pretend to composite the uploaded source clip into a template that was not authored for video input. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
+The library contains 65 integrated templates, 20 executable Remotion transitions, 17 font faces across 14 families, 7 text effects, 2 spatial components, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, edit-plan generation, render progress and MP4 output validation. The edit planner now selects concrete transition, typography, font and audio resource IDs and applies those selections to the editor. Choosing a full template shows a real rendered still preview and exports that standalone Remotion composition; it does not pretend to composite the uploaded source clip into a template that was not authored for video input. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
