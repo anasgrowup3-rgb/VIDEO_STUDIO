@@ -182,10 +182,16 @@ app.post("/api/assets/:id/analyze", async (req, res) => {
   }
 });
 
-app.post("/api/plans", (req, res) => {
+app.post("/api/plans", async (req, res) => {
   const brief = createEditBrief(req.body?.brief);
   const plan = createEditPlan(brief, Array.isArray(req.body?.assets) ? req.body.assets : [], req.body?.analysis as MediaAnalysis | undefined);
-  res.json({ brief, plan });
+  let opusSuggestions = [];
+  try {
+    opusSuggestions = await searchOpusMotions(`${brief.goal} ${brief.platform} ${brief.tone} ${brief.pacing} ${brief.audience}`, 6);
+  } catch {
+    // Keep edit planning available when the optional upstream catalog cannot be reached.
+  }
+  res.json({ brief, plan, opusSuggestions, opusStats: getOpusMotionStats() });
 });
 
 app.post("/api/render", async (req, res) => {
