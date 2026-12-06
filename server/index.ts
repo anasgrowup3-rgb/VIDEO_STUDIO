@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, stat, unlink } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
-import { renderMedia, selectComposition } from "@remotion/renderer";
+import { getCompositions, renderMedia, selectComposition } from "@remotion/renderer";
 import { z } from "zod";
 import { createEditBrief } from "../src/interview";
 import { createEditPlan } from "../src/planning";
@@ -48,6 +48,7 @@ const RenderSchema = z.object({
   fontResourceId: z.string().default("inter-bold"),
   transitionResourceId: z.string().default("remotion-fade"),
   effectResourceId: z.string().default("kinetic-title"),
+  templateResourceId: z.string().optional(),
   aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("16:9"),
   trimStartSeconds: z.number().min(0).default(0),
   trimEndSeconds: z.number().positive().optional(),
@@ -58,6 +59,18 @@ const RenderSchema = z.object({
 const dimensions: Record<string, [number, number]> = {
   "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350]
 };
+
+function customizeTemplateProps(defaultProps: Record<string, unknown>, title: string, subtitle: string): Record<string, unknown> {
+  const props = { ...defaultProps };
+  const primaryKeys = /^(title|text|headline|quote|name|nameText|primaryText|message)$/i;
+  const secondaryKeys = /^(subtitle|description|role|caption|author|source|cta|label|titleText)$/i;
+  for (const [key, value] of Object.entries(defaultProps)) {
+    if (typeof value === "string" && title && primaryKeys.test(key)) props[key] = title;
+    else if (typeof value === "string" && subtitle && secondaryKeys.test(key)) props[key] = subtitle;
+    else if (Array.isArray(value) && /words/i.test(key) && title) props[key] = title.split(/\\s+/).filter(Boolean);
+  }
+  return props;
+}
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -190,6 +203,24 @@ app.post("/api/render", async (req, res) => {
     trimEndFrame: Math.floor(trimEnd * fps),
     captions: input.captions
   };
+  let renderCompositionId = "EditorVideo";
+  let renderInputProps: Record<string, unknown> = inputProps;
+  let expectedWidth = outputWidth;
+  let expectedHeight = outputHeight;
+  if (input.templateResourceId) {
+    const templateApplication = resolveResourceApplication(input.templateResourceId);
+    if (templateApplication.kind !== "template") return res.status(400).json({ error: "Selected resource is not a standalone Remotion template." });
+    const compositions = await getCompositions({ serveUrl, inputProps: {} });
+    const templateComposition = compositions.find((item) => item.id === templateApplication.compositionId);
+    if (!templateComposition) return res.status(422).json({ error: "The selected template composition is not registered in the current Remotion bundle." });
+    const metadata = templateComposition as unknown as { defaultProps?: Record<string, unknown>; width: number; height: number };
+    renderCompositionId = templateApplication.compositionId;
+    renderInputProps = customizeTemplateProps(metadata.defaultProps ?? {}, input.title, input.subtitle);
+    expectedWidth = metadata.width;
+    expectedHeight = metadata.height;
+    plan.recommendedTemplateId = input.templateResourceId;
+  }
+
   jobs.set(jobId, { status: "queued", progress: 0, plan });
   res.status(202).json({ jobId, plan });
 
@@ -197,18 +228,18 @@ app.post("/api/render", async (req, res) => {
     const job = jobs.get(jobId)!;
     try {
       job.status = "rendering";
-      const composition = await selectComposition({ serveUrl, id: "EditorVideo", inputProps });
+      const composition = await selectComposition({ serveUrl, id: renderCompositionId, inputProps: renderInputProps });
       await renderMedia({
         composition,
         serveUrl,
         codec: "h264",
         outputLocation,
-        inputProps,
+        inputProps: renderInputProps,
         chromiumOptions: { gl: "swangle" },
         onProgress: ({ progress }) => { job.progress = progress; }
       });
       const outputInfo = await probeMedia(outputLocation, jobId);
-      if (outputInfo.kind !== "video" || outputInfo.width !== outputWidth || outputInfo.height !== outputHeight) {
+      if (outputInfo.kind !== "video" || outputInfo.width !== expectedWidth || outputInfo.height !== expectedHeight) {
         throw new Error("Rendered output failed media validation.");
       }
       job.status = "completed";
