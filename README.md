@@ -13,7 +13,7 @@ The searchable registry is in `src/assets/registry.ts`; AI selection is implemen
 | Transitions | Remotion TransitionSeries: fade, slide, wipe, flip. |
 | Typography / 2D motion | Kinetic title, word reveal, caption pop, animated lower third. |
 | 3D motion | CSS 3D parallax card and a real React Three Fiber / Three.js scene. |
-| Sound effects | 25 selected CC0 OGG sound effects, copied from a pinned source submodule only after checking its per-file manifest and CC0 declaration. |
+| Sound effects | 103 selected CC0 OGG sound effects, copied from a pinned source submodule only after checking its per-file manifest and CC0 declaration. |
 | Music | 2 CC0 OGG background loops, copied from a pinned source and verified against upstream SHA-256 checksums. |
 | Original audio | 5 project-generated WAV cues: click, pop, impact, whoosh, ambient pulse. |
 | Style recipes | 20 executable editing recipes for documentary, creator short-form, product, travel, sports, podcast, fashion, gaming, food, corporate, real estate, beauty and more. |
