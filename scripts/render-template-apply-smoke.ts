@@ -1,6 +1,6 @@
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
-import { mkdir, rm, stat } from "node:fs/promises";
+import { copyFile, mkdir, rm, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { probeMedia } from "../src/media/probe.js";
 
@@ -9,8 +9,10 @@ const template = await selectComposition({ serveUrl, id: "social-reel" });
 const templateFrames = Math.min(template.durationInFrames, Math.max(1, Math.round(template.fps * 3)));
 const relativeTemplatePath = "generated/templates/template-apply-smoke.mp4";
 const templatePath = resolve("public", relativeTemplatePath);
+const bundleTemplatePath = resolve(serveUrl, "public", relativeTemplatePath);
 const outputPath = "/tmp/video-studio-template-apply-smoke.mp4";
 await mkdir(resolve("public/generated/templates"), { recursive: true });
+await mkdir(resolve(serveUrl, "public/generated/templates"), { recursive: true });
 
 try {
   await renderMedia({
@@ -22,6 +24,8 @@ try {
     chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
     timeoutInMilliseconds: 120_000
   });
+
+  await copyFile(templatePath, bundleTemplatePath);
 
   const props = {
     assetPath: "",
@@ -60,4 +64,5 @@ try {
   process.stdout.write(`Verified actual template-to-editor render: social-reel -> EditorVideo, ${file.size} bytes, ${info.durationSeconds?.toFixed(2)}s.\n`);
 } finally {
   await rm(templatePath, { force: true });
+  await rm(bundleTemplatePath, { force: true });
 }
