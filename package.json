@@ -16,13 +16,13 @@
     "render:audio-smoke": "remotion render src/index.ts AudioSfxShowcase /tmp/video-studio-audio-smoke.mp4"
   },
   "dependencies": {
-    "@remotion/cli": "^4.0.300",
-    "@remotion/player": "^4.0.300",
-    "remotion": "^4.0.300",
-    "zod": "^3.25.76",
+    "@remotion/cli": "4.0.548",
+    "@remotion/player": "4.0.548",
+    "remotion": "4.0.548",
+    "zod": "4.6.7",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "@remotion/transitions": "^4.0.300",
+    "@remotion/transitions": "4.0.548",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/roboto-mono": "^5.2.8"
   },
