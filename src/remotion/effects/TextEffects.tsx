@@ -1,15 +1,15 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
-export type TextEffectProps = { text: string; accent?: string; color?: string; fontFamily?: string };
+export type TextEffectProps = { text: string; accent?: string; color?: string; fontFamily?: string; backgroundColor?: string };
 
-export const KineticTitle: React.FC<TextEffectProps> = ({ text, accent = "#9cc4ff", color = "#ffffff", fontFamily = "Inter" }) => {
+export const KineticTitle: React.FC<TextEffectProps> = ({ text, accent = "#9cc4ff", color = "#ffffff", fontFamily = "Inter", backgroundColor = "#10131a" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const progress = spring({ frame, fps, config: { damping: 14, stiffness: 110, mass: 0.7 } });
   const y = interpolate(progress, [0, 1], [80, 0]);
   const opacity = interpolate(progress, [0, 0.35, 1], [0, 0.7, 1]);
-  return <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", backgroundColor: "#10131a", fontFamily }}>
+  return <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", backgroundColor, fontFamily }}>
     <div style={{ overflow: "hidden", padding: 24 }}>
       <div style={{ color: accent, fontSize: 22, letterSpacing: 9, fontWeight: 700, textTransform: "uppercase", opacity }}>VIDEO STUDIO</div>
       <div style={{ color, fontSize: 104, fontWeight: 700, letterSpacing: -4, opacity, transform: `translateY(${y}px)`, maxWidth: 1500, textAlign: "center" }}>{text}</div>
@@ -17,10 +17,10 @@ export const KineticTitle: React.FC<TextEffectProps> = ({ text, accent = "#9cc4f
   </AbsoluteFill>;
 };
 
-export const WordReveal: React.FC<TextEffectProps> = ({ text, accent = "#f7c66b", color = "#ffffff", fontFamily = "Inter" }) => {
+export const WordReveal: React.FC<TextEffectProps> = ({ text, accent = "#f7c66b", color = "#ffffff", fontFamily = "Inter", backgroundColor = "#111318" }) => {
   const frame = useCurrentFrame();
   const words = text.split(/\s+/).filter(Boolean);
-  return <AbsoluteFill style={{ backgroundColor: "#111318", justifyContent: "center", alignItems: "center", padding: 90, fontFamily }}>
+  return <AbsoluteFill style={{ backgroundColor, justifyContent: "center", alignItems: "center", padding: 90, fontFamily }}>
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0.22em", maxWidth: 1500 }}>
       {words.map((word, index) => {
         const opacity = interpolate(frame, [index * 7, index * 7 + 8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
