@@ -1,6 +1,6 @@
 import { KENNEY_JINGLE_RESOURCES } from "./kenney-jingles-catalog";
 import { CC0_AUDIO_RESOURCES } from "./cc0-audio-catalog";
-import { FONT_CATALOG } from "./fonts";
+import { FONT_CATALOG } from "./font-catalog";
 import { FRAMEJAM_STYLE_LIBRARY } from "../styles/framejam";
 import { ONDA_MOTION_RESOURCES } from "./onda";
 

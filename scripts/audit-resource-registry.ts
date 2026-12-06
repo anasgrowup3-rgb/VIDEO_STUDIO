@@ -6,7 +6,7 @@ import { FRAMEJAM_STYLE_LIBRARY } from "../src/styles/framejam.js";
 import { ONDA_MOTION_RESOURCES } from "../src/assets/onda.js";
 import { RESOURCE_REGISTRY } from "../src/assets/registry.js";
 
-const [registrySource,fontSource]=await Promise.all([readFile("src/assets/registry.ts","utf8"),readFile("src/assets/fonts.ts","utf8")]);
+const [registrySource,fontSource]=await Promise.all([readFile("src/assets/registry.ts","utf8"),readFile("src/assets/font-catalog.ts","utf8")]);
 const directLines=registrySource.split("\n").filter((line)=>/\{\s*id:\s*"/.test(line));
 const directIds=directLines.map((line)=>line.match(/id:\s*"([^"]+)"/)?.[1]??"").filter(Boolean);
 const fontEntries=[...fontSource.matchAll(/\{\s*id:\s*"([^"]+)"[^}]*\}/g)].map((m)=>m[0]);
