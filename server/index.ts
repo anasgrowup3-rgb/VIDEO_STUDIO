@@ -15,6 +15,7 @@ import { checkFfmpegAvailability, probeMedia } from "../src/media/probe";
 import { detectSceneChanges, detectSilence } from "../src/media/analyze";
 import type { MediaAnalysis } from "../src/domain";
 import type { EditorVideoProps } from "../src/remotion/EditorVideo";
+import { getOpusMotionInfo, renderOpusMotion, searchOpusMotions } from "../src/assets/opus-motion";
 
 const PORT = Number(process.env.PORT ?? 3001);
 const PUBLIC_DIR = resolve("public");
@@ -55,7 +56,12 @@ const RenderSchema = z.object({
   trimEndSeconds: z.number().positive().optional(),
   captions: z.array(z.object({ text: z.string().min(1).max(300), startFrame: z.number().int().min(0), endFrame: z.number().int().positive() })).default([]),
   analysis: z.object({ sceneChanges: z.array(z.object({ timeSeconds: z.number(), score: z.number().optional() })), silences: z.array(z.object({ startSeconds: z.number(), endSeconds: z.number() })), analyzedAt: z.string(), engine: z.literal("FFmpeg") }).optional(),
-  brief: z.unknown().optional()
+  brief: z.unknown().optional(),
+  opusMotionId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,100}$/).optional(),
+  opusMotionProps: z.record(z.string(), z.unknown()).optional(),
+  opusMotionStyle: z.string().max(80).optional(),
+  opusMotionMode: z.enum(["overlay", "replace"]).default("overlay"),
+  opusMotionOpacity: z.number().min(0).max(1).default(0.85)
 });
 
 const dimensions: Record<string, [number, number]> = {
@@ -70,6 +76,17 @@ app.use("/renders", express.static(OUTPUT_DIR));
 app.get("/api/health", async (_req, res) => {
   const ffmpeg = await checkFfmpegAvailability();
   res.json({ status: "ok", ffmpeg, remotionBundle: Boolean(serveUrl) });
+});
+
+app.get("/api/resources/opus", async (req, res) => {
+  try {
+    const query = String(req.query.query ?? "");
+    const limit = Number(req.query.limit ?? 12);
+    const results = await searchOpusMotions(query, limit);
+    res.json({ source: "Opus Motion Library", total: results.length, results });
+  } catch (error) {
+    res.status(422).json({ error: error instanceof Error ? error.message : "Opus Motion search failed." });
+  }
 });
 
 app.get("/api/resources", (req, res) => {
@@ -141,6 +158,14 @@ app.post("/api/render", async (req, res) => {
   const parsed = RenderSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid render request." });
   const input = parsed.data;
+  let opusMotionInfo: Awaited<ReturnType<typeof getOpusMotionInfo>> | undefined;
+  if (input.opusMotionId) {
+    try { opusMotionInfo = await getOpusMotionInfo(input.opusMotionId); }
+    catch (error) { return res.status(422).json({ error: error instanceof Error ? error.message : "Opus Motion resource is unavailable." }); }
+    if (input.opusMotionMode === "overlay" && !opusMotionInfo.overlayProps) {
+      return res.status(400).json({ error: `Motion "${input.opusMotionId}" cannot render with transparency. Select replace mode or an overlay-capable motion.` });
+    }
+  }
   const filename = basename(input.assetId);
   if (filename !== input.assetId) return res.status(400).json({ error: "Invalid asset identifier." });
   const sourcePath = join(UPLOAD_DIR, filename);
@@ -189,6 +214,7 @@ app.post("/api/render", async (req, res) => {
   });
   const brief = { ...briefBase, styleId: getStyle(input.styleId) ? input.styleId : briefBase.styleId, outputWidth, outputHeight, fps };
   const plan = createEditPlan(brief, [{ ...sourceInfo, path: `uploads/${filename}` }], input.analysis);
+  if (input.opusMotionId) plan.steps.unshift({ id: "opus-motion-resource", action: `Render and apply Opus Motion: ${input.opusMotionId}`, rationale: "Use a selected, licensed, parameterized motion component as an actual video layer.", status: "planned" });
   const jobId = randomUUID();
   const outputLocation = join(OUTPUT_DIR, `${jobId}.mp4`);
   const inputProps: EditorVideoProps = {
@@ -215,6 +241,27 @@ app.post("/api/render", async (req, res) => {
     const job = jobs.get(jobId)!;
     try {
       job.status = "rendering";
+      if (input.opusMotionId && opusMotionInfo) {
+        const clipFrames = Math.min(1800, Math.max(1, Math.ceil((trimEnd - trimStart) * fps)));
+        const totalFrames = Math.ceil((trimEnd - trimStart) * fps);
+        if (totalFrames > clipFrames && !opusMotionInfo.loopable) throw new Error(`Opus Motion "${input.opusMotionId}" is not loopable and exceeds the 60-second resource render limit.`);
+        const extension = input.opusMotionMode === "overlay" ? "webm" : "mp4";
+        const relativePath = `generated/motions/${jobId}.${extension}`;
+        await renderOpusMotion({
+          id: input.opusMotionId,
+          props: input.opusMotionProps ?? {},
+          format: input.aspectRatio === "16:9" ? "landscape" : input.aspectRatio === "1:1" ? "square" : "portrait",
+          fps,
+          frames: clipFrames,
+          style: input.opusMotionStyle,
+          alpha: input.opusMotionMode === "overlay",
+          outputPath: join(PUBLIC_DIR, relativePath)
+        });
+        inputProps.motionAssetPath = relativePath;
+        inputProps.motionAssetMode = input.opusMotionMode;
+        inputProps.motionAssetOpacity = input.opusMotionOpacity;
+        inputProps.motionAssetLoop = Boolean(opusMotionInfo.loopable && totalFrames > clipFrames);
+      }
       const composition = await selectComposition({ serveUrl, id: "EditorVideo", inputProps });
       await renderMedia({
         composition,
