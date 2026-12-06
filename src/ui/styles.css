@@ -109,3 +109,10 @@ button { cursor: pointer; }
 .analysis-summary strong { color: #a5e7cc; font-size: 11px; }
 .analysis-summary span { color: #8cb9aa; font-size: 9px; }
 .analysis-summary small { color: #7c9e93; font-size: 9px; line-height: 1.5; }
+
+.opus-library-panel { border: 1px solid #2d4765; border-radius: 12px; padding: 10px; margin: 12px 0; background: linear-gradient(160deg,#101d30,#0c1422); }
+.opus-search-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px; margin: 8px 0; }
+.opus-search-row .search-input { min-width: 0; margin: 0; }
+.opus-results { display: grid; gap: 7px; max-height: 250px; overflow: auto; }
+.opus-selected { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ffffff18; }
+.opus-selected textarea { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid #30445f; border-radius: 7px; background: #080f1b; color: #dce8f8; padding: 8px; font: 10px/1.5 ui-monospace,monospace; }
