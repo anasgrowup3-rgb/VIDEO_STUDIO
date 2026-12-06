@@ -5,7 +5,9 @@ import { resolveResourcesForEdit } from "./assets/ai-resolver.js";
 export function createEditPlan(brief: EditBrief, assets: MediaAsset[]): EditPlan {
   const style = getStyle(brief.styleId);
   if (!style) throw new Error(`Unknown style recipe: ${brief.styleId}`);
-  const resourceBundle = resolveResourcesForEdit(brief);\n  const steps: EditPlan["steps"] = [\n    { id: "select-resources", action: "Resolve fonts, transitions, typography, audio, and spatial components from the executable resource library.", rationale: "Only bundled, generated, or integrated-code resources may be applied automatically.", status: "planned" },
+  const resourceBundle = resolveResourcesForEdit(brief);
+  const steps: EditPlan["steps"] = [
+    { id: "select-resources", action: "Resolve fonts, transitions, typography, audio, and spatial components from the executable resource library.", rationale: "Only bundled, generated, or integrated-code resources may be applied automatically.", status: "planned" },
     { id: "inspect-media", action: "Inspect media metadata, duration, frame rate, dimensions, and audio streams.", rationale: "Establish source constraints before editing.", status: "planned" },
     { id: "transcribe", action: "Transcribe spoken audio with word-level timestamps when speech is present.", rationale: "Support accurate story structure and captions.", status: "planned" },
     { id: "select-story", action: "Select story beats while preserving all must-keep moments.", rationale: "Align the narrative with the user's goal and audience.", status: "planned" },
