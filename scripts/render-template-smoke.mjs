@@ -1,5 +1,5 @@
 import { bundle } from "@remotion/bundler";
-import { getCompositions, openBrowser, renderStill } from "@remotion/renderer";
+import { getCompositions, openBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -22,17 +22,34 @@ try {
   for (const id of ids) {
     const composition = byId.get(id);
     if (!composition) throw new Error(`Missing registered resource composition: ${id}`);
-    await renderStill({
-      composition,
-      serveUrl,
-      output: join(output, `${id}.png`),
-      frame: id.startsWith("Transition-remotion-") ? 72 : 0,
-      puppeteerInstance: browser,
-      chromiumOptions: { gl: "swangle" },
-      logLevel: "error",
-      timeoutInMilliseconds: 60000
-    });
-    console.log(`Rendered resource still: ${id}`);
+    if (id.startsWith("Transition-remotion-")) {
+      await renderStill({
+        composition,
+        serveUrl,
+        output: join(output, `${id}.png`),
+        frame: 72,
+        puppeteerInstance: browser,
+        chromiumOptions: { gl: "swangle" },
+        logLevel: "error",
+        timeoutInMilliseconds: 60000
+      });
+      console.log(`Rendered transition presentation frame: ${id}`);
+    } else {
+      const selected = await selectComposition({ serveUrl, id, inputProps: {}, puppeteerInstance: browser, chromiumOptions: { gl: "swangle" }, logLevel: "error" });
+      const lastFrame = Math.max(0, Math.min(29, selected.durationInFrames - 1));
+      await renderMedia({
+        composition: selected,
+        serveUrl,
+        codec: "h264",
+        outputLocation: join(output, `${id}.mp4`),
+        frameRange: [0, lastFrame],
+        puppeteerInstance: browser,
+        chromiumOptions: { gl: "swangle" },
+        logLevel: "error",
+        timeoutInMilliseconds: 60000
+      });
+      console.log(`Rendered animated resource clip: ${id} (0-${lastFrame})`);
+    }
   }
   console.log(`Successfully rendered ${allTemplateIds.length} integrated templates, ${effectIds.length} text effects, ${spatialIds.length} spatial components, and ${transitionIds.length} official transition presentations.`);
 } finally {
