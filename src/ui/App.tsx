@@ -33,6 +33,7 @@ export const App: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [resources, setResources] = useState<Resource[]>([]);
+  const [librarySize, setLibrarySize] = useState(0);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [selectedAudioId, setSelectedAudioId] = useState("");
@@ -65,7 +66,7 @@ export const App: React.FC = () => {
     if (category !== "all") params.set("category", category);
     fetch(`/api/resources?${params.toString()}`)
       .then((r) => r.json())
-      .then((data) => setResources(data.resources ?? []))
+      .then((data) => { setResources(data.resources ?? []); setLibrarySize(data.librarySize ?? 0); })
       .catch(() => setResources([]));
   }, [query, category]);
 
@@ -260,7 +261,7 @@ export const App: React.FC = () => {
       </section>
 
       <aside className="right-panel panel">
-        <div className="panel-heading"><div><span className="eyebrow">03 / RESOURCE LIBRARY</span><h2>Assets</h2></div><span className="count-pill">264</span></div>
+        <div className="panel-heading"><div><span className="eyebrow">03 / RESOURCE LIBRARY</span><h2>Assets</h2></div><span className="count-pill">{librarySize}</span></div>
         <input className="search-input" placeholder="Search templates, fonts, sounds…" value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="category-tabs">{categories.map((c) => <button key={c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c === "all" ? "All" : c.replace("-", " ")}</button>)}</div>
         <div className="selection-note">{selectedResourceInfo ? <span>{selectedResourceInfo}</span> : selectedAudioId ? <span>Audio selected: <b>{selectedAudioId}</b></span> : "Choose a sound, font, effect or template to add it to the edit plan."}</div>
