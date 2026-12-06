@@ -3,8 +3,7 @@ import { createTransitionPresentation, type TransitionId } from "../library/tran
 import { FONT_CATALOG } from "./fonts";
 import { RESOURCE_REGISTRY } from "./registry";
 import { KineticTitle, WordReveal, CaptionPop } from "../remotion/effects/TextEffects";
-import { LowerThird, ParallaxCard, } from "../remotion/effects/SpatialEffects";
-import { ThreeDScene } from "../remotion/effects/ThreeDScene";
+import { LowerThird } from "../remotion/effects/SpatialEffects";
 import { GlitchText } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
 import { KineticWordStack } from "../library/vendor/rendercomp/components/kinetic-word-stack/KineticWordStack";
 import { LowerThirdGlassCard } from "../library/vendor/rendercomp/components/lower-third-glass-card/LowerThirdGlassCard";
@@ -21,8 +20,6 @@ const components: Record<string, ComponentType<any>> = {
   "word-reveal": WordReveal,
   "caption-pop": CaptionPop,
   "lower-third": LowerThird,
-  "parallax-card": ParallaxCard,
-  "r3f-3d-scene": ThreeDScene,
   "local-glitch-text": GlitchText,
   "local-kinetic-word-stack": KineticWordStack,
   "local-lower-third-glass-card": LowerThirdGlassCard
@@ -44,7 +41,11 @@ export function resolveResourceApplication(resourceId: string): ResourceApplicat
     const transitionId = resourceId.replace(/^remotion-/, "") as TransitionId;
     return { kind: "transition", presentation: createTransitionPresentation(transitionId) };
   }
-  if (resource.category === "text-effect" || resource.category === "3d") {
+  if (resource.category === "template" || resource.category === "3d") {
+    if (!resource.testComposition) throw new Error(`Template composition is missing: ${resourceId}`);
+    return { kind: "template", compositionId: resource.testComposition };
+  }
+  if (resource.category === "text-effect") {
     const component = components[resourceId];
     if (!component) throw new Error(`Component implementation is missing: ${resourceId}`);
     return { kind: "component", component };
@@ -53,10 +54,6 @@ export function resolveResourceApplication(resourceId: string): ResourceApplicat
     const match = resource.apply.match(/staticFile\('([^']+)'\)/);
     if (!match) throw new Error(`Audio asset path is missing: ${resourceId}`);
     return { kind: "audio", assetPath: match[1]! };
-  }
-  if (resource.category === "template") {
-    if (!resource.testComposition) throw new Error(`Template composition is missing: ${resourceId}`);
-    return { kind: "template", compositionId: resource.testComposition };
   }
   throw new Error(`Unsupported resource category: ${resource.category}`);
 }
