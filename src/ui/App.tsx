@@ -218,7 +218,12 @@ export const App: React.FC = () => {
       setSelectedTransitionId(data.plan.recommendedResources.transitionId);
       setSelectedEffectId(data.plan.recommendedResources.textEffectId);
       if (data.plan.recommendedResources.audioId) {
-        const audioResource = resources.find((resource) => resource.id === data.plan.recommendedResources.audioId);
+        let audioResource = resources.find((resource) => resource.id === data.plan.recommendedResources.audioId);
+        if (!audioResource) {
+          const audioResponse = await fetch(`/api/resources?query=${encodeURIComponent(data.plan.recommendedResources.audioId)}`);
+          const audioData = await audioResponse.json();
+          audioResource = audioData.resources?.find((resource: Resource) => resource.id === data.plan.recommendedResources.audioId);
+        }
         if (audioResource) await useResource(audioResource);
       } else {
         setSelectedAudioId("");
