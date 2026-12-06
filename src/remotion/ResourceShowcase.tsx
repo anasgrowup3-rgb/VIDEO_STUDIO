@@ -12,6 +12,9 @@ import { KenneyJinglesShowcase } from "./effects/KenneyJinglesShowcase";
 import { TransitionResourceDemo } from "./effects/TransitionResourceDemo";
 import { FontSpecimen } from "./effects/FontSpecimen";
 import { TRANSITION_LIBRARY } from "../library/transitions";
+import { KineticWordStack, defaultKineticWordStackProps } from "../library/vendor/rendercomp/components/kinetic-word-stack/KineticWordStack";
+import { LowerThirdGlassCard, defaultLowerThirdGlassCardProps } from "../library/vendor/rendercomp/components/lower-third-glass-card/LowerThirdGlassCard";
+import { GlitchText, defaultGlitchTextProps } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
 
 export const ResourceShowcase: React.FC = () => <React.Fragment>
   <Composition id="KineticTitle" component={KineticTitle} durationInFrames={90} fps={30} width={1920} height={1080} defaultProps={{ text: "MAKE IT MEMORABLE" }} />
