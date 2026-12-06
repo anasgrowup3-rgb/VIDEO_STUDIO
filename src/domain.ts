@@ -41,10 +41,18 @@ export type EditBrief = EditInterview & {
   fps: number;
 };
 
+export type MediaAnalysis = {
+  sceneChanges: Array<{ timeSeconds: number; score?: number }>;
+  silences: Array<{ startSeconds: number; endSeconds: number }>;
+  analyzedAt: string;
+  engine: "FFmpeg";
+};
+
 export type EditPlan = {
   id: string;
   brief: EditBrief;
   assets: MediaAsset[];
+  analysis?: MediaAnalysis;
   steps: Array<{ id: string; action: string; rationale: string; status: "planned" | "done" | "blocked" }>;
   createdAt: string;
   recommendedTemplateId: string;
