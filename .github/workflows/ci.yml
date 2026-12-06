@@ -44,4 +44,5 @@ jobs:
       - run: npm run render:quote-smoke
       - run: npm run render:rendercomp-smoke
       - run: npm run render:templates-smoke
+      - run: npm run render:template-apply-smoke
       - run: npm run render:opus-smoke
