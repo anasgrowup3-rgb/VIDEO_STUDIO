@@ -4,7 +4,7 @@ AI-assisted video editing workspace built on TypeScript, React, Remotion and FFm
 
 ## Integrated resource library
 
-The searchable registry currently contains 313 resource entries (306 executable assets/components and 7 reference-only entries). The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
+The searchable registry currently contains 313 catalog entries (306 executable assets/components and 7 reference-only entries). Counts are registry entries: 4 local editor-ready compositions are snapshots of components also present in the upstream RenderComp pack.. The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
 
 | Resource group | Integrated assets |
 |---|---|
@@ -75,12 +75,12 @@ If the repository was cloned without submodules, run `git submodule update --ini
 - `npm run assets:copy-kenney-jingles` — copy 85 CC0 music cues from the pinned Kenney pack.
 - `npm run assets:verify-audio` — ffprobe all copied audio files and check their SHA-256 manifests.
 - `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:kenney-jingles-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
-- `npm run render:templates-smoke` — bundle once and render a still from all 58 integrated templates, 14 text effects, 2 spatial components and 20 Remotion transitions.
+- `npm run render:templates-smoke` — bundle once and render a one-second animation clip from all 65 integrated templates, 7 text effects and 2 spatial components, plus still frames for all 20 Remotion transitions. Smoke videos render at 50% scale to keep CI practical; final exports remain full resolution.
 - `npm run render` — render the Main composition to `out/video.mp4`.
 
 ## CI
 
-GitHub Actions checks installation, all 14 font packages and WOFF2 binaries, TypeScript, unit tests, UI build, FFmpeg media analysis, source submodules, generated audio, CC0 file copying, and real Remotion still/video renders for all 58 templates, 14 text effects, 2 spatial components and 20 transitions. A green CI run is the verification gate; TypeScript alone is not treated as proof of render compatibility.
+GitHub Actions checks installation, all 14 font packages and WOFF2 binaries, TypeScript, unit tests, UI build, FFmpeg media analysis, source submodules, generated audio, CC0 file copying, and real Remotion video renders for all 65 templates, 7 text effects and 2 spatial components, plus the full 20-transition gallery. Long smoke renders use half scale only; the editor export path is not scaled down. A green CI run is the verification gate; TypeScript alone is not treated as proof of render compatibility.
 
 ## Licensing
 
