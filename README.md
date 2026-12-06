@@ -4,7 +4,7 @@ AI-assisted video editing workspace built on TypeScript, React, Remotion and FFm
 
 ## Integrated resource library
 
-The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
+The searchable registry currently contains 264 resource entries (261 executable assets/components and 3 reference-only entries). The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
 
 | Resource group | Integrated assets |
 |---|---|
