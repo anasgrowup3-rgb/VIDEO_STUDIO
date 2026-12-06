@@ -57,7 +57,7 @@ export async function searchOpusMotions(query: string, limit = 12): Promise<Opus
   const normalized = query.trim();
   if (normalized.length < 2 || normalized.length > 500) throw new Error("Search query must contain 2–500 characters.");
   const safeLimit = Math.max(1, Math.min(20, Math.floor(limit)));
-  const output = await runCli(["suggest", normalized, "--json", "--limit", String(safeLimit)]);
+  const output = await runCli(["suggest", normalized, "--json", "--motions", "--limit", String(safeLimit)]);
   const parsed: unknown = JSON.parse(output);
   if (!Array.isArray(parsed)) throw new Error("Opus Motion suggester returned an unexpected response.");
   return parsed as OpusMotionSuggestion[];
