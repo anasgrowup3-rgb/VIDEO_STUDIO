@@ -16,7 +16,7 @@ export type SilenceRange = { startSeconds: number; endSeconds: number };
 /** Detects visual shot boundaries from the actual source file using FFmpeg's scene score. */
 export async function detectSceneChanges(path: string, threshold = 0.32): Promise<SceneBoundary[]> {
   if (!(threshold > 0 && threshold < 1)) throw new Error("Scene threshold must be between 0 and 1.");
-  const log = await runFfmpeg(["-hide_banner", "-i", path, "-vf", `select='gt(scene,\${threshold})',showinfo`, "-an", "-f", "null", "-"]);
+  const log = await runFfmpeg(["-hide_banner", "-i", path, "-vf", `select='gt(scene,${threshold})',showinfo`, "-an", "-f", "null", "-"]);
   const results: SceneBoundary[] = [];
   for (const match of log.matchAll(/pts_time:([0-9.]+)/g)) {
     const timeSeconds = Number(match[1]);
