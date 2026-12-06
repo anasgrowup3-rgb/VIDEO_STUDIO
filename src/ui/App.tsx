@@ -19,7 +19,7 @@ type TranscriptSegment = { startSeconds: number; endSeconds: number; text: strin
 type ShowcaseResearch = { sourceType: "github" | "website"; sourceUrl: string; projectName: string; tagline: string; description: string; features: string[]; language?: string; topics: string[]; homepage?: string; license?: string; stars?: number; ogImageUrl?: string; researchNotes: string[] };
 type ShowcaseBeat = { id: string; label: string; narration: string; onScreenText: string; durationSeconds: number };
 
-const categories = ["all", "template", "style", "font", "transition", "text-effect", "motion-effect", "3d", "audio"];
+const categories = ["all", "template", "style", "font", "transition", "text-effect", "motion-effect", "3d", "audio", "lut"];
 const OUTPUT_SIZES: Record<string, [number, number]> = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
 const defaults = {
   projectTitle: "My video",
@@ -548,6 +548,9 @@ export const App: React.FC = () => {
         }
       } else if (application.kind === "style") {
         applyStylePreset(application.styleId);
+      } else if (application.kind === "lut") {
+        setSelectedLutId(application.lutId);
+        setSelectedResourceInfo(`Export LUT selected: ${resource.name}. Applied during final MP4 export.`);
       } else if (application.kind === "component" && resource.category === "motion-effect") {
         setSelectedEffectId(resource.id);
         setSelectedResourceInfo(`Motion effect applied: ${resource.name} · ${resource.verificationStatus ?? "INTEGRATED"}`);
