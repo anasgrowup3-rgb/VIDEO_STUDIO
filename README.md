@@ -48,6 +48,7 @@ Requirements:
 git clone --recurse-submodules https://github.com/anasgrowup3-rgb/VIDEO_STUDIO.git
 cd VIDEO_STUDIO
 npm install
+npm run assets:verify-fonts
 npm run assets:generate-audio
 npm run assets:copy-cc0-audio
 npm run assets:copy-cc0-music
@@ -67,6 +68,7 @@ If the repository was cloned without submodules, run `git submodule update --ini
 
 - `npm run build` — strict TypeScript check, including the imported template source.
 - `npm test` — unit tests for interview validation, edit planning, resource licensing and AI search.
+- `npm run assets:verify-fonts` — confirm all 14 Fontsource packages and their installed WOFF2 binaries are present.
 - `npm run assets:generate-audio` — generate five original WAV cues.
 - `npm run assets:copy-cc0-audio` — copy selected CC0 OGG SFX after license-manifest checks.
 - `npm run assets:copy-cc0-music` — copy CC0 loops after SHA-256 verification.
@@ -78,7 +80,7 @@ If the repository was cloned without submodules, run `git submodule update --ini
 
 ## CI
 
-GitHub Actions checks install, TypeScript, tests, actual Remotion renders, source submodules, generated audio, CC0 file copying, and 3D rendering. It also renders one still frame from each of the 50 upstream template compositions. The editor applies the AI-selected transition, font and text effect to the source-video composition. Selecting a full template switches export to that standalone Remotion composition; it does not silently pretend to composite the source clip into a template that was not authored for video input. A green CI run is the verification gate; TypeScript alone is not treated as proof of render compatibility.
+GitHub Actions checks install, TypeScript, tests, actual Remotion renders, source submodules, generated audio, CC0 file copying, and 3D rendering. It also verifies all bundled WOFF2 font binaries and renders one still frame from each of the 50 upstream template compositions, all 20 transitions, and the imported typography overlays. The editor applies the AI-selected transition, font and text effect to the source-video composition. Selecting a full template shows an actual rendered still preview and switches export to that standalone Remotion composition; it does not silently pretend to composite the source clip into a template that was not authored for video input. A green CI run is the verification gate; TypeScript alone is not treated as proof of render compatibility.
 
 ## Licensing
 
