@@ -22,6 +22,9 @@ describe("interview and edit planning", () => {
     const asset = { id: "asset-1", path: "/media/source.mp4", kind: "video" as const, durationSeconds: 90 };
     const plan = createEditPlan(brief, [asset]);
     expect(plan.steps.map((step) => step.id)).toContain("quality-check");
+    expect(plan.steps.map((step) => step.id)).toContain("select-resources");
+    expect(plan.resources.fonts).toContain("inter-regular");
+    expect(plan.resources.audio).toContain("audio-whoosh");
     expect(plan.assets[0]).toEqual(asset);
     expect(plan.steps.every((step) => step.status === "planned")).toBe(true);
   });
