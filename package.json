@@ -16,7 +16,9 @@
     "render:audio-smoke": "remotion render src/index.ts AudioSfxShowcase /tmp/video-studio-audio-smoke.mp4",
     "render:3d-smoke": "remotion render src/index.ts ThreeDScene /tmp/video-studio-3d-smoke.mp4 --frames=0-30 --gl=swangle",
     "render:quote-smoke": "remotion render src/index.ts QuoteShorts /tmp/video-studio-quote-smoke.mp4 --frames=0-45",
-    "render:rendercomp-smoke": "remotion render src/index.ts social-reel /tmp/video-studio-rendercomp-smoke.mp4 --frames=0-45"
+    "render:rendercomp-smoke": "remotion render src/index.ts social-reel /tmp/video-studio-rendercomp-smoke.mp4 --frames=0-45",
+    "assets:copy-cc0-audio": "node scripts/copy-cc0-sfx.mjs",
+    "render:cc0-audio-smoke": "remotion render src/index.ts CC0AudioShowcase /tmp/video-studio-cc0-audio-smoke.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
