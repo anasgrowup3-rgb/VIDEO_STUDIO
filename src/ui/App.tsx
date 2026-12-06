@@ -4,6 +4,7 @@ import { FONT_CATALOG } from "../assets/fonts";
 import { EditorVideo, type EditorVideoProps } from "../remotion/EditorVideo";
 import { ProjectShowcase, type ProjectShowcaseProps } from "../remotion/ProjectShowcase";
 import { STYLE_LIBRARY } from "../styles/library";
+import { HOOK_RECIPES } from "../styles/hooks";
 import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, trimTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
@@ -85,6 +86,7 @@ export const App: React.FC = () => {
   const [opusMode, setOpusMode] = useState<"overlay" | "replace">("overlay");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [styleId, setStyleId] = useState("creator-fast-cut");
+  const [selectedHookId, setSelectedHookId] = useState("hook-open-loop");
   const [title, setTitle] = useState("A story worth watching");
   const [subtitle, setSubtitle] = useState("VIDEO STUDIO");
   const [captionText, setCaptionText] = useState("");
@@ -497,6 +499,16 @@ export const App: React.FC = () => {
     }
   };
 
+  const applyHookRecipe = (recipeId: string) => {
+    const recipe = HOOK_RECIPES.find((item) => item.id === recipeId);
+    if (!recipe) return;
+    setSelectedHookId(recipeId);
+    setTitle(recipe.opening);
+    setSubtitle(recipe.visualDirection);
+    setCaptionText(recipe.retentionBeat);
+    setSelectedResourceInfo(`Hook recipe applied: ${recipe.name} · ${recipe.category}. Ending: ${recipe.ending}`);
+  };
+
   const applyStylePreset = (nextStyleId: string) => {
     const preset = STYLE_LIBRARY.find((style) => style.id === nextStyleId);
     setStyleId(nextStyleId);
@@ -596,6 +608,8 @@ export const App: React.FC = () => {
         </div>
         <label className="field-label">Visual style<select value={styleId} onChange={(e) => applyStylePreset(e.target.value)}>{STYLE_LIBRARY.map((style) => <option key={style.id} value={style.id}>{style.name}</option>)}</select></label>
         {selectedStyle && <p className="style-description">{selectedStyle.description}</p>}
+        <label className="field-label">Opening hook & story recipe<select value={selectedHookId} onChange={(e) => applyHookRecipe(e.target.value)}>{HOOK_RECIPES.map((recipe) => <option key={recipe.id} value={recipe.id}>{recipe.name} · {recipe.category}</option>)}</select></label>
+        {HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId) && <p className="style-description">{HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId)!.retentionBeat}<br />Ending: {HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId)!.ending}</p>}
         <div className="field-grid">
           <label className="field-label">Tone<select value={brief.tone} onChange={(e) => updateBrief("tone", e.target.value)}><option value="cinematic">Cinematic</option><option value="energetic">Energetic</option><option value="calm">Calm</option><option value="emotional">Emotional</option><option value="premium">Premium</option><option value="playful">Playful</option><option value="documentary">Documentary</option><option value="minimal">Minimal</option></select></label>
           <label className="field-label">Pacing<select value={brief.pacing} onChange={(e) => updateBrief("pacing", e.target.value)}><option value="slow">Slow</option><option value="balanced">Balanced</option><option value="fast">Fast</option><option value="dynamic">Dynamic</option></select></label>
