@@ -5,8 +5,6 @@ const sourceRoot = join(process.cwd(), "vendor", "motion-graphics", "skills", "s
 const manifestPath = join(sourceRoot, "sfx", "manifest.json");
 const outputRoot = join(process.cwd(), "public", "assets", "audio", "cc0");
 
-const selected = null;
-
 const sourceManifest = JSON.parse(await readFile(manifestPath, "utf8"));
 const selectedAssets = sourceManifest.bundled.filter((item) => item.bundled === true && item.license === "CC0 1.0");
 if (selectedAssets.length !== sourceManifest.bundled.length) throw new Error("Some upstream SFX entries are not verified CC0; refusing bulk copy.");
