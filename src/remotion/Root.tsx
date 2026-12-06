@@ -22,7 +22,7 @@ export const RemotionRoot: React.FC = () => (
       fps={30}
       width={1920}
       height={1080}
-      defaultProps={{ assetPath: "", durationSeconds: 30, outputWidth: 1920, outputHeight: 1080, fps: 30, title: "", subtitle: "", styleId: "cinematic-documentary", audioPath: "", fontFamily: "Inter", transitionId: "remotion-fade", effectId: "kinetic-title", trimStartFrame: 0, trimEndFrame: 900, captions: [] } satisfies EditorVideoProps}
+      defaultProps={{ assetPath: "", durationSeconds: 30, outputWidth: 1920, outputHeight: 1080, fps: 30, title: "", subtitle: "", styleId: "cinematic-documentary", audioPath: "", fontFamily: "Inter", transitionId: "remotion-fade", effectId: "kinetic-title", trimStartFrame: 0, trimEndFrame: 900, captions: [], templateAssetPath: "", templateDurationFrames: 0 } satisfies EditorVideoProps}
       calculateMetadata={({ props }) => ({
         durationInFrames: Math.max(1, Math.ceil(props.durationSeconds * props.fps)),
         width: props.outputWidth,
