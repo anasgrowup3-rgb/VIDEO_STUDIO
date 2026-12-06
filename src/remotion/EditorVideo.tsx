@@ -5,7 +5,7 @@ import {
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { createTransitionPresentation, type TransitionId } from "../library/transitions";
 import { getStyle } from "../styles/library";
-import { CaptionPop } from "./effects/TextEffects";
+import { CaptionPop, KineticTitle, WordReveal } from "./effects/TextEffects";
 import { LowerThird } from "./effects/SpatialEffects";
 import { GlitchText, defaultGlitchTextProps } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
 import { KineticWordStack, defaultKineticWordStackProps } from "../library/vendor/rendercomp/components/kinetic-word-stack/KineticWordStack";
@@ -48,7 +48,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   const normalizedTransition = (transitionId.replace(/^remotion-/, "") || "fade") as TransitionId;
   const transitionPresentation = createTransitionPresentation(normalizedTransition, { width, height });
   const transitionTiming = linearTiming({ durationInFrames: Math.max(1, transitionFrames) });
-  const usesImportedTypography = ["local-glitch-text", "local-kinetic-word-stack", "local-lower-third-glass-card"].includes(effectId);
+  const usesImportedTypography = ["kinetic-title", "word-reveal", "local-glitch-text", "local-kinetic-word-stack", "local-lower-third-glass-card"].includes(effectId);
   const videoStyle = {
     width: "100%",
     height: "100%",
@@ -86,8 +86,10 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
       </Sequence>}
       {title && effectId === "lower-third" && <Sequence from={Math.min(Math.floor(fps * 1.5), totalSourceFrames - 1)} durationInFrames={Math.min(Math.floor(fps * 5), totalSourceFrames)}><LowerThird name={title} role={subtitle || style.name} /></Sequence>}
       {title && effectId === "caption-pop" && <Sequence from={Math.min(Math.floor(fps * 1.5), totalSourceFrames - 1)} durationInFrames={Math.min(Math.floor(fps * 3), totalSourceFrames)}><CaptionPop text={title} /></Sequence>}
+      {title && effectId === "kinetic-title" && <Sequence from={0} durationInFrames={Math.min(120, totalSourceFrames)}><KineticTitle text={title} backgroundColor="transparent" fontFamily={fontFamily} /></Sequence>}
+      {title && effectId === "word-reveal" && <Sequence from={0} durationInFrames={Math.min(150, totalSourceFrames)}><WordReveal text={title} backgroundColor="transparent" fontFamily={fontFamily} /></Sequence>}
       {title && effectId === "local-glitch-text" && <Sequence from={Math.min(Math.floor(fps * 0.5), totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}><GlitchText {...defaultGlitchTextProps} text={title} backgroundColor="transparent" fontSize={96} duration={4} /></Sequence>}
-      {title && effectId === "local-kinetic-word-stack" && <Sequence from={Math.min(Math.floor(fps * 0.5), totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}><KineticWordStack {...defaultKineticWordStackProps} words={title.split(/\s+/)} backgroundColor="transparent" textColor="#ffffff" /></Sequence>}
+      {title && effectId === "local-kinetic-word-stack" && <Sequence from={Math.min(Math.floor(fps * 0.5), totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}><KineticWordStack {...defaultKineticWordStackProps} words={title.split(/\s+/).slice(0, 6)} backgroundColor="transparent" textColor="#ffffff" /></Sequence>}
       {title && effectId === "local-lower-third-glass-card" && <Sequence from={Math.min(Math.floor(fps * 1.5), totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}><LowerThirdGlassCard {...defaultLowerThirdGlassCardProps} backgroundColor="transparent" nameText={title} titleText={subtitle || style.name} /></Sequence>}
       {captions.map((cue, index) => <Sequence key={index} from={Math.max(0, cue.startFrame)} durationInFrames={Math.max(1, cue.endFrame - cue.startFrame)}><CaptionPop text={cue.text} /></Sequence>)}
       {audioPath && <Audio src={staticFile(audioPath)} volume={0.32} />}
