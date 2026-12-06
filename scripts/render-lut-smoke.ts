@@ -1,0 +1,40 @@
+import { mkdir, rm, stat } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { resolve } from "node:path";
+import { applyLutToVideo, LUT_PRESETS } from "../src/media/lut.js";
+import { probeMedia } from "../src/media/probe.js";
+
+function run(command: string, args: string[]): Promise<{ stdout: string; stderr: string }> {
+  return new Promise((resolvePromise, reject) => {
+    const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
+    let stdout = "", stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => { stdout += chunk; });
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => { stderr += chunk; });
+    child.once("error", reject);
+    child.once("close", (code) => code === 0 ? resolvePromise({ stdout, stderr }) : reject(new Error(command + " failed: " + stderr.slice(-2000))));
+  });
+}
+async function frameHash(path: string): Promise<string> {
+  const result = await run("ffmpeg", ["-hide_banner", "-i", path, "-frames:v", "1", "-f", "md5", "-"]);
+  return result.stdout.trim().split("=").at(-1) ?? "";
+}
+const directory = resolve("/tmp/video-studio-lut-smoke");
+const source = resolve(directory, "source.mp4");
+await mkdir(directory, { recursive: true });
+try {
+  await run("ffmpeg", ["-hide_banner", "-y", "-f", "lavfi", "-i", "testsrc2=size=480x270:rate=24:duration=2", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", source]);
+  const originalHash = await frameHash(source);
+  for (const [id, lutPath] of Object.entries(LUT_PRESETS)) {
+    const output = resolve(directory, id + ".mp4");
+    await applyLutToVideo(source, output, lutPath);
+    const [info, file, gradedHash] = await Promise.all([probeMedia(output, id), stat(output), frameHash(output)]);
+    if (info.kind !== "video" || info.width !== 480 || info.height !== 270 || Math.abs((info.durationSeconds ?? 0) - 2) > 0.15 || file.size < 10_000) {
+      throw new Error("LUT MP4 failed ffprobe validation: " + id + " " + JSON.stringify(info) + " " + file.size);
+    }
+    if (!gradedHash || gradedHash === originalHash) throw new Error("LUT did not visibly change rendered pixels: " + id);
+    process.stdout.write("Verified LUT MP4: " + id + " · " + info.width + "x" + info.height + " · " + info.durationSeconds?.toFixed(2) + "s · frame changed\n");
+  }
+  process.stdout.write("All bundled LUTs visibly changed rendered frames and passed ffprobe validation.\n");
+} finally {
+  await rm(directory, { recursive: true, force: true });
+}
