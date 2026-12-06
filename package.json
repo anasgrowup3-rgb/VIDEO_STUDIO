@@ -26,7 +26,12 @@
     "render:transitions-smoke": "remotion render src/index.ts TransitionDemo /tmp/video-studio-transitions-smoke.mp4",
     "assets:copy-kenney-jingles": "node scripts/copy-kenney-jingles.mjs",
     "render:kenney-jingles-smoke": "remotion render src/index.ts KenneyJinglesShowcase /tmp/video-studio-kenney-jingles-smoke.mp4",
-    "render:editor-smoke": "remotion render src/index.ts EditorVideo /tmp/video-studio-editor-smoke.mp4 --frames=0-29"
+    "render:editor-smoke": "remotion render src/index.ts EditorVideo /tmp/video-studio-editor-smoke.mp4 --frames=0-29",
+    "api:dev": "tsx watch server/index.ts",
+    "ui:dev": "vite --host 0.0.0.0",
+    "app": "concurrently -k \"npm:api:dev\" \"npm:ui:dev\"",
+    "ui:build": "vite build",
+    "ui:preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
@@ -42,7 +47,9 @@
     "@remotion/three": "4.0.548",
     "three": "0.178.0",
     "@remotion/bundler": "4.0.548",
-    "@remotion/renderer": "4.0.548"
+    "@remotion/renderer": "4.0.548",
+    "express": "5.1.0",
+    "multer": "2.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
@@ -50,6 +57,12 @@
     "@types/react-dom": "^19.1.7",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4",
-    "@types/three": "0.170.0"
+    "@types/three": "0.170.0",
+    "@types/express": "5.0.3",
+    "@types/multer": "2.0.0",
+    "tsx": "4.20.3",
+    "concurrently": "9.2.0",
+    "vite": "6.4.1",
+    "@vitejs/plugin-react": "4.7.0"
   }
 }
