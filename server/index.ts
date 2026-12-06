@@ -51,6 +51,7 @@ const RenderSchema = z.object({
   fontResourceId: z.string().default("inter-bold"),
   transitionResourceId: z.string().default("remotion-fade"),
   effectResourceId: z.string().default("kinetic-title"),
+  templateResourceId: z.string().optional(),
   aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("16:9"),
   trimStartSeconds: z.number().min(0).default(0),
   trimEndSeconds: z.number().positive().optional(),
@@ -228,6 +229,12 @@ app.post("/api/render", async (req, res) => {
   if (fontApplication.kind !== "font" || transitionApplication.kind !== "transition" || effectApplication.kind !== "component" || effectResource?.category !== "text-effect") {
     return res.status(400).json({ error: "Selected font, transition or effect has an incompatible resource type." });
   }
+  let templateCompositionId: string | undefined;
+  if (input.templateResourceId) {
+    const templateApplication = resolveResourceApplication(input.templateResourceId);
+    if (templateApplication.kind !== "template") return res.status(400).json({ error: "Selected resource is not a renderable template." });
+    templateCompositionId = templateApplication.compositionId;
+  }
   if (input.audioResourceId) {
     const application = resolveResourceApplication(input.audioResourceId);
     if (application.kind !== "audio") return res.status(400).json({ error: "Selected resource is not an audio asset." });
@@ -272,7 +279,9 @@ app.post("/api/render", async (req, res) => {
     effectId: input.effectResourceId,
     trimStartFrame: Math.floor(trimStart * fps),
     trimEndFrame: Math.floor(trimEnd * fps),
-    captions: input.captions
+    captions: input.captions,
+    templateAssetPath: "",
+    templateDurationFrames: 0
   };
   jobs.set(jobId, { status: "queued", progress: 0, plan });
   res.status(202).json({ jobId, plan });
@@ -281,6 +290,25 @@ app.post("/api/render", async (req, res) => {
     const job = jobs.get(jobId)!;
     try {
       job.status = "rendering";
+      if (templateCompositionId) {
+        const templateComposition = await selectComposition({ serveUrl, id: templateCompositionId });
+        const templateFrames = Math.min(templateComposition.durationInFrames, Math.max(1, Math.round(templateComposition.fps * 3)));
+        const templateRelativePath = `generated/templates/${jobId}.mp4`;
+        const templateDirectory = join(PUBLIC_DIR, "generated", "templates");
+        await mkdir(templateDirectory, { recursive: true });
+        await renderMedia({
+          composition: templateComposition,
+          serveUrl,
+          codec: "h264",
+          outputLocation: join(PUBLIC_DIR, templateRelativePath),
+          frameRange: [0, templateFrames - 1],
+          chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
+          timeoutInMilliseconds: 120_000
+        });
+        inputProps.templateAssetPath = templateRelativePath;
+        inputProps.templateDurationFrames = Math.max(1, Math.ceil((templateFrames / templateComposition.fps) * fps));
+        job.plan?.steps.unshift({ id: "template-intro", action: `Render and apply template composition: ${templateCompositionId}`, rationale: "The selected real Remotion composition is rendered as a muted opening segment in the final edit.", status: "done" });
+      }
       if (input.opusMotionId && opusMotionInfo) {
         const clipFrames = Math.min(1800, Math.max(1, Math.ceil((trimEnd - trimStart) * fps)));
         const totalFrames = Math.ceil((trimEnd - trimStart) * fps);
