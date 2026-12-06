@@ -5,41 +5,17 @@ const sourceRoot = join(process.cwd(), "vendor", "motion-graphics", "skills", "s
 const manifestPath = join(sourceRoot, "sfx", "manifest.json");
 const outputRoot = join(process.cwd(), "public", "assets", "audio", "cc0");
 
-const selected = [
-  "whoosh/fs-264777-swoosh.ogg",
-  "whoosh/fs-169867-swoosh.ogg",
-  "whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
-  "whoosh/fs-683101-quick-woosh.ogg",
-  "pop/fs-447910-plop.ogg",
-  "pop/fs-467951-ui-button-click.ogg",
-  "pop/kenney-interface-drop-001.ogg",
-  "typing/fs-323432-typing.ogg",
-  "typing/fs-79388-keyboard-typing-wav.ogg",
-  "riser/fs-685256-riser-sound-effect-short-wav.ogg",
-  "riser/kenney-digital-phaserup1.ogg",
-  "impact/fs-177242-cinematic-impact.ogg",
-  "impact/fs-222517-dramatic-hit.ogg",
-  "impact/kenney-impact-impactpunch-heavy-000.ogg",
-  "click/kenney-interface-click-001.ogg",
-  "click/kenney-interface-select-001.ogg",
-  "ding/kenney-interface-confirmation-001.ogg",
-  "ding/kenney-interface-glass-001.ogg",
-  "ui-blip/kenney-digital-twotone1.ogg",
-  "glitch/kenney-sci-computernoise-000.ogg",
-  "transition/kenney-interface-maximize-005.ogg",
-  "transition/kenney-interface-minimize-001.ogg",
-  "transition/fs-702773-swipe-wav.ogg",
-  "ambience/fs-329533-room-tone-in-an-apartment-livi.ogg",
-  "ambience/fs-426767-apartment-room-tone-wav.ogg"
-];
+const selected = null;
 
 const sourceManifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const selectedAssets = sourceManifest.bundled.filter((item) => item.bundled === true && item.license === "CC0 1.0");
+if (selectedAssets.length !== sourceManifest.bundled.length) throw new Error("Some upstream SFX entries are not verified CC0; refusing bulk copy.");
 const licenses = await readFile(join(sourceRoot, "LICENSES.md"), "utf8");
 if (!licenses.includes("all CC0 1.0")) throw new Error("Upstream CC0 license declaration not found.");
 
 const copied = [];
-for (const relativePath of selected) {
-  const entry = sourceManifest.bundled.find((item) => item.file === relativePath);
+for (const entry of selectedAssets) {
+  const relativePath = entry.file;
   if (!entry || entry.license !== "CC0 1.0" || entry.bundled !== true) {
     throw new Error(`Asset is not explicitly marked bundled CC0: ${relativePath}`);
   }
