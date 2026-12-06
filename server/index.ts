@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, stat, unlink } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
-import { renderMedia, selectComposition } from "@remotion/renderer";
+import { getCompositions, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { z } from "zod";
 import { createEditBrief } from "../src/interview";
 import { createEditPlan } from "../src/planning";
@@ -20,7 +20,8 @@ const PORT = Number(process.env.PORT ?? 3001);
 const PUBLIC_DIR = resolve("public");
 const UPLOAD_DIR = join(PUBLIC_DIR, "uploads");
 const OUTPUT_DIR = resolve("renders");
-await Promise.all([mkdir(UPLOAD_DIR, { recursive: true }), mkdir(OUTPUT_DIR, { recursive: true })]);
+const PREVIEW_DIR = join(PUBLIC_DIR, "previews");
+await Promise.all([mkdir(UPLOAD_DIR, { recursive: true }), mkdir(OUTPUT_DIR, { recursive: true }), mkdir(PREVIEW_DIR, { recursive: true })]);
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
@@ -50,6 +51,7 @@ const RenderSchema = z.object({
   fontResourceId: z.string().default("inter-bold"),
   transitionResourceId: z.string().default("remotion-fade"),
   effectResourceId: z.string().default("kinetic-title"),
+  templateResourceId: z.string().optional(),
   aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("16:9"),
   trimStartSeconds: z.number().min(0).default(0),
   trimEndSeconds: z.number().positive().optional(),
@@ -57,6 +59,18 @@ const RenderSchema = z.object({
   analysis: z.object({ sceneChanges: z.array(z.object({ timeSeconds: z.number(), score: z.number().optional() })), silences: z.array(z.object({ startSeconds: z.number(), endSeconds: z.number() })), analyzedAt: z.string(), engine: z.literal("FFmpeg") }).optional(),
   brief: z.unknown().optional()
 });
+
+function customizeTemplateProps(defaultProps: Record<string, unknown>, title: string, subtitle: string): Record<string, unknown> {
+  const props = { ...defaultProps };
+  const primaryKeys = /^(title|text|headline|quote|name|nameText|primaryText|message)$/i;
+  const secondaryKeys = /^(subtitle|description|role|caption|author|source|cta|label|titleText)$/i;
+  for (const [key, value] of Object.entries(defaultProps)) {
+    if (typeof value === "string" && title && primaryKeys.test(key)) props[key] = title;
+    else if (typeof value === "string" && subtitle && secondaryKeys.test(key)) props[key] = subtitle;
+    else if (Array.isArray(value) && /words/i.test(key) && title) props[key] = title.split(/\\s+/).filter(Boolean);
+  }
+  return props;
+}
 
 const dimensions: Record<string, [number, number]> = {
   "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350]
@@ -66,6 +80,7 @@ const app = express();
 app.use(express.json({ limit: "2mb" }));
 app.use("/uploads", express.static(UPLOAD_DIR));
 app.use("/renders", express.static(OUTPUT_DIR));
+app.use("/previews", express.static(PREVIEW_DIR));
 
 app.get("/api/health", async (_req, res) => {
   const ffmpeg = await checkFfmpegAvailability();
@@ -92,6 +107,26 @@ app.post("/api/resources/apply", (req, res) => {
       ? { kind: application.kind, transitionId: resourceId }
       : application;
   res.json({ resource, application: descriptor });
+});
+
+app.post("/api/resources/preview", async (req, res) => {
+  const parsed = z.object({ resourceId: z.string().min(1), title: z.string().max(300).default(""), subtitle: z.string().max(300).default("") }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid template preview request." });
+  const application = resolveResourceApplication(parsed.data.resourceId);
+  if (application.kind !== "template") return res.status(400).json({ error: "Only integrated template compositions can be previewed." });
+  const compositions = await getCompositions({ serveUrl, inputProps: {} });
+  const metadata = compositions.find((item) => item.id === application.compositionId);
+  if (!metadata) return res.status(422).json({ error: "Template composition is not registered in this Remotion bundle." });
+  const defaults = (metadata as unknown as { defaultProps?: Record<string, unknown> }).defaultProps ?? {};
+  const inputProps = customizeTemplateProps(defaults, parsed.data.title, parsed.data.subtitle);
+  const composition = await selectComposition({ serveUrl, id: application.compositionId, inputProps });
+  const filename = `${randomUUID()}.png`;
+  await renderStill({
+    composition, serveUrl, output: join(PREVIEW_DIR, filename),
+    frame: Math.min(Math.max(0, Math.floor(composition.durationInFrames * 0.35)), composition.durationInFrames - 1),
+    inputProps, chromiumOptions: { gl: "swangle" }
+  });
+  res.json({ url: `/previews/${filename}`, width: composition.width, height: composition.height });
 });
 
 app.post("/api/assets", upload.single("file"), async (req, res) => {
@@ -208,6 +243,24 @@ app.post("/api/render", async (req, res) => {
     trimEndFrame: Math.floor(trimEnd * fps),
     captions: input.captions
   };
+  let renderCompositionId = "EditorVideo";
+  let renderInputProps: Record<string, unknown> = inputProps;
+  let expectedWidth = outputWidth;
+  let expectedHeight = outputHeight;
+  if (input.templateResourceId) {
+    if (input.audioResourceId) return res.status(400).json({ error: "Standalone template exports do not mix the editor audio selection yet. Clear the audio selection or export a source-video edit." });
+    const templateApplication = resolveResourceApplication(input.templateResourceId);
+    if (templateApplication.kind !== "template") return res.status(400).json({ error: "Selected resource is not a standalone template." });
+    const compositions = await getCompositions({ serveUrl, inputProps: {} });
+    const template = compositions.find((item) => item.id === templateApplication.compositionId);
+    if (!template) return res.status(422).json({ error: "Selected template is not registered in the current Remotion bundle." });
+    const metadata = template as unknown as { defaultProps?: Record<string, unknown>; width: number; height: number };
+    renderCompositionId = templateApplication.compositionId;
+    renderInputProps = customizeTemplateProps(metadata.defaultProps ?? {}, input.title, input.subtitle);
+    expectedWidth = metadata.width;
+    expectedHeight = metadata.height;
+    plan.recommendedTemplateId = input.templateResourceId;
+  }
   jobs.set(jobId, { status: "queued", progress: 0, plan });
   res.status(202).json({ jobId, plan });
 
@@ -215,18 +268,18 @@ app.post("/api/render", async (req, res) => {
     const job = jobs.get(jobId)!;
     try {
       job.status = "rendering";
-      const composition = await selectComposition({ serveUrl, id: "EditorVideo", inputProps });
+      const composition = await selectComposition({ serveUrl, id: renderCompositionId, inputProps: renderInputProps });
       await renderMedia({
         composition,
         serveUrl,
         codec: "h264",
         outputLocation,
-        inputProps,
+        inputProps: renderInputProps,
         chromiumOptions: { gl: "swangle" },
         onProgress: ({ progress }) => { job.progress = progress; }
       });
       const outputInfo = await probeMedia(outputLocation, jobId);
-      if (outputInfo.kind !== "video" || outputInfo.width !== outputWidth || outputInfo.height !== outputHeight) {
+      if (outputInfo.kind !== "video" || outputInfo.width !== expectedWidth || outputInfo.height !== expectedHeight) {
         throw new Error("Rendered output failed media validation.");
       }
       job.status = "completed";
