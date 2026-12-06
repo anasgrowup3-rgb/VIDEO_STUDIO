@@ -39,7 +39,7 @@ try {
     version: 1, fps: 30, tracks: [
       { id: "V1", kind: "video", name: "Real footage", muted: false, locked: false, clips: [
         { id: "grass-shot-1", assetId: "real-footage-grass.mp4", kind: "video", startFrame: 0, durationFrames: 90, sourceStartFrame: 0, volume: 1, playbackRate: 1, opacity: 1 },
-        { id: "grass-shot-2", assetId: "real-footage-grass.mp4", kind: "video", startFrame: 90, durationFrames: 90, sourceStartFrame: 30, volume: 1, playbackRate: 1, opacity: 1 }
+        { id: "grass-shot-2", assetId: "real-footage-grass.mp4", kind: "video", startFrame: 78, durationFrames: 102, sourceStartFrame: 30, volume: 1, playbackRate: 1, opacity: 1 }
       ] },
       { id: "A1", kind: "audio", name: "Location ambience", muted: false, locked: false, clips: [
         { id: "grass-ambience", assetId: "real-footage-ambience.mp3", kind: "audio", startFrame: 0, durationFrames: 180, sourceStartFrame: 0, volume: 0.72, playbackRate: 1, opacity: 1 }
