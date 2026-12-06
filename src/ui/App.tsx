@@ -8,6 +8,7 @@ type Asset = { id: string; path: string; kind: string; durationSeconds?: number;
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
 type Plan = { recommendedTemplateId: string; recommendedTransitionId: string; recommendedTextEffectId: string; recommendedFontId: string; recommendedAudioId: string | null; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
+type TemplatePreview = { url: string; width: number; height: number };
 
 const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
 const OUTPUT_SIZES: Record<string, [number, number]> = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
@@ -43,6 +44,8 @@ export const App: React.FC = () => {
   const [selectedEffectId, setSelectedEffectId] = useState("kinetic-title");
   const [selectedResourceInfo, setSelectedResourceInfo] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [templatePreview, setTemplatePreview] = useState<TemplatePreview | null>(null);
+  const [templatePreviewLoading, setTemplatePreviewLoading] = useState(false);
   const [styleId, setStyleId] = useState("creator-fast-cut");
   const [title, setTitle] = useState("A story worth watching");
   const [subtitle, setSubtitle] = useState("VIDEO STUDIO");
@@ -69,6 +72,35 @@ export const App: React.FC = () => {
       .then((data) => { setResources(data.resources ?? []); setResourceTotal(data.catalogTotal ?? data.total ?? 0); })
       .catch(() => setResources([]));
   }, [query, category]);
+
+  useEffect(() => {
+    if (!selectedTemplateId) {
+      setTemplatePreview(null);
+      setTemplatePreviewLoading(false);
+      return;
+    }
+    let alive = true;
+    setTemplatePreviewLoading(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/resources/preview", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resourceId: selectedTemplateId, title, subtitle })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Template preview failed");
+        if (alive) setTemplatePreview(data);
+      } catch (e) {
+        if (alive) {
+          setTemplatePreview(null);
+          setError(e instanceof Error ? e.message : "Template preview failed");
+        }
+      } finally {
+        if (alive) setTemplatePreviewLoading(false);
+      }
+    }, 350);
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [selectedTemplateId, title, subtitle]);
 
   useEffect(() => {
     if (!jobId) return;
@@ -197,7 +229,7 @@ export const App: React.FC = () => {
         setSelectedResourceInfo(`Text effect applied: ${application.componentName}`);
       } else if (application.kind === "template") {
         setSelectedTemplateId(resource.id);
-        setSelectedResourceInfo(`Standalone template selected: ${application.compositionId}. This exports the selected motion template as a separate video composition.`);
+        setSelectedResourceInfo(`Standalone template selected: ${application.compositionId}. This exports the selected motion template as a separate video composition. The source clip is not composited into this standalone template.`);
       } else {
         setSelectedResourceInfo(`Component resolved: ${application.componentName ?? resource.name}`);
       }
@@ -251,8 +283,14 @@ export const App: React.FC = () => {
 
       <section className="center-panel">
         <div className="preview-header"><div><span className="eyebrow">LIVE COMPOSITION</span><h2>Editor preview</h2></div><span className="format-pill">{brief.aspectRatio}</span></div>
-        <div className="preview-frame" style={{ aspectRatio: `${outputSize[0]} / ${outputSize[1]}` }}>
-          <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, Math.ceil(previewProps.durationSeconds * previewProps.fps))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />
+        <div className="preview-frame" style={{ aspectRatio: `${templatePreview?.width ?? outputSize[0]} / ${templatePreview?.height ?? outputSize[1]}` }}>
+          {selectedTemplateId ? (
+            templatePreviewLoading ? <div className="preview-placeholder">Rendering actual template preview…</div> :
+            templatePreview ? <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+              <img src={templatePreview.url} alt={`Rendered preview of ${selectedTemplateId}`} style={{ maxWidth: "100%", maxHeight: "calc(100% - 28px)", objectFit: "contain" }} />
+              <small>Rendered still preview · export renders the full animation</small>
+            </div> : <div className="preview-placeholder">Template preview is not available. Check its render test in CI.</div>
+          ) : <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, Math.ceil(previewProps.durationSeconds * previewProps.fps))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />}
         </div>
         <div className="title-controls">
           <label className="field-label">Main title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
@@ -269,7 +307,7 @@ export const App: React.FC = () => {
         </div>
         <div className="render-bar">
           <div>{job && <><strong>{job.status === "completed" ? "Render complete" : job.status === "failed" ? "Render failed" : "Rendering…"}</strong><div className="progress"><span style={{ width: `${Math.round(job.progress * 100)}%` }} /></div></>}</div>
-          <button className="primary-button" disabled={!asset || uploading || (job?.status === "rendering" || job?.status === "queued")} onClick={render}>{job?.status === "rendering" ? "Rendering…" : "Render video"} <span>↗</span></button>
+          <button className="primary-button" disabled={!asset || uploading || (job?.status === "rendering" || job?.status === "queued")} onClick={render}>{job?.status === "rendering" ? "Rendering…" : selectedTemplateId ? "Render template composition" : "Render video"} <span>↗</span></button>
         </div>
         {job?.status === "completed" && job.url && <div className="render-result"><div className="result-heading"><strong>Rendered output</strong><a href={job.url} download>Download MP4 ↗</a></div><video controls src={job.url} /></div>}
         {job?.status === "failed" && <div className="error-banner">{job.error}</div>}
