@@ -6,7 +6,7 @@ import { ONDA_MOTION_RESOURCES } from "./onda";
 
 export type ResourceStatus = "bundled" | "generated" | "integrated-code" | "reference-only" | "pending-verification";
 export type ResourceVerificationStatus = "DISCOVERED" | "DOWNLOADED" | "LICENSE_VERIFIED" | "INTEGRATED" | "RENDER_TESTED" | "VERIFIED";
-export type StudioResource = { id: string; name: string; category: "font" | "transition" | "text-effect" | "template" | "audio" | "3d" | "style" | "motion-effect"; status: ResourceStatus; license: string; source: string; apply: string; testComposition?: string; verificationStatus?: ResourceVerificationStatus };
+export type StudioResource = { id: string; name: string; category: "font" | "transition" | "text-effect" | "template" | "audio" | "3d" | "style" | "motion-effect" | "lut"; status: ResourceStatus; license: string; source: string; apply: string; testComposition?: string; verificationStatus?: ResourceVerificationStatus };
 
 const BASE_RESOURCE_REGISTRY: StudioResource[] = [
   ...CC0_AUDIO_RESOURCES,
@@ -121,7 +121,10 @@ const BASE_RESOURCE_REGISTRY: StudioResource[] = [
   { id: "polyhaven-cc0-library", name: "Poly Haven 3D assets", category: "3d", status: "reference-only", license: "CC0 1.0", source: "https://polyhaven.com/license", apply: "Download individual model/HDRI/texture assets and import after format and size checks." },
   { id: "kenney-audio-library", name: "Kenney audio packs", category: "audio", status: "reference-only", license: "CC0 per pack; verify included LICENSE.txt", source: "https://kenney.nl/support", apply: "Download a pack and copy only files with verified CC0 pack license." },
   { id: "onda-remotion-library", name: "Onda — 70 components and 18 transitions", category: "template", status: "reference-only", license: "MIT", source: "https://github.com/degueba/onda", apply: "Found and license-checked. Source-installed components; not yet copied into VIDEO_STUDIO or render-tested." },
-  { id: "remotion-bits-library", name: "Remotion Bits animation component library", category: "template", status: "reference-only", license: "MIT", source: "https://github.com/av/remotion-bits", apply: "Found and license-checked. Package and jsrepo registry available; not yet installed or render-tested in VIDEO_STUDIO." }
+  { id: "remotion-bits-library", name: "Remotion Bits animation component library", category: "template", status: "reference-only", license: "MIT", source: "https://github.com/av/remotion-bits", apply: "Found and license-checked. Package and jsrepo registry available; not yet installed or render-tested in VIDEO_STUDIO." },
+  { id: "cinematic-neutral", name: "Cinematic Neutral LUT", category: "lut", status: "integrated-code", license: "CC0 1.0 (original VIDEO_STUDIO LUT)", source: "https://github.com/anasgrowup3-rgb/VIDEO_STUDIO/tree/main/public/luts", apply: "FFmpeg lut3d: public/luts/cinematic-neutral.cube", verificationStatus: "INTEGRATED" },
+  { id: "warm-film", name: "Warm Film LUT", category: "lut", status: "integrated-code", license: "CC0 1.0 (original VIDEO_STUDIO LUT)", source: "https://github.com/anasgrowup3-rgb/VIDEO_STUDIO/tree/main/public/luts", apply: "FFmpeg lut3d: public/luts/warm-film.cube", verificationStatus: "INTEGRATED" },
+  { id: "teal-orange", name: "Teal & Orange LUT", category: "lut", status: "integrated-code", license: "CC0 1.0 (original VIDEO_STUDIO LUT)", source: "https://github.com/anasgrowup3-rgb/VIDEO_STUDIO/tree/main/public/luts", apply: "FFmpeg lut3d: public/luts/teal-orange.cube", verificationStatus: "INTEGRATED" }
 ];
 function legacyVerificationStage(resource: StudioResource): ResourceVerificationStatus {
   if (resource.status === "reference-only") return "DISCOVERED";
