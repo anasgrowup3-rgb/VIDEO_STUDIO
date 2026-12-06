@@ -74,6 +74,19 @@ app.get("/api/resources", (req, res) => {
   res.json({ total: resources.length, resources });
 });
 
+app.post("/api/resources/apply", (req, res) => {
+  const resourceId = z.string().min(1).parse(req.body?.resourceId);
+  const resource = findResources("").find((item) => item.id === resourceId);
+  if (!resource) return res.status(404).json({ error: "Resource not found." });
+  const application = resolveResourceApplication(resourceId);
+  const descriptor = application.kind === "component"
+    ? { kind: application.kind, componentName: application.component.displayName ?? application.component.name ?? resource.name }
+    : application.kind === "transition"
+      ? { kind: application.kind, transitionId: resourceId }
+      : application;
+  res.json({ resource, application: descriptor });
+});
+
 app.post("/api/assets", upload.single("file"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No media file was uploaded." });
   try {
