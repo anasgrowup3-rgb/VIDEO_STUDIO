@@ -52,10 +52,16 @@ npm run assets:generate-audio
 npm run assets:copy-cc0-audio
 npm run assets:copy-cc0-music
 npm run assets:copy-kenney-jingles
-npm run dev
+npm run app
 ```
 
 If the repository was cloned without submodules, run `git submodule update --init --recursive`.
+
+## Run the editor UI
+
+- `npm run app` — starts the API on `http://localhost:3001` and the editor UI on `http://localhost:5173`.
+- `npm run api:dev` — API only.
+- `npm run ui:dev` — Vite UI only.
 
 ## Commands
 
