@@ -30,7 +30,7 @@ The AI resolver returns usable resources only; reference-only entries are never 
 
 ## Remotion compositions
 
-- `Main`
+- `Main`, `EditorVideo`, `FontShowcase`
 - `KineticTitle`, `WordReveal`, `CaptionPop`, `TransitionDemo`
 - `ParallaxCard`, `ThreeDScene`, `LowerThird`
 - `AudioSfxShowcase`, `CC0AudioShowcase`, `CC0MusicShowcase`
