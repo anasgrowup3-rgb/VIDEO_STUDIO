@@ -15,6 +15,7 @@ import { checkFfmpegAvailability, probeMedia } from "../src/media/probe";
 import { detectSceneChanges, detectSilence } from "../src/media/analyze";
 import type { MediaAnalysis } from "../src/domain";
 import type { EditorVideoProps } from "../src/remotion/EditorVideo";
+import { TimelineSchema, timelineDurationFrames } from "../src/timeline/model";
 import { getOpusMotionInfo, getOpusMotionStats, renderOpusMotion, searchOpusMotions } from "../src/assets/opus-motion";
 import { getProject, listProjects, saveProject } from "../src/projects/store";
 
@@ -57,6 +58,7 @@ const RenderSchema = z.object({
   trimStartSeconds: z.number().min(0).default(0),
   trimEndSeconds: z.number().positive().optional(),
   captions: z.array(z.object({ text: z.string().min(1).max(300), startFrame: z.number().int().min(0), endFrame: z.number().int().positive() })).default([]),
+  timeline: TimelineSchema.optional(),
   analysis: z.object({ sceneChanges: z.array(z.object({ timeSeconds: z.number(), score: z.number().optional() })), silences: z.array(z.object({ startSeconds: z.number(), endSeconds: z.number() })), analyzedAt: z.string(), engine: z.literal("FFmpeg") }).optional(),
   brief: z.unknown().optional(),
   opusMotionId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,100}$/).optional(),
@@ -252,6 +254,13 @@ app.post("/api/render", async (req, res) => {
   if (trimStart >= trimEnd || (sourceInfo.durationSeconds && trimEnd > sourceInfo.durationSeconds + 0.05)) {
     return res.status(400).json({ error: "Trim range is outside the source clip." });
   }
+  if (input.timeline) {
+    if (input.timeline.fps !== (sourceInfo.fps && sourceInfo.fps > 0 ? Math.min(60, Math.max(24, Math.round(sourceInfo.fps))) : 30)) return res.status(400).json({ error: "Timeline FPS must match the source render FPS." });
+    for (const track of input.timeline.tracks) for (const clip of track.clips) {
+      if (basename(clip.assetId) !== clip.assetId || !allowedExtensions.has(extname(clip.assetId).toLowerCase())) return res.status(400).json({ error: "Timeline contains an invalid media asset identifier." });
+      try { await stat(join(UPLOAD_DIR, clip.assetId)); } catch { return res.status(404).json({ error: `Timeline media asset not found: ${clip.assetId}` }); }
+    }
+  }
   const [outputWidth, outputHeight] = dimensions[input.aspectRatio];
   const fps = sourceInfo.fps && sourceInfo.fps > 0 ? Math.min(60, Math.max(24, Math.round(sourceInfo.fps))) : 30;
   let audioPath = "";
@@ -369,7 +378,7 @@ app.post("/api/render", async (req, res) => {
         inputProps.motionAssetOpacity = input.opusMotionOpacity;
         inputProps.motionAssetLoop = Boolean(opusMotionInfo.loopable && totalFrames > clipFrames);
       }
-      const composition = await selectComposition({ serveUrl, id: "EditorVideo", inputProps });
+      const timelineFrames = input.timeline ? timelineDurationFrames(input.timeline) : Math.ceil(inputProps.durationSeconds * fps);\n      const composition = await selectComposition({ serveUrl, id: "EditorVideo", inputProps: { ...inputProps, durationSeconds: timelineFrames / fps } });
       await renderMedia({
         composition,
         serveUrl,

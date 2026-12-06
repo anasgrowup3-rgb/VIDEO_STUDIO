@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Video, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { getStyle } from "../styles/library";
+import type { Timeline } from "../timeline/model";
 import { CaptionPop } from "./effects/TextEffects";
 import { LowerThird } from "./effects/SpatialEffects";
 import { GlitchText, defaultGlitchTextProps } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
@@ -24,6 +25,7 @@ export type EditorVideoProps = {
   trimStartFrame: number;
   trimEndFrame: number;
   captions: CaptionCue[];
+  timeline?: Timeline;
   motionAssetPath?: string;
   motionAssetMode?: "overlay" | "replace";
   motionAssetOpacity?: number;
@@ -44,6 +46,8 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   const titleOpacity = interpolate(frame, [8, 28, 150, 175], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const titleY = interpolate(titleProgress, [0, 1], [54, 0]);
   const progress = Math.max(0, Math.min(1, titleProgress));
+  const timelineVideoClips = timeline?.tracks.filter((track) => track.kind === "video" && !track.muted).flatMap((track) => track.clips).sort((a, b) => a.startFrame - b.startFrame) ?? [];
+  const timelineAudioClips = timeline?.tracks.filter((track) => track.kind === "audio" && !track.muted).flatMap((track) => track.clips).sort((a, b) => a.startFrame - b.startFrame) ?? [];
   const transitionStyle: React.CSSProperties = (() => {
     const y = titleY;
     const from = 1 - progress;
@@ -73,7 +77,9 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   })();
 
   return <AbsoluteFill style={{ backgroundColor: "#080b12", fontFamily, overflow: "hidden", perspective: 1200 }}>
-    {motionAssetPath && motionAssetMode === "replace"
+    {timeline && timelineVideoClips.length > 0
+      ? timelineVideoClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames} layout="none"><Video src={staticFile(`uploads/${clip.assetId}`)} startFrom={clip.sourceStartFrame} endAt={clip.sourceStartFrame + Math.ceil(clip.durationFrames * clip.playbackRate)} playbackRate={clip.playbackRate} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: clip.opacity, filter: `contrast(${style.color.contrast}) saturate(${style.color.saturation})` }} /></Sequence>)
+      : motionAssetPath && motionAssetMode === "replace"
       ? <Video src={staticFile(motionAssetPath)} loop={motionAssetLoop} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       : assetPath
       ? <Video src={staticFile(assetPath)} startFrom={trimStartFrame} endAt={trimEndFrame} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `contrast(${style.color.contrast}) saturate(${style.color.saturation})` }} />
@@ -100,6 +106,6 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
     {captions.map((cue, index) => <Sequence key={index} from={Math.max(0, cue.startFrame)} durationInFrames={Math.max(1, cue.endFrame - cue.startFrame)}>
       <CaptionPop text={cue.text} />
     </Sequence>)}
-    {audioPath && <Audio src={staticFile(audioPath)} volume={0.32} />}
+    {timeline && timelineAudioClips.length > 0 ? timelineAudioClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames}><Audio src={staticFile(`uploads/${clip.assetId}`)} startFrom={clip.sourceStartFrame} playbackRate={clip.playbackRate} volume={clip.volume} /></Sequence>) : audioPath && <Audio src={staticFile(audioPath)} volume={0.32} />}
   </AbsoluteFill>;
 };
