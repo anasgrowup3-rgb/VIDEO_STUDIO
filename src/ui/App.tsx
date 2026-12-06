@@ -89,7 +89,7 @@ export const App: React.FC = () => {
     };
     void poll();
     timer = window.setInterval(poll, 1000);
-    return () => { alive = false; window.clearInterval(timer); };
+    return () => { alive = false; if (timer !== undefined) window.clearInterval(timer); };
   }, [jobId]);
 
   const selectedStyle = useMemo(() => STYLE_LIBRARY.find((s) => s.id === styleId), [styleId]);
