@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -21,9 +22,11 @@ for (const entry of selectedAssets) {
   const to = join(outputRoot, relativePath);
   await mkdir(join(to, ".."), { recursive: true });
   await copyFile(from, to);
+  const sha256 = createHash("sha256").update(await readFile(from)).digest("hex");
   copied.push({
     id: `cc0-${relativePath.replace(/\.ogg$/,"").replace(/[^a-z0-9]+/gi,"-").toLowerCase()}`,
     file: relativePath,
+    sha256,
     category: entry.category,
     durationSeconds: entry.duration_s,
     license: entry.license,
