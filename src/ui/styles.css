@@ -103,3 +103,9 @@ button { cursor: pointer; }
 .toast-error button { border: 0; color: #ffd8dd; background: transparent; font-size: 18px; }
 @media (max-width: 1250px) { .workspace { grid-template-columns: 280px minmax(380px,1fr); } .right-panel { grid-column: 1 / -1; max-height: 440px; } .resource-list { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); } }
 @media (max-width: 760px) { .workspace { grid-template-columns: 1fr; padding: 9px; } .left-panel,.right-panel { max-height: none; } .center-panel { grid-row: 1; padding: 4px; } .preview-frame { min-height: 210px; } .title-controls { grid-template-columns: 1fr; gap: 0; } .system-status { font-size: 0; } .system-status i { width: 8px; height: 8px; } }
+
+.analyze-button { margin-top: 10px; }
+.analysis-summary { display: flex; flex-direction: column; gap: 5px; padding: 11px; margin-top: 10px; border: 1px solid #2f6c61; border-radius: 9px; background: #102820; }
+.analysis-summary strong { color: #a5e7cc; font-size: 11px; }
+.analysis-summary span { color: #8cb9aa; font-size: 9px; }
+.analysis-summary small { color: #7c9e93; font-size: 9px; line-height: 1.5; }
