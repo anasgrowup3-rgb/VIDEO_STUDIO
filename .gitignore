@@ -1,0 +1,9 @@
+node_modules/
+out/
+.cache/
+.remotion/
+*.mp4
+*.webm
+*.mov
+public/assets/audio/
+public/assets/music/
