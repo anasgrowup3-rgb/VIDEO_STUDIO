@@ -25,7 +25,7 @@ export const TransitionDemo: React.FC = () => {
     children.push(
       <TransitionSeries.Transition
         key={`transition-${transition.id}`}
-        presentation={transition.factory()}
+        presentation={transition.factory() as never}
         timing={linearTiming({ durationInFrames: 8 })}
       />
     );
