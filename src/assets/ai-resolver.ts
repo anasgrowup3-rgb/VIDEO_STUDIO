@@ -3,6 +3,7 @@ import { RESOURCE_REGISTRY, findResources, type StudioResource } from "./registr
 
 export type ResourceBundle = {
   fonts: StudioResource[];
+  templates: StudioResource[];
   transitions: StudioResource[];
   textEffects: StudioResource[];
   audio: StudioResource[];
