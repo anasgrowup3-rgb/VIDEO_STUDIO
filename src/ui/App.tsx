@@ -87,6 +87,7 @@ export const App: React.FC = () => {
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [styleId, setStyleId] = useState("creator-fast-cut");
   const [selectedHookId, setSelectedHookId] = useState("hook-open-loop");
+  const [selectedLutId, setSelectedLutId] = useState("none");
   const [title, setTitle] = useState("A story worth watching");
   const [subtitle, setSubtitle] = useState("VIDEO STUDIO");
   const [captionText, setCaptionText] = useState("");
@@ -483,7 +484,7 @@ export const App: React.FC = () => {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           assetId: asset.id, timeline, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
-          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId, templateResourceId: selectedTemplateId || undefined,
+          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId, templateResourceId: selectedTemplateId || undefined, lutId: selectedLutId,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
           captions: previewProps.captions, analysis,
           opusMotionId: selectedOpusMotion?.id, opusMotionProps, opusMotionMode: opusMode, opusMotionOpacity: 0.82,
@@ -608,6 +609,8 @@ export const App: React.FC = () => {
         </div>
         <label className="field-label">Visual style<select value={styleId} onChange={(e) => applyStylePreset(e.target.value)}>{STYLE_LIBRARY.map((style) => <option key={style.id} value={style.id}>{style.name}</option>)}</select></label>
         {selectedStyle && <p className="style-description">{selectedStyle.description}</p>}
+        <label className="field-label">Color grading LUT (final export)<select value={selectedLutId} onChange={(e) => setSelectedLutId(e.target.value)}><option value="none">No LUT</option><option value="cinematic-neutral">Cinematic Neutral</option><option value="warm-film">Warm Film</option><option value="teal-orange">Teal & Orange</option></select></label>
+        <p className="style-description">LUT is applied to the exported MP4 after Remotion rendering; the live preview remains ungraded.</p>
         <label className="field-label">Opening hook & story recipe<select value={selectedHookId} onChange={(e) => applyHookRecipe(e.target.value)}>{HOOK_RECIPES.map((recipe) => <option key={recipe.id} value={recipe.id}>{recipe.name} · {recipe.category}</option>)}</select></label>
         {HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId) && <p className="style-description">{HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId)!.retentionBeat}<br />Ending: {HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId)!.ending}</p>}
         <div className="field-grid">
