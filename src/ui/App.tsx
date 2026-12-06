@@ -511,7 +511,15 @@ export const App: React.FC = () => {
     setTitle(recipe.opening);
     setSubtitle(recipe.visualDirection);
     setCaptionText(recipe.retentionBeat);
-    setSelectedResourceInfo(`Hook recipe applied: ${recipe.name} · ${recipe.category}. Ending: ${recipe.ending}`);
+    const totalFrames = Math.max(60, timelineDurationFrames(timeline));
+    const retentionStart = Math.min(timeline.fps, totalFrames - 2);
+    const retentionEnd = Math.max(retentionStart + 1, Math.floor(totalFrames * 0.7));
+    const endingStart = Math.min(totalFrames - 1, Math.max(retentionEnd, totalFrames - timeline.fps * 3));
+    setCaptionCues([
+      { text: recipe.retentionBeat, startFrame: retentionStart, endFrame: retentionEnd },
+      { text: recipe.ending, startFrame: endingStart, endFrame: totalFrames }
+    ]);
+    setSelectedResourceInfo(`Hook recipe applied: ${recipe.name} · ${recipe.category}. Ending pattern added as a final caption cue.`);
   };
 
   const applyStylePreset = (nextStyleId: string) => {
