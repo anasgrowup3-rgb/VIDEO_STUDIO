@@ -8,6 +8,13 @@ import { ThreeDScene } from "../remotion/effects/ThreeDScene";
 import { GlitchText } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
 import { KineticWordStack } from "../library/vendor/rendercomp/components/kinetic-word-stack/KineticWordStack";
 import { LowerThirdGlassCard } from "../library/vendor/rendercomp/components/lower-third-glass-card/LowerThirdGlassCard";
+import { CascadingText } from "../../vendor/curvable-motion/src/components/cascading-text";
+import { CurvableTypes } from "../../vendor/curvable-motion/src/components/curvable-types";
+import { PastePill } from "../../vendor/curvable-motion/src/components/paste-pill";
+import { SlideReveal } from "../../vendor/curvable-motion/src/components/slide-reveal";
+import { TextHover } from "../../vendor/curvable-motion/src/components/text-hover";
+import { TextSwap } from "../../vendor/curvable-motion/src/components/text-swap";
+import { Typewriter } from "../../vendor/curvable-motion/src/components/typewriter";
 
 export type ResourceApplication =
   | { kind: "font"; family: string; weight: number; package: string }
@@ -25,7 +32,14 @@ const components: Record<string, ComponentType<any>> = {
   "r3f-3d-scene": ThreeDScene,
   "local-glitch-text": GlitchText,
   "local-kinetic-word-stack": KineticWordStack,
-  "local-lower-third-glass-card": LowerThirdGlassCard
+  "local-lower-third-glass-card": LowerThirdGlassCard,
+  "curvable-cascading-text": CascadingText,
+  "curvable-types": CurvableTypes,
+  "curvable-paste-pill": PastePill,
+  "curvable-slide-reveal": SlideReveal,
+  "curvable-text-hover": TextHover,
+  "curvable-text-swap": TextSwap,
+  "curvable-typewriter": Typewriter
 };
 
 /** Returns an executable application descriptor. External references and pending assets are rejected. */
