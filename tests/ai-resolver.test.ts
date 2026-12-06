@@ -15,7 +15,8 @@ describe("AI resource resolver", () => {
     expect(bundle.transitions.some((item) => item.id === "remotion-fade")).toBe(true);
     expect(bundle.textEffects.some((item) => item.id === "caption-pop")).toBe(true);
     expect(bundle.audio.some((item) => item.id === "audio-whoosh")).toBe(true);
-    expect(bundle.audio.filter((item) => item.status === "bundled")).toHaveLength(25);
+    expect(bundle.audio.filter((item) => item.status === "bundled")).toHaveLength(27);
+    expect(bundle.audio.some((item) => item.id === "cc0-music-menu-loop")).toBe(true);
   });
   it("does not offer unintegrated external assets as applicable resources", () => {
     expect(searchApplicableResources("polyhaven")).toHaveLength(0);
