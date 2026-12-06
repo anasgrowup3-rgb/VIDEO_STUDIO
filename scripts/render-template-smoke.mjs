@@ -5,7 +5,9 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 const require = createRequire(import.meta.url);
-const ids = ["brush-stroke-reveal","logo-blur-reveal","logo-bounce-drop","logo-mask-wipe","logo-split-reveal","logo-stroke-draw","neon-sign","shatter-reveal","bounce-in-headline","chapter-title","four-tone-mono-titler","glitch-text","gradient-text-sweep","kinetic-word-stack","pixel-typewriter-quote","scramble-text","text-mask-reveal","typewriter","wave-text","camera-shake","card-flip-transition","transition-circle-wipe","ink-spread-transition","flip-page-transition","pixel-mosaic-transition","slide-wipe","whip-pan","bar-chart-anim","line-chart-anim","pourover-drip-fill-gauge","kpi-counter","pixel-candlestick-ohlc","racing-chart","community-chat","end-card","eye-reveal","lower-third-glass-card","character-jumping","social-reel","split-screen","thinking-bubble","wave-hello","bokeh-circles","fireworks-burst","loop-grid-wave","parallax-pan","pencil-draw","pixel-waterfall-cycle","particle-snow","starfield"];
+const templateIds = ["brush-stroke-reveal","logo-blur-reveal","logo-bounce-drop","logo-mask-wipe","logo-split-reveal","logo-stroke-draw","neon-sign","shatter-reveal","bounce-in-headline","chapter-title","four-tone-mono-titler","glitch-text","gradient-text-sweep","kinetic-word-stack","pixel-typewriter-quote","scramble-text","text-mask-reveal","typewriter","wave-text","camera-shake","card-flip-transition","transition-circle-wipe","ink-spread-transition","flip-page-transition","pixel-mosaic-transition","slide-wipe","whip-pan","bar-chart-anim","line-chart-anim","pourover-drip-fill-gauge","kpi-counter","pixel-candlestick-ohlc","racing-chart","community-chat","end-card","eye-reveal","lower-third-glass-card","character-jumping","social-reel","split-screen","thinking-bubble","wave-hello","bokeh-circles","fireworks-burst","loop-grid-wave","parallax-pan","pencil-draw","pixel-waterfall-cycle","particle-snow","starfield"];
+const effectIds = ["WordReveal", "CaptionPop", "LowerThird", "ParallaxCard"];
+const ids = [...templateIds, ...effectIds];
 const output = "/tmp/video-studio-template-smoke";
 await mkdir(output, { recursive: true });
 const serveUrl = await bundle({ entryPoint: require.resolve("../src/index.ts") });
@@ -15,7 +17,7 @@ try {
   const byId = new Map(compositions.map((composition) => [composition.id, composition]));
   for (const id of ids) {
     const composition = byId.get(id);
-    if (!composition) throw new Error(`Missing registered template composition: ${id}`);
+    if (!composition) throw new Error(`Missing registered resource composition: ${id}`);
     await renderStill({
       composition,
       serveUrl,
@@ -26,9 +28,9 @@ try {
       logLevel: "error",
       timeoutInMilliseconds: 60000
     });
-    console.log(`Rendered template still: ${id}`);
+    console.log(`Rendered resource still: ${id}`);
   }
-  console.log(`Successfully rendered ${ids.length} of ${ids.length} upstream templates.`);
+  console.log(`Successfully rendered ${templateIds.length} upstream templates and ${effectIds.length} core effect components.`);
 } finally {
   await browser.close();
 }
