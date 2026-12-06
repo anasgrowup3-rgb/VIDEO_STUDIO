@@ -210,6 +210,8 @@ export const App: React.FC = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not create edit plan");
       setPlan(data.plan);
+      setOpusResults(data.opusSuggestions ?? []);
+      setOpusStats(data.opusStats ?? null);
       setSelectedTemplateId((current) => current || data.plan.recommendedTemplateId);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not create edit plan");
@@ -385,7 +387,7 @@ export const App: React.FC = () => {
             <strong>Applied motion: {selectedOpusMotion.id}</strong>
             <label className="field-label">Layer mode<select value={opusMode} onChange={(e) => setOpusMode(e.target.value as "overlay" | "replace")}><option value="overlay" disabled={!selectedOpusMotion.overlay}>Transparent overlay</option><option value="replace">Full-frame scene</option></select></label>
             <label className="field-label">Motion parameters (JSON)<textarea rows={5} value={opusPropsText} onChange={(e) => setOpusPropsText(e.target.value)} /></label>
-            <button className="secondary-button full" onClick={() => void renderOpusPreview(selectedOpusMotion, opusPropsText, opusMode)}>Refresh rendered preview</button>
+            <button className="secondary-button full" onClick={() => { if (selectedOpusMotion) void renderOpusPreview(selectedOpusMotion, opusPropsText, opusMode); }}>Refresh rendered preview</button>
             <button className="secondary-button full" onClick={() => { setSelectedOpusMotion(null); setOpusPreviewPath(""); setOpusPropsText("{}"); }}>Remove motion layer</button>
           </div>}
         </section>
