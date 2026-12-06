@@ -21,7 +21,7 @@ export const TransitionResourceDemo: React.FC<TransitionResourceDemoProps> = ({ 
       <ColorScene label="SCENE A" color="#152c4c" />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition
-      presentation={createTransitionPresentation(transitionId, { width, height })}
+      presentation={createTransitionPresentation(transitionId, { width, height }) as never}
       timing={linearTiming({ durationInFrames: 24 })}
     />
     <TransitionSeries.Sequence durationInFrames={60}>
