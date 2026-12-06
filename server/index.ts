@@ -12,6 +12,8 @@ import { resolveResourceApplication } from "../src/assets/apply-resource";
 import { findResources, RESOURCE_REGISTRY, type StudioResource } from "../src/assets/registry";
 import { getStyle } from "../src/styles/library";
 import { checkFfmpegAvailability, probeMedia } from "../src/media/probe";
+import { detectSceneChanges, detectSilence } from "../src/media/analyze";
+import type { MediaAnalysis } from "../src/domain";
 import type { EditorVideoProps } from "../src/remotion/EditorVideo";
 
 const PORT = Number(process.env.PORT ?? 3001);
@@ -52,6 +54,7 @@ const RenderSchema = z.object({
   trimStartSeconds: z.number().min(0).default(0),
   trimEndSeconds: z.number().positive().optional(),
   captions: z.array(z.object({ text: z.string().min(1).max(300), startFrame: z.number().int().min(0), endFrame: z.number().int().positive() })).default([]),
+  analysis: z.object({ sceneChanges: z.array(z.object({ timeSeconds: z.number(), score: z.number().optional() })), silences: z.array(z.object({ startSeconds: z.number(), endSeconds: z.number() })), analyzedAt: z.string(), engine: z.literal("FFmpeg") }).optional(),
   brief: z.unknown().optional()
 });
 
@@ -113,9 +116,24 @@ app.get("/api/assets", async (_req, res) => {
   res.json({ assets: assets.filter(Boolean) });
 });
 
+app.post("/api/assets/:id/analyze", async (req, res) => {
+  const filename = basename(req.params.id);
+  if (filename !== req.params.id) return res.status(400).json({ error: "Invalid asset identifier." });
+  const sourcePath = join(UPLOAD_DIR, filename);
+  try {
+    const asset = await probeMedia(sourcePath, filename);
+    if (asset.kind !== "video") return res.status(400).json({ error: "Scene and silence analysis requires a video source." });
+    const [sceneChanges, silences] = await Promise.all([detectSceneChanges(sourcePath), detectSilence(sourcePath)]);
+    const analysis: MediaAnalysis = { sceneChanges, silences, analyzedAt: new Date().toISOString(), engine: "FFmpeg" };
+    res.json({ asset, analysis });
+  } catch (error) {
+    res.status(422).json({ error: error instanceof Error ? error.message : "Media analysis failed." });
+  }
+});
+
 app.post("/api/plans", (req, res) => {
   const brief = createEditBrief(req.body?.brief);
-  const plan = createEditPlan(brief, Array.isArray(req.body?.assets) ? req.body.assets : []);
+  const plan = createEditPlan(brief, Array.isArray(req.body?.assets) ? req.body.assets : [], req.body?.analysis as MediaAnalysis | undefined);
   res.json({ brief, plan });
 });
 
@@ -170,7 +188,7 @@ app.post("/api/render", async (req, res) => {
     references: rawBrief.references ?? []
   });
   const brief = { ...briefBase, styleId: getStyle(input.styleId) ? input.styleId : briefBase.styleId, outputWidth, outputHeight, fps };
-  const plan = createEditPlan(brief, [{ ...sourceInfo, path: `uploads/${filename}` }]);
+  const plan = createEditPlan(brief, [{ ...sourceInfo, path: `uploads/${filename}` }], input.analysis);
   const jobId = randomUUID();
   const outputLocation = join(OUTPUT_DIR, `${jobId}.mp4`);
   const inputProps: EditorVideoProps = {
