@@ -7,6 +7,7 @@ import { STYLE_LIBRARY } from "../styles/library";
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
 type Plan = { recommendedTemplateId: string; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
+type MediaAnalysis = { sceneChanges: Array<{ timeSeconds: number }>; silences: Array<{ startSeconds: number; endSeconds: number }>; analyzedAt: string; engine: "FFmpeg" };
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
 
 const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
@@ -31,6 +32,8 @@ const defaults = {
 export const App: React.FC = () => {
   const [asset, setAsset] = useState<Asset | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysis, setAnalysis] = useState<MediaAnalysis | null>(null);
   const [error, setError] = useState("");
   const [resources, setResources] = useState<Resource[]>([]);
   const [librarySize, setLibrarySize] = useState(0);
@@ -113,6 +116,7 @@ export const App: React.FC = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Upload failed");
       setAsset(data.asset);
+      setAnalysis(null);
       setTrimStart(0);
       setTrimEnd(Math.max(1, Math.floor(data.asset.durationSeconds ?? 30)));
       setBrief((current) => ({ ...current, targetDurationSeconds: Math.max(1, Math.floor(data.asset.durationSeconds ?? 30)) }));
@@ -123,12 +127,28 @@ export const App: React.FC = () => {
     }
   };
 
+  const analyzeSource = async () => {
+    if (!asset) return;
+    setAnalyzing(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/assets/${encodeURIComponent(asset.id)}/analyze`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Source analysis failed");
+      setAnalysis(data.analysis);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Source analysis failed");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
   const createPlan = async () => {
     setError("");
     try {
       const response = await fetch("/api/plans", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)), aspectRatio: brief.aspectRatio, tone: brief.tone, pacing: brief.pacing, goal: brief.goal }, assets: asset ? [asset] : [] })
+        body: JSON.stringify({ brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)), aspectRatio: brief.aspectRatio, tone: brief.tone, pacing: brief.pacing, goal: brief.goal }, assets: asset ? [asset] : [], analysis })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not create edit plan");
@@ -150,7 +170,7 @@ export const App: React.FC = () => {
           assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
           fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
-          captions: previewProps.captions,
+          captions: previewProps.captions, analysis,
           brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)) }
         })
       });
@@ -218,6 +238,8 @@ export const App: React.FC = () => {
           <div className="asset-meta"><strong>{asset.id}</strong><small>{asset.durationSeconds?.toFixed(1) ?? "—"} sec · {asset.width ?? "?"}×{asset.height ?? "?"}</small></div>
           <button className="icon-button" onClick={() => setAsset(null)} title="Remove source">×</button>
         </div>}
+        {asset && <button className="secondary-button full analyze-button" disabled={analyzing} onClick={analyzeSource}>{analyzing ? "Analyzing shots and silence…" : "Analyze source with FFmpeg"}</button>}
+        {analysis && <div className="analysis-summary"><strong>{analysis.sceneChanges.length + 1} detected shots</strong><span>{analysis.silences.length} quiet intervals · FFmpeg</span><small>{analysis.sceneChanges.slice(0, 6).map((scene) => scene.timeSeconds.toFixed(1) + "s").join(" · ") || "No scene boundaries detected"}</small></div>}
         <div className="section-divider" />
         <div className="panel-heading"><div><span className="eyebrow">02 / EDIT BRIEF</span><h2>Direction</h2></div></div>
         <label className="field-label">Project title<input value={brief.projectTitle} onChange={(e) => updateBrief("projectTitle", e.target.value)} /></label>
