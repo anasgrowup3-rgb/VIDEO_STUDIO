@@ -1,8 +1,5 @@
 import type { ComponentType } from "react";
-import { fade } from "@remotion/transitions/fade";
-import { flip } from "@remotion/transitions/flip";
-import { slide } from "@remotion/transitions/slide";
-import { wipe } from "@remotion/transitions/wipe";
+import { createTransitionPresentation, type TransitionId } from "../library/transitions";
 import { FONT_CATALOG } from "./fonts";
 import { RESOURCE_REGISTRY } from "./registry";
 import { KineticTitle, WordReveal, CaptionPop } from "../remotion/effects/TextEffects";
@@ -11,17 +8,10 @@ import { ThreeDScene } from "../remotion/effects/ThreeDScene";
 
 export type ResourceApplication =
   | { kind: "font"; family: string; weight: number; package: string }
-  | { kind: "transition"; presentation: ReturnType<typeof fade> | ReturnType<typeof slide> | ReturnType<typeof wipe> | ReturnType<typeof flip> }
+  | { kind: "transition"; presentation: unknown }
   | { kind: "component"; component: ComponentType<any> }
   | { kind: "audio"; assetPath: string }
   | { kind: "template"; compositionId: string };
-
-const transitions = {
-  "remotion-fade": () => fade(),
-  "remotion-slide": () => slide({ direction: "from-right" }),
-  "remotion-wipe": () => wipe(),
-  "remotion-flip": () => flip()
-};
 
 const components: Record<string, ComponentType<any>> = {
   "kinetic-title": KineticTitle,
@@ -45,9 +35,8 @@ export function resolveResourceApplication(resourceId: string): ResourceApplicat
     return { kind: "font", family: font.family, weight: font.weight, package: font.package };
   }
   if (resource.category === "transition") {
-    const factory = transitions[resourceId as keyof typeof transitions];
-    if (!factory) throw new Error(`Transition implementation is missing: ${resourceId}`);
-    return { kind: "transition", presentation: factory() };
+    const transitionId = resourceId.replace(/^remotion-/, "") as TransitionId;
+    return { kind: "transition", presentation: createTransitionPresentation(transitionId) };
   }
   if (resource.category === "text-effect" || resource.category === "3d") {
     const component = components[resourceId];
