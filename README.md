@@ -9,7 +9,7 @@ The searchable registry currently contains 295 resource entries (292 executable 
 | Resource group | Integrated assets |
 |---|---|
 | Remotion templates | 50 MIT-licensed compositions from RenderComp, pinned as a Git submodule, plus the vertical QuoteShorts template. |
-| Fonts | Inter 400/600/700, Roboto Mono 400/700, and 12 variable families (Inter, Montserrat, Space Grotesk, Roboto, Oswald, DM Sans, Manrope, Plus Jakarta Sans, Nunito Sans, Lora, Playfair Display, Archivo) via Fontsource: 17 catalogued faces across 14 font families, including real self-hosted WOFF2 files installed from npm packages. Each font package declares OFL-1.1 or Apache 2.0; exact notices are in `licenses/`. |
+| Fonts | Inter 400/600/700, Roboto Mono 400/700, and 12 variable families (Inter, Montserrat, Space Grotesk, Roboto, Oswald, DM Sans, Manrope, Plus Jakarta Sans, Nunito Sans, Lora, Playfair Display, Archivo) via Fontsource: 17 catalogued faces across 14 font families, including real self-hosted WOFF2 files installed from npm packages. All included font families declare SIL Open Font License 1.1; exact notices are in `licenses/`. |
 | Transitions | 20 executable Remotion TransitionSeries presentations: fade, slide, wipe, flip, clock wipe, iris, cube, dissolve, zoom-in-out, cross zoom, linear blur, blur slide, film burn, ripple, swap, push cut, dreamy zoom, book flip, crosswarp, zoom blur. Each has its own Remotion Studio composition and a dedicated still-render smoke check. |
 | Typography / 2D motion | Kinetic title, word reveal, caption pop, animated lower third, plus imported MIT Kinetic Word Stack, Glass Lower Third and Glitch Text overlays wired into EditorVideo. |
 | 3D motion | CSS 3D parallax card and a real React Three Fiber / Three.js scene. |
@@ -82,7 +82,7 @@ GitHub Actions checks install, TypeScript, tests, actual Remotion renders, sourc
 
 ## Licensing
 
-- All 12 variable families and Roboto Mono: SIL Open Font License 1.1; see the matching `*-OFL.txt` files in `licenses/` (including `OSWALD-OFL.txt`, `DM-SANS-OFL.txt`, `MANROPE-OFL.txt`, `PLUS-JAKARTA-SANS-OFL.txt`, `NUNITO-SANS-OFL.txt`, `LORA-OFL.txt`, `PLAYFAIR-DISPLAY-OFL.txt`, and `ARCHIVO-OFL.txt`).
+- All 12 variable families plus static Inter and Roboto Mono: SIL Open Font License 1.1; see the matching `*-OFL.txt` files in `licenses/` (including `OSWALD-OFL.txt`, `DM-SANS-OFL.txt`, `MANROPE-OFL.txt`, `PLUS-JAKARTA-SANS-OFL.txt`, `NUNITO-SANS-OFL.txt`, `LORA-OFL.txt`, `PLAYFAIR-DISPLAY-OFL.txt`, and `ARCHIVO-OFL.txt`).
 - RenderComp template pack: MIT; see `licenses/RENDERCOMP_50_TEMPLATES_MIT.txt`.
 - QuoteShorts: MIT; see `licenses/REMOTION_QUOTE_SHORTS_MIT.txt`.
 - Three.js starter adaptation: MIT; see `licenses/REMOTION_TEMPLATE_THREE_MIT.txt`.
