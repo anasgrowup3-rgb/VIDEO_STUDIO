@@ -1,3 +1,4 @@
+import { KENNEY_JINGLE_RESOURCES } from "./kenney-jingles-catalog";
 import { CC0_AUDIO_RESOURCES } from "./cc0-audio-catalog";
 import { FONT_CATALOG } from "./fonts";
 
@@ -6,6 +7,7 @@ export type StudioResource = { id: string; name: string; category: "font" | "tra
 
 export const RESOURCE_REGISTRY: StudioResource[] = [
   ...CC0_AUDIO_RESOURCES,
+  ...KENNEY_JINGLE_RESOURCES,
   ...FONT_CATALOG.map((font) => ({ id: font.id, name: `${font.family} ${font.weight}`, category: "font" as const, status: "bundled" as const, license: font.license, source: font.source, apply: `font-family: '${font.family}'` })),
   { id: "remotion-fade", name: "Fade transition", category: "transition", status: "integrated-code", license: "Remotion license (free license eligibility / company license terms apply)", source: "https://www.remotion.dev/docs/transitions", apply: "TransitionSeries.Transition presentation={fade()}", testComposition: "TransitionDemo" },
   { id: "remotion-slide", name: "Slide transition", category: "transition", status: "integrated-code", license: "Remotion license (free license eligibility / company license terms apply)", source: "https://www.remotion.dev/docs/transitions", apply: "TransitionSeries.Transition presentation={slide()}", testComposition: "TransitionDemo" },
