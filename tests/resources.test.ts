@@ -10,7 +10,7 @@ describe("integrated resource library", () => {
   it("tracks bundled font faces and their license declarations", () => {
     expect(FONT_CATALOG.length).toBe(9);
     expect(STYLE_LIBRARY.length).toBe(20);
-    expect(RESOURCE_REGISTRY.length).toBe(305);
+    expect(RESOURCE_REGISTRY.length).toBe(307);
     expect(FONT_CATALOG.every((font) => font.status === "bundled" && font.license.length > 0)).toBe(true);
   });
   it("exposes twenty executable Remotion transitions and fifty MIT templates to AI search", () => {
@@ -39,7 +39,7 @@ describe("integrated resource library", () => {
   });
   it("does not mislabel external catalogs as integrated resources", () => {
     const external = RESOURCE_REGISTRY.filter((resource) => resource.status === "reference-only");
-    expect(external.length).toBe(7);
+    expect(external.length).toBe(9);
     expect(external.every((resource) => !resource.testComposition)).toBe(true);
   });
 });
