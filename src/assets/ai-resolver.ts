@@ -49,3 +49,38 @@ export function recommendTemplateForEdit(brief: Pick<EditBrief, "platform" | "go
   if (!recommended) throw new Error(`No integrated template available for recommendation: ${preferredId}`);
   return recommended;
 }
+
+
+export type RecommendedResources = {
+  fontId: string;
+  transitionId: string;
+  textEffectId: string;
+  audioId?: string;
+  templateId: string;
+};
+
+/** Chooses concrete executable assets for the brief; user selections can still override these defaults. */
+export function recommendResourcesForEdit(brief: Pick<EditBrief, "platform" | "goal" | "tone" | "pacing" | "captions" | "music">): RecommendedResources {
+  const fontId = brief.tone === "premium"
+    ? "montserrat-variable"
+    : brief.tone === "energetic" || brief.tone === "playful"
+      ? "space-grotesk-variable"
+      : brief.tone === "minimal"
+        ? "inter-regular"
+        : "inter-semibold";
+  const transitionId = brief.pacing === "dynamic"
+    ? "remotion-zoom-in-out"
+    : brief.pacing === "fast"
+      ? "remotion-slide"
+      : brief.pacing === "slow"
+        ? "remotion-dissolve"
+        : "remotion-fade";
+  const textEffectId = brief.captions !== "none"
+    ? brief.pacing === "dynamic" ? "local-kinetic-word-stack" : "caption-pop"
+    : brief.tone === "premium" ? "local-lower-third-glass-card" : "kinetic-title";
+  const audioId = brief.music === "licensed-library"
+    ? brief.tone === "energetic" || brief.pacing === "dynamic" ? "cc0-music-battle-loop" : "cc0-music-menu-loop"
+    : undefined;
+  const templateId = recommendTemplateForEdit(brief).id;
+  return { fontId, transitionId, textEffectId, ...(audioId ? { audioId } : {}), templateId };
+}
