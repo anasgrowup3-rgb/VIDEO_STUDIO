@@ -279,8 +279,10 @@ export const App: React.FC = () => {
       setCaptionCues(Array.isArray(data.captionCues) ? data.captionCues as EditorVideoProps["captions"] : []);
       setBrief((data.brief as typeof defaults) ?? defaults);
       setStyleId(typeof data.styleId === "string" ? data.styleId : "creator-fast-cut");
-      setSelectedHookId(typeof data.selectedHookId === "string" && HOOK_RECIPES.some((recipe) => recipe.id === data.selectedHookId) ? data.selectedHookId : "hook-open-loop");
-      setSelectedLutId(typeof data.selectedLutId === "string" && ["none", "cinematic-neutral", "warm-film", "teal-orange"].includes(data.selectedLutId) ? data.selectedLutId : "none");
+      const restoredHookId = typeof data.selectedHookId === "string" ? data.selectedHookId : "";
+      setSelectedHookId(HOOK_RECIPES.some((recipe) => recipe.id === restoredHookId) ? restoredHookId : "hook-open-loop");
+      const restoredLutId = typeof data.selectedLutId === "string" ? data.selectedLutId : "none";
+      setSelectedLutId(["none", "cinematic-neutral", "warm-film", "teal-orange"].includes(restoredLutId) ? restoredLutId : "none");
       setTitle(typeof data.title === "string" ? data.title : "A story worth watching");
       setSubtitle(typeof data.subtitle === "string" ? data.subtitle : "VIDEO STUDIO");
       setCaptionText(typeof data.captionText === "string" ? data.captionText : "");
