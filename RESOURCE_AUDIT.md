@@ -34,7 +34,7 @@ The baseline was 307 (110 + 9 + 103 + 85). The earlier 311 figure was an arithme
 
 Every resource now exposes one of: DISCOVERED, DOWNLOADED, LICENSE_VERIFIED, INTEGRATED, RENDER_TESTED, VERIFIED. Legacy status fields remain for compatibility. Existing entries are mapped conservatively; remote references are never promoted merely because they are listed.
 
-The new CI smoke test renders all six FrameJam styles and both Onda effects against generated footage through the existing EditorVideo composition. Each MP4 is checked by ffprobe for stream type, dimensions, duration and non-trivial output size. These eight imported resources are marked VERIFIED only after that test passes.
+The new CI smoke test renders all six FrameJam styles and both Onda effects against generated footage through the existing EditorVideo composition. Each MP4 is checked by ffprobe for stream type, dimensions, duration and non-trivial output size. These eight imported resources are marked `integrated-code` / `VERIFIED` only after CI #434 passed all eight MP4 renders and ffprobe checks. The fixture is FFmpeg-generated test footage, not a real-world camera clip.
 
 ## FrameJam
 
