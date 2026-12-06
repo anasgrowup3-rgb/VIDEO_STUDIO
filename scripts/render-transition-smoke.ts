@@ -17,7 +17,7 @@ await renderMedia({
   concurrency: 2,
   timeoutInMilliseconds: 120_000,
   chromiumOptions: {
-    gl: "angle",
+    gl: "swangle",
     features: { CanvasDrawElement: true }
   }
 });
