@@ -4,14 +4,14 @@ AI-assisted video editing workspace built on TypeScript, React, Remotion and FFm
 
 ## Integrated resource library
 
-The searchable registry currently contains 291 resource entries (288 executable assets/components and 3 reference-only entries). The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
+The searchable registry currently contains 313 resource entries (306 executable assets/components and 7 reference-only entries). The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
 
 | Resource group | Integrated assets |
 |---|---|
-| Remotion templates | 50 MIT-licensed compositions from RenderComp, pinned as a Git submodule, the vertical QuoteShorts template, and 4 local MIT compositions (Bokeh, card flip, slide wipe, social reel). |
-| Fonts | Inter 400/600/700, Roboto Mono 400/700, and four variable families (Inter, Montserrat, Space Grotesk, Roboto) via Fontsource: 9 catalogued faces across 6 family/style entries, including real WOFF2 files installed from npm packages. Each font package declares OFL-1.1 or Apache 2.0; exact notices are in `licenses/`. |
+| Remotion templates | 58 integrated compositions: 50 MIT-licensed RenderComp templates, the vertical QuoteShorts template, 4 local MIT compositions, and 3 Curvable motion backgrounds. |
+| Fonts | Inter 400/600/700, Roboto Mono 400/700, and 12 variable families (Inter, Montserrat, Space Grotesk, Roboto, Oswald, DM Sans, Manrope, Plus Jakarta Sans, Nunito Sans, Lora, Playfair Display, Archivo): 17 catalogued faces across 14 font families, with real self-hosted WOFF2 binaries installed from Fontsource packages. All included families declare SIL OFL 1.1. |
 | Transitions | 20 executable Remotion TransitionSeries presentations: fade, slide, wipe, flip, clock wipe, iris, cube, dissolve, zoom-in-out, cross zoom, linear blur, blur slide, film burn, ripple, swap, push cut, dreamy zoom, book flip, crosswarp, zoom blur. Each has its own Remotion Studio composition and a dedicated still-render smoke check. |
-| Typography / 2D motion | Kinetic title, word reveal, caption pop, animated lower third, glitch text, kinetic word stack and glass lower-third card. |
+| Typography / 2D motion | 14 integrated text/typography effects: 4 project effects, 3 MIT RenderComp overlays and 7 Curvable text animations. |
 | 3D motion | CSS 3D parallax card and a real React Three Fiber / Three.js scene. |
 | Sound effects | 103 selected CC0 OGG sound effects, copied from a pinned source submodule only after checking its per-file manifest and CC0 declaration. |
 | Music | 2 CC0 OGG background loops plus 85 short CC0 Kenney musical cues/jingles, copied from pinned sources and SHA-256 indexed. The 85 cues are short stingers, not full-length background tracks. |
@@ -35,7 +35,7 @@ The AI resolver returns usable resources only; reference-only entries are never 
 - `ParallaxCard`, `ThreeDScene`, `LowerThird`
 - `AudioSfxShowcase`, `CC0AudioShowcase`, `CC0MusicShowcase`
 - `QuoteShorts` (vertical 1080×1920)
-- 50 upstream RenderComp compositions, 4 local MIT templates and 20 individual transition preview compositions, grouped in Remotion Studio.
+- 58 integrated template compositions, 14 text-effect compositions, 2 spatial compositions and 20 individual transition preview compositions, grouped in Remotion Studio.
 
 ## Setup
 
@@ -48,6 +48,7 @@ Requirements:
 git clone --recurse-submodules https://github.com/anasgrowup3-rgb/VIDEO_STUDIO.git
 cd VIDEO_STUDIO
 npm install
+npm run assets:verify-fonts
 npm run assets:generate-audio
 npm run assets:copy-cc0-audio
 npm run assets:copy-cc0-music
@@ -67,22 +68,23 @@ If the repository was cloned without submodules, run `git submodule update --ini
 
 - `npm run build` — strict TypeScript check, including the imported template source.
 - `npm test` — unit tests for interview validation, edit planning, resource licensing and AI search.
+- `npm run assets:verify-fonts` — verify all 14 Fontsource packages and the installed WOFF2 binaries.
 - `npm run assets:generate-audio` — generate five original WAV cues.
 - `npm run assets:copy-cc0-audio` — copy selected CC0 OGG SFX after license-manifest checks.
 - `npm run assets:copy-cc0-music` — copy CC0 loops after SHA-256 verification.
 - `npm run assets:copy-kenney-jingles` — copy 85 CC0 music cues from the pinned Kenney pack.
 - `npm run assets:verify-audio` — ffprobe all copied audio files and check their SHA-256 manifests.
 - `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:kenney-jingles-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
-- `npm run render:templates-smoke` — bundle once and render a still from each of the 50 upstream compositions.
+- `npm run render:templates-smoke` — bundle once and render a still from all 58 integrated templates, 14 text effects, 2 spatial components and 20 Remotion transitions.
 - `npm run render` — render the Main composition to `out/video.mp4`.
 
 ## CI
 
-GitHub Actions checks install, TypeScript, tests, actual Remotion renders, source submodules, generated audio, CC0 file copying, and 3D rendering. It also renders one still frame from each of the 50 upstream template compositions. A green CI run is the verification gate; TypeScript alone is not treated as proof of render compatibility.
+GitHub Actions checks installation, all 14 font packages and WOFF2 binaries, TypeScript, unit tests, UI build, FFmpeg media analysis, source submodules, generated audio, CC0 file copying, and real Remotion still/video renders for all 58 templates, 14 text effects, 2 spatial components and 20 transitions. A green CI run is the verification gate; TypeScript alone is not treated as proof of render compatibility.
 
 ## Licensing
 
-- Inter, Montserrat, Space Grotesk and Roboto variable families: SIL Open Font License 1.1; see `licenses/INTER-OFL.txt`, `licenses/MONTSERRAT-OFL.txt`, `licenses/SPACE-GROTESK-OFL.txt`, and `licenses/ROBOTO-OFL.txt`. Roboto Mono face package license and notices: `licenses/ROBOTO-MONO-OFL.txt`.
+- All 12 variable families plus static Inter and Roboto Mono: SIL Open Font License 1.1; the exact upstream notices are stored in `licenses/*-OFL.txt`.
 - RenderComp template pack: MIT; see `licenses/RENDERCOMP_50_TEMPLATES_MIT.txt`.
 - QuoteShorts: MIT; see `licenses/REMOTION_QUOTE_SHORTS_MIT.txt`.
 - Three.js starter adaptation: MIT; see `licenses/REMOTION_TEMPLATE_THREE_MIT.txt`.
@@ -94,4 +96,4 @@ GitHub Actions checks install, TypeScript, tests, actual Remotion renders, sourc
 
 ## Current limitations
 
-The library contains 55 executable templates, 20 Remotion transitions, 9 font entries, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, edit-plan generation, render progress and MP4 output validation. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
+The library contains 58 integrated templates, 20 executable Remotion transitions, 17 font faces across 14 families, 14 text effects, 2 spatial components, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, edit-plan generation, render progress and MP4 output validation. The edit planner now selects concrete transition, typography, font and audio resource IDs and applies those selections to the editor. Choosing a full template shows a real rendered still preview and exports that standalone Remotion composition; it does not pretend to composite the uploaded source clip into a template that was not authored for video input. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
