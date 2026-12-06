@@ -77,4 +77,5 @@ try {
   await rm(videoPath, { force: true });
   await rm(audioPath, { force: true });
   await rm(graded, { force: true });
+  await rm(output, { force: true });
 }
