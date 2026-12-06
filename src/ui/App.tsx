@@ -368,7 +368,8 @@ export const App: React.FC = () => {
         <div className="category-tabs">{categories.map((c) => <button key={c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c === "all" ? "All" : c.replace("-", " ")}</button>)}</div>
         <div className="selection-note">{selectedResourceInfo ? <span>{selectedResourceInfo}</span> : selectedAudioId ? <span>Audio selected: <b>{selectedAudioId}</b></span> : "Choose a sound, font, effect or template to add it to the edit plan."}</div>
         <section className="opus-library-panel">
-          <div className="resource-top"><strong>Opus Motion · {opusStats?.motions ?? "catalog"} motions</strong><span className="resource-status integrated-code">MIT code</span></div>\n          {opusStats && <small className="opus-stats">{opusStats.styles} styles · {opusStats.transitions} transitions · {opusStats.recipes} recipes</small>}
+          <div className="resource-top"><strong>Opus Motion · {opusStats?.motions ?? "catalog"} motions</strong><span className="resource-status integrated-code">MIT code</span></div>
+          {opusStats && <small className="opus-stats">{opusStats.styles} styles · {opusStats.transitions} transitions · {opusStats.recipes} recipes</small>}
           <div className="opus-search-row">
             <input className="search-input" placeholder="cinematic title, confetti, 3D…" value={opusQuery} onChange={(e) => setOpusQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void searchOpusLibrary(); }} />
             <button className="secondary-button" disabled={opusSearching} onClick={searchOpusLibrary}>{opusSearching ? "Searching…" : "Search"}</button>
