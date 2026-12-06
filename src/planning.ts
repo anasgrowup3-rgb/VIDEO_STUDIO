@@ -1,12 +1,12 @@
 import type { EditBrief, EditPlan, MediaAsset, MediaAnalysis } from "./domain";
 import { getStyle } from "./styles/library";
-import { recommendTemplateForEdit, resolveResourcesForEdit } from "./assets/ai-resolver";
+import { recommendResourcesForEdit, resolveResourcesForEdit } from "./assets/ai-resolver";
 
 export function createEditPlan(brief: EditBrief, assets: MediaAsset[], analysis?: MediaAnalysis): EditPlan {
   const style = getStyle(brief.styleId);
   if (!style) throw new Error(`Unknown style recipe: ${brief.styleId}`);
   const resourceBundle = resolveResourcesForEdit(brief);
-  const recommendedTemplate = recommendTemplateForEdit(brief);
+  const recommendedResources = recommendResourcesForEdit(brief);
   const steps: EditPlan["steps"] = [
     { id: "select-resources", action: "Resolve fonts, transitions, typography, audio, and spatial components from the executable resource library.", rationale: "Only bundled, generated, or integrated-code resources may be applied automatically.", status: "planned" },
     { id: "inspect-media", action: "Inspect media metadata, duration, frame rate, dimensions, and audio streams.", rationale: analysis ? "FFprobe metadata inspected; FFmpeg detected " + analysis.sceneChanges.length + " shot boundaries and " + analysis.silences.length + " silence ranges." : "Establish source constraints before editing.", status: analysis ? "done" : "planned" },
@@ -18,5 +18,5 @@ export function createEditPlan(brief: EditBrief, assets: MediaAsset[], analysis?
     { id: "render", action: `Render ${brief.outputWidth}x${brief.outputHeight} at ${brief.fps} fps.`, rationale: "Match the requested delivery format.", status: "planned" },
     { id: "quality-check", action: "Validate duration, dimensions, frame rate, audio peak/loudness, black frames, and output integrity.", rationale: "Catch technical defects before delivery.", status: "planned" }
   ];
-  return { id: crypto.randomUUID(), brief, assets, ...(analysis ? { analysis } : {}), steps, createdAt: new Date().toISOString(), recommendedTemplateId: recommendedTemplate.id, resources: { fonts: resourceBundle.fonts.map((r) => r.id), templates: resourceBundle.templates.map((r) => r.id), transitions: resourceBundle.transitions.map((r) => r.id), textEffects: resourceBundle.textEffects.map((r) => r.id), audio: resourceBundle.audio.map((r) => r.id), spatial: resourceBundle.spatial.map((r) => r.id) } };
+  return { id: crypto.randomUUID(), brief, assets, ...(analysis ? { analysis } : {}), steps, createdAt: new Date().toISOString(), recommendedTemplateId: recommendedResources.templateId, recommendedResources, resources: { fonts: resourceBundle.fonts.map((r) => r.id), templates: resourceBundle.templates.map((r) => r.id), transitions: resourceBundle.transitions.map((r) => r.id), textEffects: resourceBundle.textEffects.map((r) => r.id), audio: resourceBundle.audio.map((r) => r.id), spatial: resourceBundle.spatial.map((r) => r.id) } };
 }
