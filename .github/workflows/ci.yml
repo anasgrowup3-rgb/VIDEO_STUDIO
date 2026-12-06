@@ -20,3 +20,4 @@ jobs:
       - run: npm run render:smoke
       - run: npm run assets:generate-audio
       - run: npm run render:audio-smoke
+      - run: npm run render:3d-smoke
