@@ -7,9 +7,9 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 5173,
     proxy: {
-      "/api": "http://localhost:3001",
-      "/uploads": "http://localhost:3001",
-      "/renders": "http://localhost:3001"
+      "/api": "http://127.0.0.1:3001",
+      "/uploads": "http://127.0.0.1:3001",
+      "/renders": "http://127.0.0.1:3001"
     }
   },
   build: { outDir: "dist", emptyOutDir: true }
