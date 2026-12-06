@@ -10,6 +10,7 @@ type Plan = { recommendedTemplateId: string; resources: Record<string, string[]>
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
 
 const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
+const OUTPUT_SIZES: Record<string, [number, number]> = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
 const defaults = {
   projectTitle: "My video",
   platform: "youtube-shorts",
@@ -86,13 +87,14 @@ export const App: React.FC = () => {
   }, [jobId]);
 
   const selectedStyle = useMemo(() => STYLE_LIBRARY.find((s) => s.id === styleId), [styleId]);
-  const outputSize = useMemo(() => ({ "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] }[brief.aspectRatio] ?? [1920, 1080]), [brief.aspectRatio]);
+  const outputSize = useMemo(() => OUTPUT_SIZES[brief.aspectRatio] ?? [1920, 1080], [brief.aspectRatio]);
   const previewProps = useMemo<EditorVideoProps>(() => ({
     assetPath: asset?.path ?? "", durationSeconds: Math.max(1, trimEnd - trimStart), outputWidth: outputSize[0], outputHeight: outputSize[1], fps: 30,
     title, subtitle, styleId, audioPath: selectedAudioPath, fontFamily: FONT_CATALOG.find((font) => font.id === selectedFontId)?.family ?? "Inter",
     transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: []
   }), [asset, trimEnd, trimStart, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId]);
-  const updateBrief = (key: keyof typeof defaults, value: string | number) => setBrief((current) => ({ ...current, [key]: value }));
+  type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
+  const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
 
   const upload = async (file?: File) => {
     if (!file) return;
