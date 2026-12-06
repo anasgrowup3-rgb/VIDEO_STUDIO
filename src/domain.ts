@@ -48,5 +48,9 @@ export type EditPlan = {
   steps: Array<{ id: string; action: string; rationale: string; status: "planned" | "done" | "blocked" }>;
   createdAt: string;
   recommendedTemplateId: string;
+  recommendedTransitionId: string;
+  recommendedTextEffectId: string;
+  recommendedFontId: string;
+  recommendedAudioId: string | null;
   resources: { fonts: string[]; templates: string[]; transitions: string[]; textEffects: string[]; audio: string[]; spatial: string[] };
 };
