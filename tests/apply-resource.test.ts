@@ -13,7 +13,9 @@ describe("executable resource application", () => {
   });
   it("returns imported Remotion components and real audio asset paths", () => {
     expect(resolveResourceApplication("kinetic-title").kind).toBe("component");
-    expect(resolveResourceApplication("r3f-3d-scene").kind).toBe("component");
+    expect(resolveResourceApplication("r3f-3d-scene")).toEqual({ kind: "template", compositionId: "ThreeDScene" });
+    expect(resolveResourceApplication("parallax-card")).toEqual({ kind: "template", compositionId: "ParallaxCard" });
+    expect(resolveResourceApplication("curvable-cascading-text")).toEqual({ kind: "template", compositionId: "CurvableCascadingText" });
     expect(resolveResourceApplication("local-glitch-text").kind).toBe("component");
     expect(resolveResourceApplication("local-kinetic-word-stack").kind).toBe("component");
     expect(resolveResourceApplication("local-lower-third-glass-card").kind).toBe("component");
