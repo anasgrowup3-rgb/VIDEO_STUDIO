@@ -13,6 +13,9 @@ describe("executable resource application", () => {
   });
   it("returns imported Remotion components and real audio asset paths", () => {
     expect(resolveResourceApplication("kinetic-title").kind).toBe("component");
+    expect(resolveResourceApplication("rendercomp-effect-kinetic-word-stack").kind).toBe("component");
+    expect(resolveResourceApplication("rendercomp-effect-lower-third-glass-card").kind).toBe("component");
+    expect(resolveResourceApplication("rendercomp-effect-glitch-text").kind).toBe("component");
     expect(resolveResourceApplication("r3f-3d-scene").kind).toBe("component");
     const music = resolveResourceApplication("cc0-music-menu-loop");
     expect(music).toEqual({ kind: "audio", assetPath: "assets/music/cc0/menu-loop.ogg" });
