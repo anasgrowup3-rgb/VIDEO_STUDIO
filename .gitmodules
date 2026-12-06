@@ -1,3 +1,6 @@
 [submodule "vendor/rendercomp"]
 	path = vendor/rendercomp
 	url = https://github.com/RenderComp/free-remotion-templates.git
+[submodule "vendor/motion-graphics"]
+	path = vendor/motion-graphics
+	url = https://github.com/Barty-Bart/motion-graphics.git
