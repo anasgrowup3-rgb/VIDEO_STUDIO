@@ -160,7 +160,7 @@ export const App: React.FC = () => {
   };
 
   const analyzeSource = async () => {
-    if (!asset) return;
+    if (!asset && !selectedTemplateId) return;
     setAnalyzing(true);
     setError("");
     try {
