@@ -29,7 +29,7 @@ In addition to the 307-entry local resource registry, VIDEO_STUDIO installs the 
 - 97 transitions
 - 33 ready-made recipes
 
-That is 895 entries in the pinned Opus catalog and 1,202 entries across the local and Opus catalogs before deduplication (some categories overlap conceptually). Search uses the upstream relevance suggester; the editor can inspect a motion's props and overlay capability, render it to MP4/WebM-alpha, and composite the rendered result into the final edit. The Opus render smoke command is included in CI; it must pass before all 617 motions should be described as render-verified.
+That is 895 entries in the pinned Opus catalog and 1,202 entries across the local and Opus catalogs before deduplication (some categories overlap conceptually). Search uses the upstream relevance suggester; the editor can inspect a motion's props and overlay capability, render it to MP4/WebM-alpha, and composite the rendered result into the final edit. The upstream package file allowlist omits `specs/demo.json` even though its Remotion root imports it. VIDEO_STUDIO restores the pinned MIT-licensed demo fixture in a local `postinstall` compatibility patch and installs the package’s declared Remotion peer dependencies. The Opus render smoke command is included in CI; it must pass before all 617 motions should be described as render-verified.
 
 ## Pinned external sources
 
