@@ -30,6 +30,7 @@ const upload = multer({
   limits: { fileSize: 1024 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (!allowedExtensions.has(extname(file.originalname).toLowerCase())) return cb(new Error("Unsupported media extension."));
+    if (!file.mimetype.startsWith("video/") && !file.mimetype.startsWith("audio/")) return cb(new Error("Only video and audio uploads are accepted."));
     cb(null, true);
   }
 });
@@ -202,6 +203,6 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
 });
 
 const serveUrl = await bundle({ entryPoint: resolve("src/index.ts") });
-app.listen(PORT, () => {
+app.listen(PORT, "127.0.0.1", () => {
   process.stdout.write(`VIDEO_STUDIO API listening on http://localhost:${PORT}\n`);
 });
