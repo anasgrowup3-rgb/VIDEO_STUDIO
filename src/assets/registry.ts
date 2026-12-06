@@ -1,11 +1,14 @@
 import { KENNEY_JINGLE_RESOURCES } from "./kenney-jingles-catalog";
 import { CC0_AUDIO_RESOURCES } from "./cc0-audio-catalog";
 import { FONT_CATALOG } from "./fonts";
+import { FRAMEJAM_STYLE_LIBRARY } from "../styles/framejam";
+import { ONDA_MOTION_RESOURCES } from "./onda";
 
 export type ResourceStatus = "bundled" | "generated" | "integrated-code" | "reference-only" | "pending-verification";
-export type StudioResource = { id: string; name: string; category: "font" | "transition" | "text-effect" | "template" | "audio" | "3d"; status: ResourceStatus; license: string; source: string; apply: string; testComposition?: string };
+export type ResourceVerificationStatus = "DISCOVERED" | "DOWNLOADED" | "LICENSE_VERIFIED" | "INTEGRATED" | "RENDER_TESTED" | "VERIFIED";
+export type StudioResource = { id: string; name: string; category: "font" | "transition" | "text-effect" | "template" | "audio" | "3d" | "style" | "motion-effect"; status: ResourceStatus; license: string; source: string; apply: string; testComposition?: string; verificationStatus?: ResourceVerificationStatus };
 
-export const RESOURCE_REGISTRY: StudioResource[] = [
+const BASE_RESOURCE_REGISTRY: StudioResource[] = [
   ...CC0_AUDIO_RESOURCES,
   ...KENNEY_JINGLE_RESOURCES,
   ...FONT_CATALOG.map((font) => ({ id: font.id, name: `${font.family} ${font.weight}`, category: "font" as const, status: "bundled" as const, license: font.license, source: font.source, apply: `font-family: '${font.family}'` })),
@@ -120,6 +123,25 @@ export const RESOURCE_REGISTRY: StudioResource[] = [
   { id: "onda-remotion-library", name: "Onda — 70 components and 18 transitions", category: "template", status: "reference-only", license: "MIT", source: "https://github.com/degueba/onda", apply: "Found and license-checked. Source-installed components; not yet copied into VIDEO_STUDIO or render-tested." },
   { id: "remotion-bits-library", name: "Remotion Bits animation component library", category: "template", status: "reference-only", license: "MIT", source: "https://github.com/av/remotion-bits", apply: "Found and license-checked. Package and jsrepo registry available; not yet installed or render-tested in VIDEO_STUDIO." }
 ];
+function legacyVerificationStage(resource: StudioResource): ResourceVerificationStatus {
+  if (resource.status === "reference-only") return "DISCOVERED";
+  if (resource.status === "pending-verification") return "DOWNLOADED";
+  if (resource.status === "bundled") return "LICENSE_VERIFIED";
+  return "INTEGRATED";
+}
+export const RESOURCE_REGISTRY: StudioResource[] = [
+  ...BASE_RESOURCE_REGISTRY,
+  ...FRAMEJAM_STYLE_LIBRARY.map((style) => ({
+    id: style.id, name: style.name, category: "style" as const,
+    status: "pending-verification" as const, license: style.license,
+    source: style.source, apply: style.guide, testComposition: "EditorVideo",
+    verificationStatus: "LICENSE_VERIFIED" as const
+  })),
+  ...ONDA_MOTION_RESOURCES.map((resource) => ({
+    ...resource, status: "pending-verification" as const,
+    verificationStatus: "LICENSE_VERIFIED" as const
+  }))
+].map((resource) => ({ ...resource, verificationStatus: resource.verificationStatus ?? legacyVerificationStage(resource) }));
 
 export function findResources(query: string, category?: StudioResource["category"]): StudioResource[] {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
