@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import type { MediaAsset } from "../domain.js";
+import type { MediaAsset } from "../domain";
 
 type ProbeFormat = { duration?: string };
 type ProbeStream = { codec_type?: string; width?: number; height?: number; avg_frame_rate?: string; r_frame_rate?: string };
