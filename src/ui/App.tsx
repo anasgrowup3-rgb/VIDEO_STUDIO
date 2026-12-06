@@ -197,7 +197,7 @@ export const App: React.FC = () => {
     setError(""); setJob(null); setJobId("");
     try {
       const response = await fetch("/api/showcase/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        projectName: showcaseName, tagline: showcaseTagline, description: showcaseDescription, features: showcaseFeatures.length ? showcaseFeatures : [showcaseDescription || "Built for real workflows"],
+        projectName: showcaseName, tagline: showcaseTagline, description: showcaseDescription, features: showcaseFeatures,
         sourceUrl: showcaseResearch.homepage || showcaseResearch.sourceUrl, screenshotIds: showcaseScreenshotIds, audioPath: showcaseAudioPath,
         aspectRatio: showcaseAspectRatio, durationSeconds: showcaseDuration, accentColor: showcaseAccent
       }) });
@@ -220,7 +220,7 @@ export const App: React.FC = () => {
       const response = await fetch(activeProjectId ? `/api/projects/${activeProjectId}` : "/api/projects", {
         method: activeProjectId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: mode === "showcase" ? showcaseName || "Untitled showcase" : brief.projectTitle || "Untitled project", data })
+        body: JSON.stringify({ name: brief.projectTitle || "Untitled project", data })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Project could not be saved.");
@@ -622,7 +622,7 @@ export const App: React.FC = () => {
         </div>
         {job?.status === "completed" && job.url && <div className="render-result"><div className="result-heading"><strong>Rendered output</strong><a href={job.url} download>Download MP4 ↗</a></div><video controls src={job.url} /></div>}
         {job?.status === "failed" && <div className="error-banner">{job.error}</div>}
-        {plan && <div className="plan-summary"><span className="eyebrow">AI EDIT PLAN</span><strong>Recommended template: {plan.recommendedTemplateId}</strong>{selectedTemplateId && <small>Selected composition: {selectedTemplateId}</small>}<small>{plan.steps.length} editing steps · {Object.values(plan.resources).flat().length} resources available</small></div>}
+        {plan && <div className="plan-summary"><span className="eyebrow">AUTO EDIT PLAN</span><strong>Recommended template: {plan.recommendedTemplateId}</strong>{selectedTemplateId && <small>Selected composition: {selectedTemplateId}</small>}<small>{plan.steps.length} editing steps · {Object.values(plan.resources).flat().length} resources available</small></div>}
       </section>
 
       <aside className="right-panel panel">
