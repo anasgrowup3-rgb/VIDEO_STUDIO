@@ -201,6 +201,7 @@ export const App: React.FC = () => {
     void renderOpusPreview(motion, propsText, mode);
   };
 
+  const createPlan = async () => {
     setError("");
     try {
       const response = await fetch("/api/plans", {
