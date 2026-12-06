@@ -1,5 +1,5 @@
-import type { EditBrief } from "../domain.js";
-import { RESOURCE_REGISTRY, findResources, type StudioResource } from "./registry.js";
+import type { EditBrief } from "../domain";
+import { RESOURCE_REGISTRY, findResources, type StudioResource } from "./registry";
 
 export type ResourceBundle = {
   fonts: StudioResource[];
