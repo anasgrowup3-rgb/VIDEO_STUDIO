@@ -185,7 +185,7 @@ app.post("/api/assets/:id/analyze", async (req, res) => {
 app.post("/api/plans", async (req, res) => {
   const brief = createEditBrief(req.body?.brief);
   const plan = createEditPlan(brief, Array.isArray(req.body?.assets) ? req.body.assets : [], req.body?.analysis as MediaAnalysis | undefined);
-  let opusSuggestions = [];
+  let opusSuggestions: Awaited<ReturnType<typeof searchOpusMotions>> = [];
   try {
     opusSuggestions = await searchOpusMotions(`${brief.goal} ${brief.platform} ${brief.tone} ${brief.pacing} ${brief.audience}`, 6);
   } catch {
