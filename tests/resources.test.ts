@@ -9,6 +9,7 @@ describe("integrated resource library", () => {
   });
   it("exposes the working Remotion transitions and typography effects to AI search", () => {
     expect(findResources("slide", "transition").length).toBe(1);
+    expect(findResources("rendercomp-", "template").length).toBe(50);
     expect(findResources("kinetic", "text-effect").length).toBe(1);
     expect(findResources("wipe", "transition")[0]?.testComposition).toBe("TransitionDemo");
   });
