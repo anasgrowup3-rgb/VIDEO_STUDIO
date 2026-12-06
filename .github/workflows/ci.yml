@@ -28,6 +28,7 @@ jobs:
       - run: npm run render:cc0-audio-smoke
       - run: npm run render:music-smoke
       - run: npm run render:3d-smoke
+      - run: npm run render:transitions-smoke
       - run: npm run render:quote-smoke
       - run: npm run render:rendercomp-smoke
       - run: npm run render:templates-smoke
