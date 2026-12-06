@@ -307,7 +307,7 @@ app.post("/api/render", async (req, res) => {
         });
         inputProps.templateAssetPath = templateRelativePath;
         inputProps.templateDurationFrames = Math.max(1, Math.ceil((templateFrames / templateComposition.fps) * fps));
-        job.plan?.steps.unshift({ id: "template-intro", action: `Render and apply template composition: ${templateCompositionId}`, rationale: "The selected real Remotion composition is rendered as a muted opening segment in the final edit.", status: "done" });
+        plan.steps.unshift({ id: "template-intro", action: `Render and apply template composition: ${templateCompositionId}`, rationale: "The selected real Remotion composition is rendered as a muted opening segment in the final edit.", status: "done" });
       }
       if (input.opusMotionId && opusMotionInfo) {
         const clipFrames = Math.min(1800, Math.max(1, Math.ceil((trimEnd - trimStart) * fps)));
