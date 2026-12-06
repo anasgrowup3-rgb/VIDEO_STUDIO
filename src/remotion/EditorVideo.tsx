@@ -74,7 +74,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
         </AbsoluteFill>}
     {title && <Sequence from={0} durationInFrames={180}>
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 100, pointerEvents: "none" }}>
-        <div style={{ ...transitionStyle, opacity: titleOpacity * (transitionStyle.opacity ?? 1), textAlign: "center", color: "#fff", fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
+        <div style={{ ...transitionStyle, opacity: titleOpacity * progress, textAlign: "center", color: "#fff", fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
         {subtitle && <div style={{ opacity: titleOpacity, marginTop: 28, color: "#d7e5fb", fontSize: 30, letterSpacing: 3, textShadow: "0 3px 20px #000" }}>{subtitle}</div>}
       </AbsoluteFill>
     </Sequence>}
