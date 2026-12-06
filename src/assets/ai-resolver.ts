@@ -36,3 +36,16 @@ export function resolveResourcesForEdit(brief: Pick<EditBrief, "platform" | "goa
 export function searchApplicableResources(query: string, category?: StudioResource["category"]): StudioResource[] {
   return findResources(query, category).filter((resource) => resource.status !== "reference-only" && resource.status !== "pending-verification");
 }
+
+export function recommendTemplateForEdit(brief: Pick<EditBrief, "platform" | "goal" | "tone" | "pacing" | "captions">): StudioResource {
+  const shortForm = brief.platform === "tiktok" || brief.platform === "youtube-shorts" || brief.platform === "instagram-reels";
+  const preferredId = shortForm
+    ? brief.goal === "storytelling" || brief.goal === "documentary" ? "quote-shorts-mit" : "rendercomp-social-reel"
+    : brief.goal === "education" ? "rendercomp-chapter-title"
+    : brief.goal === "promotion" ? "rendercomp-end-card"
+    : brief.goal === "recap" ? "rendercomp-whip-pan"
+    : "rendercomp-split-screen";
+  const recommended = RESOURCE_REGISTRY.find((resource) => resource.id === preferredId && resource.status === "integrated-code");
+  if (!recommended) throw new Error(`No integrated template available for recommendation: ${preferredId}`);
+  return recommended;
+}
