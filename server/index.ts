@@ -67,7 +67,7 @@ function customizeTemplateProps(defaultProps: Record<string, unknown>, title: st
   for (const [key, value] of Object.entries(defaultProps)) {
     if (typeof value === "string" && title && primaryKeys.test(key)) props[key] = title;
     else if (typeof value === "string" && subtitle && secondaryKeys.test(key)) props[key] = subtitle;
-    else if (Array.isArray(value) && /words/i.test(key) && title) props[key] = title.split(/\\s+/).filter(Boolean);
+    else if (Array.isArray(value) && /words/i.test(key) && title) props[key] = title.split(/\s+/).filter(Boolean);
   }
   return props;
 }
