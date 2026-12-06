@@ -26,6 +26,10 @@ describe("interview and edit planning", () => {
     expect(plan.resources.fonts).toContain("inter-regular");
     expect(plan.resources.templates).toContain("rendercomp-social-reel");
     expect(plan.recommendedTemplateId).toBe("rendercomp-social-reel");
+    expect(plan.recommendedTransitionId).toBe("remotion-push-cut");
+    expect(plan.recommendedTextEffectId).toBe("caption-pop");
+    expect(plan.recommendedFontId).toBe("space-grotesk-variable");
+    expect(plan.recommendedAudioId).toBe("cc0-music-menu-loop");
     expect(plan.resources.audio).toContain("audio-whoosh");
     expect(plan.assets[0]).toEqual(asset);
     expect(plan.steps.every((step) => step.status === "planned")).toBe(true);
