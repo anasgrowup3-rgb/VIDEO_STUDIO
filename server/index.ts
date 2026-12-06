@@ -177,8 +177,8 @@ app.post("/api/render", async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid render request." });
   const input = parsed.data;
   if (!input.assetId && !input.templateResourceId) return res.status(400).json({ error: "Upload a video or select a standalone template to render." });
-  const filename = input.assetId ? basename(input.assetId) : "";
-  if (input.assetId && filename !== input.assetId) return res.status(400).json({ error: "Invalid asset identifier." });
+  const filename = input.templateResourceId ? "" : input.assetId ? basename(input.assetId) : "";
+  if (!input.templateResourceId && input.assetId && filename !== input.assetId) return res.status(400).json({ error: "Invalid asset identifier." });
   let sourceInfo: Awaited<ReturnType<typeof probeMedia>> | undefined;
   if (filename) {
     const sourcePath = join(UPLOAD_DIR, filename);
