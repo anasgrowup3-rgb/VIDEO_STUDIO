@@ -46,6 +46,7 @@ export const App: React.FC = () => {
   const [styleId, setStyleId] = useState("creator-fast-cut");
   const [title, setTitle] = useState("A story worth watching");
   const [subtitle, setSubtitle] = useState("VIDEO STUDIO");
+  const [captionText, setCaptionText] = useState("");
   const [trimStart, setTrimStart] = useState(0);
   const [trimEnd, setTrimEnd] = useState(30);
   const [brief, setBrief] = useState(defaults);
@@ -92,8 +93,8 @@ export const App: React.FC = () => {
   const previewProps = useMemo<EditorVideoProps>(() => ({
     assetPath: asset?.path ?? "", durationSeconds: Math.max(1, trimEnd - trimStart), outputWidth: outputSize[0], outputHeight: outputSize[1], fps: 30,
     title, subtitle, styleId, audioPath: selectedAudioPath, fontFamily: FONT_CATALOG.find((font) => font.id === selectedFontId)?.family ?? "Inter",
-    transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: []
-  }), [asset, trimEnd, trimStart, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId]);
+    transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: captionText.trim() ? [{ text: captionText.trim(), startFrame: 30, endFrame: Math.max(1, Math.floor((trimEnd - trimStart) * 30)) }] : []
+  }), [asset, trimEnd, trimStart, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText]);
   type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
   const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
 
@@ -145,6 +146,7 @@ export const App: React.FC = () => {
           assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
           fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
+          captions: previewProps.captions,
           brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)) }
         })
       });
@@ -242,6 +244,7 @@ export const App: React.FC = () => {
           <label className="field-label">Main title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
           <label className="field-label">Subtitle<input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} /></label>
         </div>
+        <label className="field-label">Caption overlay<input value={captionText} onChange={(e) => setCaptionText(e.target.value)} placeholder="Add one caption line for the clip…" /></label>
         <div className="timeline-panel">
           <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Non-destructive source range</strong></div><span className="count-pill">{Math.max(0, trimEnd - trimStart).toFixed(1)} sec</span></div>
           <div className="timeline-track"><div className="track-label">V1</div><div className="clip-block"><span>{asset ? asset.id : "No source clip"}</span><small>Video</small></div></div>
