@@ -41,7 +41,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
       case "remotion-slide": return { transform: `translate(${from * 180}px, ${y}px)` };
       case "remotion-wipe": return { clipPath: `inset(0 ${from * 100}% 0 0)`, transform: `translateY(${y}px)` };
       case "remotion-flip": return { transform: `rotateY(${from * 85}deg) translateY(${y}px)` };
-      case "remotion-clock-wipe": return { clipPath: `conic-gradient(#000 0deg ${progress * 360}deg, transparent ${progress * 360}deg)`, transform: `translateY(${y}px)` };
+      case "remotion-clock-wipe": return { maskImage: `conic-gradient(#000 0deg ${progress * 360}deg, transparent ${progress * 360}deg)`, WebkitMaskImage: `conic-gradient(#000 0deg ${progress * 360}deg, transparent ${progress * 360}deg)`, transform: `translateY(${y}px)` };
       case "remotion-iris": return { clipPath: `circle(${progress * 78}% at 50% 50%)`, transform: `translateY(${y}px)` };
       case "remotion-cube": return { transform: `translateX(${from * 90}px) rotateY(${from * 70}deg) translateY(${y}px)` };
       case "remotion-dissolve": return { opacity: progress, filter: `blur(${from * 14}px)`, transform: `translateY(${y}px)` };
