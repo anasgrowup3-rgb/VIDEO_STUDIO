@@ -17,5 +17,5 @@ export function createEditPlan(brief: EditBrief, assets: MediaAsset[]): EditPlan
     { id: "render", action: `Render ${brief.outputWidth}x${brief.outputHeight} at ${brief.fps} fps.`, rationale: "Match the requested delivery format.", status: "planned" },
     { id: "quality-check", action: "Validate duration, dimensions, frame rate, audio peak/loudness, black frames, and output integrity.", rationale: "Catch technical defects before delivery.", status: "planned" }
   ];
-  return { id: crypto.randomUUID(), brief, assets, steps, createdAt: new Date().toISOString(), resources: { fonts: resourceBundle.fonts.map((r) => r.id), transitions: resourceBundle.transitions.map((r) => r.id), textEffects: resourceBundle.textEffects.map((r) => r.id), audio: resourceBundle.audio.map((r) => r.id), spatial: resourceBundle.spatial.map((r) => r.id) } };
+  return { id: crypto.randomUUID(), brief, assets, steps, createdAt: new Date().toISOString(), resources: { fonts: resourceBundle.fonts.map((r) => r.id), templates: resourceBundle.templates.map((r) => r.id), transitions: resourceBundle.transitions.map((r) => r.id), textEffects: resourceBundle.textEffects.map((r) => r.id), audio: resourceBundle.audio.map((r) => r.id), spatial: resourceBundle.spatial.map((r) => r.id) } };
 }
