@@ -21,10 +21,11 @@ describe("AI resource resolver", () => {
   });
   it("selects concrete compatible resources for an edit brief", () => {
     expect(recommendTransitionForEdit(brief).id).toBe("remotion-push-cut");
-    expect(recommendTextEffectForEdit(brief).id).toBe("rendercomp-effect-kinetic-word-stack");
+    expect(recommendTextEffectForEdit(brief).id).toBe("caption-pop");
+    expect(recommendTextEffectForEdit({ ...brief, captions: "clean" }).id).toBe("rendercomp-effect-kinetic-word-stack");
     expect(recommendFontForEdit(brief).id).toBe("space-grotesk-variable");
     expect(recommendAudioForEdit(brief)?.id).toBe("cc0-music-menu-loop");
-    expect(recommendAudioForEdit({ ...brief, music: "none" }).id).toBeNull();
+    expect(recommendAudioForEdit({ ...brief, music: "none" })?.id).toBeUndefined();
   });
   it("does not offer unintegrated external assets as applicable resources", () => {
     expect(searchApplicableResources("polyhaven")).toHaveLength(0);
