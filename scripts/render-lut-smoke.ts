@@ -20,10 +20,12 @@ async function frameHash(path: string): Promise<string> {
 }
 const directory = resolve("/tmp/video-studio-lut-smoke");
 const source = resolve(directory, "source.mp4");
+const control = resolve(directory, "control.mp4");
 await mkdir(directory, { recursive: true });
 try {
   await run("ffmpeg", ["-hide_banner", "-y", "-f", "lavfi", "-i", "testsrc2=size=480x270:rate=24:duration=2", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", source]);
-  const originalHash = await frameHash(source);
+  await run("ffmpeg", ["-hide_banner", "-y", "-i", source, "-map", "0:v:0", "-map", "0:a?", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", control]);
+  const controlHash = await frameHash(control);
   for (const [id, lutPath] of Object.entries(LUT_PRESETS)) {
     const output = resolve(directory, id + ".mp4");
     await applyLutToVideo(source, output, lutPath);
@@ -31,7 +33,7 @@ try {
     if (info.kind !== "video" || info.width !== 480 || info.height !== 270 || Math.abs((info.durationSeconds ?? 0) - 2) > 0.15 || file.size < 10_000) {
       throw new Error("LUT MP4 failed ffprobe validation: " + id + " " + JSON.stringify(info) + " " + file.size);
     }
-    if (!gradedHash || gradedHash === originalHash) throw new Error("LUT did not visibly change rendered pixels: " + id);
+    if (!gradedHash || gradedHash === controlHash) throw new Error("LUT did not visibly change rendered pixels relative to an identical ungraded encode: " + id);
     process.stdout.write("Verified LUT MP4: " + id + " · " + info.width + "x" + info.height + " · " + info.durationSeconds?.toFixed(2) + "s · frame changed\n");
   }
   process.stdout.write("All bundled LUTs visibly changed rendered frames and passed ffprobe validation.\n");
