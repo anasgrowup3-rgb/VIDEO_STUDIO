@@ -25,7 +25,8 @@
     "assets:verify-audio": "node scripts/verify-audio-assets.mjs",
     "render:transitions-smoke": "remotion render src/index.ts TransitionDemo /tmp/video-studio-transitions-smoke.mp4",
     "assets:copy-kenney-jingles": "node scripts/copy-kenney-jingles.mjs",
-    "render:kenney-jingles-smoke": "remotion render src/index.ts KenneyJinglesShowcase /tmp/video-studio-kenney-jingles-smoke.mp4"
+    "render:kenney-jingles-smoke": "remotion render src/index.ts KenneyJinglesShowcase /tmp/video-studio-kenney-jingles-smoke.mp4",
+    "render:editor-smoke": "remotion render src/index.ts EditorVideo /tmp/video-studio-editor-smoke.mp4 --frames=0-29"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
