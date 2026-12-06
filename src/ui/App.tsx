@@ -74,17 +74,21 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!jobId) return;
     let alive = true;
+    let timer: number | undefined;
     const poll = async () => {
       try {
         const response = await fetch(`/api/renders/${jobId}`);
         const data = await response.json();
-        if (alive) setJob(data);
+        if (alive) {
+          setJob(data);
+          if ((data.status === "completed" || data.status === "failed") && timer) window.clearInterval(timer);
+        }
       } catch {
         if (alive) setError("Could not read render status.");
       }
     };
     void poll();
-    const timer = window.setInterval(poll, 1000);
+    timer = window.setInterval(poll, 1000);
     return () => { alive = false; window.clearInterval(timer); };
   }, [jobId]);
 
@@ -129,7 +133,7 @@ export const App: React.FC = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not create edit plan");
       setPlan(data.plan);
-      setSelectedTemplateId(data.plan.recommendedTemplateId);
+      setSelectedTemplateId((current) => current || data.plan.recommendedTemplateId);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not create edit plan");
     }
