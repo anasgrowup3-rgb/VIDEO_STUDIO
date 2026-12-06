@@ -10,7 +10,7 @@ describe("AI resource resolver", () => {
   it("returns usable fonts, transitions, text effects and generated audio", () => {
     const bundle = resolveResourcesForEdit(brief);
     expect(bundle.fonts.length).toBeGreaterThan(0);
-    expect(bundle.templates.length).toBe(58);
+    expect(bundle.templates.length).toBe(65);
     expect(bundle.templates.some((item) => item.id === "rendercomp-social-reel")).toBe(true);
     expect(bundle.transitions.some((item) => item.id === "remotion-fade")).toBe(true);
     expect(bundle.textEffects.some((item) => item.id === "caption-pop")).toBe(true);
