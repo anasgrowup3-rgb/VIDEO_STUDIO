@@ -78,6 +78,39 @@ app.get("/api/health", async (_req, res) => {
   res.json({ status: "ok", ffmpeg, remotionBundle: Boolean(serveUrl) });
 });
 
+app.post("/api/resources/opus/preview", async (req, res) => {
+  const schema = z.object({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,100}$/),
+    props: z.record(z.string(), z.unknown()).default({}),
+    mode: z.enum(["overlay", "replace"]).default("overlay"),
+    aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("9:16"),
+    style: z.string().max(80).optional()
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid motion preview request." });
+  try {
+    const input = parsed.data;
+    const info = await getOpusMotionInfo(input.id);
+    if (input.mode === "overlay" && !info.overlayProps) return res.status(400).json({ error: "This motion does not support a transparent overlay." });
+    const extension = input.mode === "overlay" ? "webm" : "mp4";
+    const filename = `${randomUUID()}.${extension}`;
+    const assetPath = `generated/previews/${filename}`;
+    await renderOpusMotion({
+      id: input.id,
+      props: input.props,
+      format: input.aspectRatio === "16:9" ? "landscape" : input.aspectRatio === "1:1" ? "square" : "portrait",
+      fps: 30,
+      frames: 90,
+      style: input.style,
+      alpha: input.mode === "overlay",
+      outputPath: join(PUBLIC_DIR, assetPath)
+    });
+    res.status(201).json({ id: input.id, assetPath, url: `/${assetPath}`, mode: input.mode, durationSeconds: 3 });
+  } catch (error) {
+    res.status(422).json({ error: error instanceof Error ? error.message : "Opus Motion preview render failed." });
+  }
+});
+
 app.get("/api/resources/opus", async (req, res) => {
   try {
     const query = String(req.query.query ?? "");
