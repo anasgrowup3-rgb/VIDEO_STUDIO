@@ -32,6 +32,10 @@ export const App: React.FC = () => {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [selectedAudioId, setSelectedAudioId] = useState("");
+  const [selectedFontId, setSelectedFontId] = useState("inter-bold");
+  const [selectedTransitionId, setSelectedTransitionId] = useState("remotion-fade");
+  const [selectedEffectId, setSelectedEffectId] = useState("kinetic-title");
+  const [selectedResourceInfo, setSelectedResourceInfo] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [styleId, setStyleId] = useState("creator-fast-cut");
   const [title, setTitle] = useState("A story worth watching");
@@ -126,6 +130,7 @@ export const App: React.FC = () => {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
+          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
           brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)) }
         })
@@ -139,9 +144,36 @@ export const App: React.FC = () => {
     }
   };
 
-  const useResource = (resource: Resource) => {
-    if (resource.category === "audio") setSelectedAudioId(resource.id);
-    if (resource.category === "template") setSelectedTemplateId(resource.id);
+  const useResource = async (resource: Resource) => {
+    try {
+      const response = await fetch("/api/resources/apply", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resourceId: resource.id })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Resource could not be applied");
+      const application = data.application;
+      if (application.kind === "audio") {
+        setSelectedAudioId(resource.id);
+        setSelectedResourceInfo(`Audio asset ready: ${application.assetPath}`);
+      } else if (application.kind === "font") {
+        setSelectedFontId(resource.id);
+        setSelectedResourceInfo(`Font applied: ${application.family} ${application.weight}`);
+      } else if (application.kind === "transition") {
+        setSelectedTransitionId(resource.id);
+        setSelectedResourceInfo(`Transition applied: ${application.transitionId}`);
+      } else if (application.kind === "component" && resource.category === "text-effect") {
+        setSelectedEffectId(resource.id);
+        setSelectedResourceInfo(`Text effect applied: ${application.componentName}`);
+      } else if (application.kind === "template") {
+        setSelectedTemplateId(resource.id);
+        setSelectedResourceInfo(`Template composition available: ${application.compositionId}`);
+      } else {
+        setSelectedResourceInfo(`Component resolved: ${application.componentName ?? resource.name}`);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Resource could not be applied");
+    }
   };
 
   return <div className="studio-shell">
@@ -211,20 +243,20 @@ export const App: React.FC = () => {
         </div>
         {job?.status === "completed" && job.url && <div className="render-result"><div className="result-heading"><strong>Rendered output</strong><a href={job.url} download>Download MP4 ↗</a></div><video controls src={job.url} /></div>}
         {job?.status === "failed" && <div className="error-banner">{job.error}</div>}
-        {plan && <div className="plan-summary"><span className="eyebrow">AI EDIT PLAN</span><strong>Recommended template: {plan.recommendedTemplateId}</strong><small>{plan.steps.length} editing steps · {Object.values(plan.resources).flat().length} resources available</small></div>}
+        {plan && <div className="plan-summary"><span className="eyebrow">AI EDIT PLAN</span><strong>Recommended template: {plan.recommendedTemplateId}</strong>{selectedTemplateId && <small>Selected composition: {selectedTemplateId}</small>}<small>{plan.steps.length} editing steps · {Object.values(plan.resources).flat().length} resources available</small></div>}
       </section>
 
       <aside className="right-panel panel">
         <div className="panel-heading"><div><span className="eyebrow">03 / RESOURCE LIBRARY</span><h2>Assets</h2></div><span className="count-pill">264</span></div>
         <input className="search-input" placeholder="Search templates, fonts, sounds…" value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="category-tabs">{categories.map((c) => <button key={c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c === "all" ? "All" : c.replace("-", " ")}</button>)}</div>
-        <div className="selection-note">{selectedAudioId ? <span>Audio selected: <b>{selectedAudioId}</b></span> : "Choose a sound, font, effect or template to add it to the edit plan."}</div>
+        <div className="selection-note">{selectedResourceInfo ? <span>{selectedResourceInfo}</span> : selectedAudioId ? <span>Audio selected: <b>{selectedAudioId}</b></span> : "Choose a sound, font, effect or template to add it to the edit plan."}</div>
         <div className="resource-list">
           {resources.map((resource) => <article className="resource-item" key={resource.id}>
             <div className="resource-top"><span className="resource-category">{resource.category}</span><span className={`resource-status ${resource.status}`}>{resource.status}</span></div>
             <strong>{resource.name}</strong>
             <small>{resource.license}</small>
-            <div className="resource-actions"><a href={resource.source} target="_blank" rel="noreferrer">Source ↗</a><button onClick={() => useResource(resource)}>Use</button></div>
+            <div className="resource-actions"><a href={resource.source} target="_blank" rel="noreferrer">Source ↗</a><button disabled={resource.status === "reference-only" || resource.status === "pending-verification"} onClick={() => useResource(resource)}>Use</button></div>
           </article>)}
           {!resources.length && <div className="empty-resources">No matching resources.</div>}
         </div>
