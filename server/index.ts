@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, stat, unlink } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
-import { getCompositions, renderMedia, selectComposition } from "@remotion/renderer";
+import { getCompositions, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { z } from "zod";
 import { createEditBrief } from "../src/interview";
 import { createEditPlan } from "../src/planning";
@@ -18,7 +18,8 @@ const PORT = Number(process.env.PORT ?? 3001);
 const PUBLIC_DIR = resolve("public");
 const UPLOAD_DIR = join(PUBLIC_DIR, "uploads");
 const OUTPUT_DIR = resolve("renders");
-await Promise.all([mkdir(UPLOAD_DIR, { recursive: true }), mkdir(OUTPUT_DIR, { recursive: true })]);
+const PREVIEW_DIR = join(PUBLIC_DIR, "previews");
+await Promise.all([mkdir(UPLOAD_DIR, { recursive: true }), mkdir(OUTPUT_DIR, { recursive: true }), mkdir(PREVIEW_DIR, { recursive: true })]);
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
@@ -76,6 +77,7 @@ const app = express();
 app.use(express.json({ limit: "2mb" }));
 app.use("/uploads", express.static(UPLOAD_DIR));
 app.use("/renders", express.static(OUTPUT_DIR));
+app.use("/previews", express.static(PREVIEW_DIR));
 
 app.get("/api/health", async (_req, res) => {
   const ffmpeg = await checkFfmpegAvailability();
@@ -102,6 +104,34 @@ app.post("/api/resources/apply", (req, res) => {
       ? { kind: application.kind, transitionId: resourceId }
       : application;
   res.json({ resource, application: descriptor });
+});
+
+app.post("/api/resources/preview", async (req, res) => {
+  const parsed = z.object({
+    resourceId: z.string().min(1),
+    title: z.string().max(300).default(""),
+    subtitle: z.string().max(300).default("")
+  }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid template preview request." });
+  const application = resolveResourceApplication(parsed.data.resourceId);
+  if (application.kind !== "template") return res.status(400).json({ error: "Only integrated standalone templates can be previewed." });
+  const compositions = await getCompositions({ serveUrl, inputProps: {} });
+  const metadata = compositions.find((item) => item.id === application.compositionId);
+  if (!metadata) return res.status(422).json({ error: "Template composition is not available in the current Remotion bundle." });
+  const defaults = (metadata as unknown as { defaultProps?: Record<string, unknown> }).defaultProps ?? {};
+  const inputProps = customizeTemplateProps(defaults, parsed.data.title, parsed.data.subtitle);
+  const composition = await selectComposition({ serveUrl, id: application.compositionId, inputProps });
+  const filename = `${randomUUID()}.png`;
+  const output = join(PREVIEW_DIR, filename);
+  await renderStill({
+    composition,
+    serveUrl,
+    output,
+    frame: Math.min(Math.max(0, Math.floor(composition.durationInFrames * 0.35)), composition.durationInFrames - 1),
+    inputProps,
+    chromiumOptions: { gl: "swangle" }
+  });
+  res.json({ url: `/previews/${filename}`, width: composition.width, height: composition.height });
 });
 
 app.post("/api/assets", upload.single("file"), async (req, res) => {
