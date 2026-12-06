@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "render": "remotion render src/index.ts Main out/video.mp4",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "render:smoke": "remotion render src/index.ts KineticTitle /tmp/video-studio-smoke.mp4 --frames=0-29"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.300",
