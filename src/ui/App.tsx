@@ -160,7 +160,7 @@ export const App: React.FC = () => {
   };
 
   const analyzeSource = async () => {
-    if (!asset && !selectedTemplateId) return;
+    if (!asset) return;
     setAnalyzing(true);
     setError("");
     try {
@@ -205,14 +205,14 @@ export const App: React.FC = () => {
   };
 
   const render = async () => {
-    if (!asset) return;
+    if (!asset && !selectedTemplateId) return;
     setError("");
     setJob(null);
     try {
       const response = await fetch("/api/render", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
+          assetId: asset?.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
           fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId, templateResourceId: selectedTemplateId || undefined,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
           captions: previewProps.captions, analysis,
@@ -335,7 +335,7 @@ export const App: React.FC = () => {
         </div>
         <div className="render-bar">
           <div>{job && <><strong>{job.status === "completed" ? "Render complete" : job.status === "failed" ? "Render failed" : "Rendering…"}</strong><div className="progress"><span style={{ width: `${Math.round(job.progress * 100)}%` }} /></div></>}</div>
-          <button className="primary-button" disabled={!asset || uploading || (job?.status === "rendering" || job?.status === "queued")} onClick={render}>{job?.status === "rendering" ? "Rendering…" : selectedTemplateId ? "Render template composition" : "Render video"} <span>↗</span></button>
+          <button className="primary-button" disabled={(!asset && !selectedTemplateId) || uploading || (job?.status === "rendering" || job?.status === "queued")} onClick={render}>{job?.status === "rendering" ? "Rendering…" : selectedTemplateId ? "Render template composition" : "Render video"} <span>↗</span></button>
         </div>
         {job?.status === "completed" && job.url && <div className="render-result"><div className="result-heading"><strong>Rendered output</strong><a href={job.url} download>Download MP4 ↗</a></div><video controls src={job.url} /></div>}
         {job?.status === "failed" && <div className="error-banner">{job.error}</div>}
