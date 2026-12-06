@@ -32,6 +32,7 @@ export type OpusMotionInfo = {
   description: string;
   overlay?: boolean;
   overlayProps?: Record<string, unknown>;
+  loopable?: boolean;
   props?: Record<string, { default?: unknown }>;
 };
 
