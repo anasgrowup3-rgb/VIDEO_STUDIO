@@ -30,6 +30,7 @@ jobs:
       - run: npm run test:media-integration
       - run: npm run render:smoke
       - run: npm run render:editor-smoke
+      - run: npm run render:resource-pack-smoke
       - run: npm run render:timeline-smoke
       - run: npm run render:showcase-smoke
       - run: npm run render:fonts-smoke

@@ -24,6 +24,11 @@ describe("executable resource application", () => {
     expect(music).toEqual({ kind: "audio", assetPath: "assets/music/cc0/menu-loop.ogg" });
     expect(resolveResourceApplication("cc0-whoosh-fs-264777-swoosh").kind).toBe("audio");
   });
+  it("applies six FrameJam styles and two Onda motion effects", () => {
+    for (const id of ["framejam-noir-quote", "framejam-neon-terminal", "framejam-acid-chrome", "framejam-ink-wash", "framejam-case-file", "framejam-parchment-epic"]) expect(resolveResourceApplication(id)).toEqual({ kind: "style", styleId: id });
+    expect(resolveResourceApplication("onda-blur-reveal").kind).toBe("component");
+    expect(resolveResourceApplication("onda-camera-shake").kind).toBe("component");
+  });
   it("resolves imported template composition IDs and rejects reference-only entries", () => {
     expect(resolveResourceApplication("rendercomp-social-reel")).toEqual({ kind: "template", compositionId: "social-reel" });
     expect(() => resolveResourceApplication("polyhaven-cc0-library")).toThrow(/not integrated/);

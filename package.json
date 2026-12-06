@@ -40,7 +40,8 @@
     "postinstall": "node scripts/patch-opus-package.mjs",
     "render:timeline-smoke": "tsx scripts/render-timeline-smoke.ts",
     "render:showcase-smoke": "tsx scripts/render-showcase-smoke.ts",
-    "assets:audit": "tsx scripts/audit-resource-registry.ts"
+    "assets:audit": "tsx scripts/audit-resource-registry.ts",
+    "render:resource-pack-smoke": "tsx scripts/render-resource-pack-smoke.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

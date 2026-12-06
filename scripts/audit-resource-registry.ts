@@ -2,65 +2,29 @@ import { readFile } from "node:fs/promises";
 import { CC0_AUDIO_RESOURCES } from "../src/assets/cc0-audio-catalog.js";
 import { KENNEY_JINGLE_RESOURCES } from "../src/assets/kenney-jingles-catalog.js";
 import { getOpusMotionStats } from "../src/assets/opus-motion.js";
+import { FRAMEJAM_STYLE_LIBRARY } from "../src/styles/framejam.js";
+import { ONDA_MOTION_RESOURCES } from "../src/assets/onda.js";
+import { RESOURCE_REGISTRY } from "../src/assets/registry.js";
 
-const [registrySource, fontSource] = await Promise.all([
-  readFile("src/assets/registry.ts", "utf8"),
-  readFile("src/assets/fonts.ts", "utf8")
-]);
-const directResourceLines = registrySource.split("\n").filter((line) => /\{\s*id:\s*"/.test(line));
-const directIds = directResourceLines.map((line) => line.match(/id:\s*"([^"]+)"/)?.[1] ?? "").filter(Boolean);
-const directStatusCounts = Object.fromEntries(
-  ["bundled", "generated", "integrated-code", "reference-only", "pending-verification"].map((status) => [
-    status, directResourceLines.filter((line) => line.includes('status: "' + status + '"')).length
-  ])
-);
-const directCategoryCounts = Object.fromEntries(
-  ["font", "template", "transition", "text-effect", "audio", "3d"].map((category) => [
-    category, directResourceLines.filter((line) => line.includes('category: "' + category + '"')).length
-  ])
-);
-const fontEntries = [...fontSource.matchAll(/\{\s*id:\s*"([^"]+)"[^}]*\}/g)].map((match) => match[0]);
-const fontIds = fontEntries.map((entry) => entry.match(/id:\s*"([^"]+)"/)?.[1] ?? "");
-const fontStatusCounts: Record<string, number> = { bundled: fontEntries.filter((entry) => /status:\s*"bundled"/.test(entry)).length };
-const resources = [...CC0_AUDIO_RESOURCES, ...KENNEY_JINGLE_RESOURCES];
-const catalogStatusCounts = Object.fromEntries(
-  ["bundled", "generated", "integrated-code", "reference-only", "pending-verification"].map((status) => [
-    status, resources.filter((resource) => resource.status === status).length
-  ])
-);
-const statusCounts = Object.fromEntries(
-  Object.keys(directStatusCounts).map((status) => [status, (directStatusCounts[status] ?? 0) + (catalogStatusCounts[status] ?? 0) + (fontStatusCounts[status] ?? 0)])
-);
-const categoryCounts = Object.fromEntries(
-  ["font", "template", "transition", "text-effect", "audio", "3d"].map((category) => [
-    category,
-    resources.filter((resource) => resource.category === category).length
-      + (category === "font" ? fontEntries.length : 0)
-      + (directCategoryCounts[category] ?? 0)
-  ])
-);
-const catalogMissing = resources.filter((resource) => !resource.id || !resource.name || !resource.category || !resource.status || !resource.license || !resource.source || !resource.apply).map((resource) => resource.id);
-const missingDirectFields = directResourceLines.filter((line) => !/source:\s*["']/.test(line) || !/license:\s*["']/.test(line) || !/apply:\s*["']/.test(line)).map((line) => line.match(/id:\s*"([^"]+)"/)?.[1] ?? "(unknown)");
-const ids = [...directIds, ...fontIds, ...resources.map((resource) => resource.id)];
-const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
-const opus = getOpusMotionStats();
-const localTotal = ids.length;
-const report = {
-  localRegistry: {
-    total: localTotal,
-    directEntries: directIds.length,
-    fontEntries: fontEntries.length,
-    cc0AudioEntries: CC0_AUDIO_RESOURCES.length,
-    kenneyJingleEntries: KENNEY_JINGLE_RESOURCES.length,
-    statusCounts,
-    categoryCounts,
-    missingRequiredCatalogFields: catalogMissing,
-    missingDirectRequiredFieldEstimate: missingDirectFields,
-    duplicateIds
-  },
-  opusMotion: opus,
-  searchableTotal: localTotal + opus.total,
-  sixStageStatusField: "not yet normalized; legacy registry status retained"
-};
-process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-if (catalogMissing.length || missingDirectFields.length || duplicateIds.length) process.exitCode = 1;
+const [registrySource,fontSource]=await Promise.all([readFile("src/assets/registry.ts","utf8"),readFile("src/assets/fonts.ts","utf8")]);
+const directLines=registrySource.split("\n").filter((line)=>/\{\s*id:\s*"/.test(line));
+const directIds=directLines.map((line)=>line.match(/id:\s*"([^"]+)"/)?.[1]??"").filter(Boolean);
+const fontEntries=[...fontSource.matchAll(/\{\s*id:\s*"([^"]+)"[^}]*\}/g)].map((m)=>m[0]);
+const fontIds=fontEntries.map((entry)=>entry.match(/id:\s*"([^"]+)"/)?.[1]??"");
+const catalogResources=[...CC0_AUDIO_RESOURCES,...KENNEY_JINGLE_RESOURCES];
+const ids=[...directIds,...fontIds,...catalogResources.map((r)=>r.id),...FRAMEJAM_STYLE_LIBRARY.map((s)=>s.id),...ONDA_MOTION_RESOURCES.map((r)=>r.id)];
+const duplicateIds=ids.filter((id,i)=>ids.indexOf(id)!==i);
+const opus=getOpusMotionStats();
+const categories=["font","template","transition","text-effect","audio","3d","style","motion-effect"];
+const statuses=["bundled","generated","integrated-code","reference-only","pending-verification"];
+const stages=["DISCOVERED","DOWNLOADED","LICENSE_VERIFIED","INTEGRATED","RENDER_TESTED","VERIFIED"];
+const categoryCounts=Object.fromEntries(categories.map((c)=>[c,RESOURCE_REGISTRY.filter((r)=>r.category===c).length]));
+const statusCounts=Object.fromEntries(statuses.map((s)=>[s,RESOURCE_REGISTRY.filter((r)=>r.status===s).length]));
+const verificationStageCounts=Object.fromEntries(stages.map((s)=>[s,RESOURCE_REGISTRY.filter((r)=>r.verificationStatus===s).length]));
+const missingCatalog=catalogResources.filter((r)=>!r.id||!r.name||!r.category||!r.status||!r.license||!r.source||!r.apply).map((r)=>r.id);
+const missingDirect=directLines.filter((line)=>!/source:\s*["']/.test(line)||!/license:\s*["']/.test(line)||!/apply:\s*["']/.test(line)).map((line)=>line.match(/id:\s*"([^"]+)"/)?.[1]??"(unknown)");
+const missingFrameJam=FRAMEJAM_STYLE_LIBRARY.filter((s)=>!s.source||s.license!=="MIT"||!s.presetPath||!s.guide||!s.recommendedFontId||!s.recommendedTransitionId||!s.recommendedEffectId).map((s)=>s.id);
+const missingOnda=ONDA_MOTION_RESOURCES.filter((r)=>!r.source||r.license!=="MIT"||!r.testComposition).map((r)=>r.id);
+const report={localRegistry:{total:RESOURCE_REGISTRY.length,uniqueIds:new Set(ids).size,directEntries:directIds.length,fontEntries:fontEntries.length,cc0AudioEntries:CC0_AUDIO_RESOURCES.length,kenneyJingleEntries:KENNEY_JINGLE_RESOURCES.length,frameJamStyleEntries:FRAMEJAM_STYLE_LIBRARY.length,ondaMotionEntries:ONDA_MOTION_RESOURCES.length,statusCounts,verificationStageCounts,categoryCounts,missingRequiredCatalogFields:missingCatalog,missingDirectRequiredFieldEstimate:missingDirect,missingFrameJamFields:missingFrameJam,missingOndaFields:missingOnda,duplicateIds},opusMotion:opus,searchableTotal:RESOURCE_REGISTRY.length+opus.total,sixStageStatusField:"runtime registry exposes conservative verificationStatus; imported FrameJam/Onda assets are VERIFIED only after real editor MP4 renders and ffprobe checks"};
+process.stdout.write(JSON.stringify(report,null,2)+"\n");
+if(missingCatalog.length||missingDirect.length||missingFrameJam.length||missingOnda.length||duplicateIds.length||new Set(ids).size!==RESOURCE_REGISTRY.length)process.exitCode=1;

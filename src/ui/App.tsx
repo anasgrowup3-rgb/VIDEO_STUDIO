@@ -7,7 +7,7 @@ import { STYLE_LIBRARY } from "../styles/library";
 import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, trimTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
-type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
+type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string; verificationStatus?: string };
 type Plan = { recommendedTemplateId: string; recommendedResources: { fontId: string; transitionId: string; textEffectId: string; audioId?: string; templateId: string }; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
 type MediaAnalysis = { sceneChanges: Array<{ timeSeconds: number }>; silences: Array<{ startSeconds: number; endSeconds: number }>; analyzedAt: string; engine: "FFmpeg" };
 type OpusStats = { motions: number; styles: number; transitions: number; recipes: number; total: number };
@@ -18,7 +18,7 @@ type TranscriptSegment = { startSeconds: number; endSeconds: number; text: strin
 type ShowcaseResearch = { sourceType: "github" | "website"; sourceUrl: string; projectName: string; tagline: string; description: string; features: string[]; language?: string; topics: string[]; homepage?: string; license?: string; stars?: number; ogImageUrl?: string; researchNotes: string[] };
 type ShowcaseBeat = { id: string; label: string; narration: string; onScreenText: string; durationSeconds: number };
 
-const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
+const categories = ["all", "template", "style", "font", "transition", "text-effect", "motion-effect", "3d", "audio"];
 const OUTPUT_SIZES: Record<string, [number, number]> = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
 const defaults = {
   projectTitle: "My video",
@@ -497,6 +497,15 @@ export const App: React.FC = () => {
     }
   };
 
+  const applyStylePreset = (nextStyleId: string) => {
+    const preset = STYLE_LIBRARY.find((style) => style.id === nextStyleId);
+    setStyleId(nextStyleId);
+    if (preset?.recommendedFontId) setSelectedFontId(preset.recommendedFontId);
+    if (preset?.recommendedTransitionId) setSelectedTransitionId(preset.recommendedTransitionId);
+    if (preset?.recommendedEffectId) setSelectedEffectId(preset.recommendedEffectId);
+    setSelectedResourceInfo(preset ? `Style applied: ${preset.name} · ${preset.license ?? "built-in"}` : "Style selected.");
+  };
+
   const useResource = async (resource: Resource) => {
     try {
       const response = await fetch("/api/resources/apply", {
@@ -524,6 +533,11 @@ export const App: React.FC = () => {
         } else {
           setSelectedResourceInfo(`Standalone animation resolved: ${application.componentName}. Available as a Remotion composition; not yet overlaid on the single-clip timeline.`);
         }
+      } else if (application.kind === "style") {
+        applyStylePreset(application.styleId);
+      } else if (application.kind === "component" && resource.category === "motion-effect") {
+        setSelectedEffectId(resource.id);
+        setSelectedResourceInfo(`Motion effect applied: ${resource.name} · ${resource.verificationStatus ?? "INTEGRATED"}`);
       } else if (application.kind === "template") {
         setSelectedTemplateId(resource.id);
         setSelectedResourceInfo(`Template composition available (standalone template mode): ${application.compositionId}`);
@@ -580,7 +594,7 @@ export const App: React.FC = () => {
           <label className="field-label">Aspect ratio<select value={brief.aspectRatio} onChange={(e) => updateBrief("aspectRatio", e.target.value)}><option value="9:16">9:16 vertical</option><option value="16:9">16:9 landscape</option><option value="1:1">1:1 square</option><option value="4:5">4:5 portrait</option></select></label>
           <label className="field-label">Language<input value={brief.language} onChange={(e) => updateBrief("language", e.target.value)} /></label>
         </div>
-        <label className="field-label">Visual style<select value={styleId} onChange={(e) => setStyleId(e.target.value)}>{STYLE_LIBRARY.map((style) => <option key={style.id} value={style.id}>{style.name}</option>)}</select></label>
+        <label className="field-label">Visual style<select value={styleId} onChange={(e) => applyStylePreset(e.target.value)}>{STYLE_LIBRARY.map((style) => <option key={style.id} value={style.id}>{style.name}</option>)}</select></label>
         {selectedStyle && <p className="style-description">{selectedStyle.description}</p>}
         <div className="field-grid">
           <label className="field-label">Tone<select value={brief.tone} onChange={(e) => updateBrief("tone", e.target.value)}><option value="cinematic">Cinematic</option><option value="energetic">Energetic</option><option value="calm">Calm</option><option value="emotional">Emotional</option><option value="premium">Premium</option><option value="playful">Playful</option><option value="documentary">Documentary</option><option value="minimal">Minimal</option></select></label>
@@ -657,7 +671,7 @@ export const App: React.FC = () => {
         </section>
         <div className="resource-list">
           {resources.map((resource) => <article className="resource-item" key={resource.id}>
-            <div className="resource-top"><span className="resource-category">{resource.category}</span><span className={`resource-status ${resource.status}`}>{resource.status}</span></div>
+            <div className="resource-top"><span className="resource-category">{resource.category}</span><span className={`resource-status ${resource.status}`}>{resource.verificationStatus ?? resource.status}</span></div>
             <strong>{resource.name}</strong>
             <small>{resource.license}</small>
             <div className="resource-actions"><a href={resource.source} target="_blank" rel="noreferrer">Source ↗</a><button disabled={resource.status === "reference-only" || resource.status === "pending-verification"} onClick={() => useResource(resource)}>Use</button></div>

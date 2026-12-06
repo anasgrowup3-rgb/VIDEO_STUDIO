@@ -9,8 +9,11 @@ import { recommendResourcesForEdit } from "../src/assets/ai-resolver.js";
 describe("integrated resource library", () => {
   it("tracks bundled font faces and their license declarations", () => {
     expect(FONT_CATALOG.length).toBe(9);
-    expect(STYLE_LIBRARY.length).toBe(20);
-    expect(RESOURCE_REGISTRY.length).toBe(307);
+    expect(STYLE_LIBRARY.length).toBe(26);
+    expect(RESOURCE_REGISTRY.length).toBe(315);
+    expect(findResources("framejam-", "style")).toHaveLength(6);
+    expect(findResources("onda-", "motion-effect")).toHaveLength(2);
+    expect(new Set(RESOURCE_REGISTRY.map((resource) => resource.id)).size).toBe(315);
     expect(FONT_CATALOG.every((font) => font.status === "bundled" && font.license.length > 0)).toBe(true);
   });
   it("exposes twenty executable Remotion transitions and fifty MIT templates to AI search", () => {
@@ -28,6 +31,8 @@ describe("integrated resource library", () => {
       const application = resolveResourceApplication(resource.id);
       if (resource.category === "template") expect(application).toMatchObject({ kind: "template", compositionId: resource.testComposition });
       if (resource.category === "audio") expect(application).toMatchObject({ kind: "audio" });
+      if (resource.category === "style") expect(application).toMatchObject({ kind: "style", styleId: resource.id });
+      if (resource.category === "motion-effect") expect(application).toMatchObject({ kind: "component" });
     }
   });
   it("recommends concrete, executable resources for a short-form brief", () => {

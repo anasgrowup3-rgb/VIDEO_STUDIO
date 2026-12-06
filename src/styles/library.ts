@@ -1,4 +1,5 @@
 import type { Tone } from "./types";
+import { FRAMEJAM_STYLE_LIBRARY } from "./framejam";
 
 export type StyleRecipe = {
   id: string;
@@ -13,6 +14,9 @@ export type StyleRecipe = {
   sound: { dialoguePriority: "high" | "normal"; musicLevel: "low" | "medium" | "high"; notes: string };
   suitableFor: string[];
   rightsNote: string;
+  source?: string; license?: string; sourceCommit?: string; presetPath?: string; guide?: string;
+  recommendedFontId?: string; recommendedTransitionId?: string; recommendedEffectId?: string;
+  visual?: { overlay: "letterbox" | "scanlines" | "acid-hud" | "ink-paper" | "case-file" | "parchment"; titleColor: string; accentColor: string; titleBackground?: string };
 };
 
 export const STYLE_LIBRARY: StyleRecipe[] = [
@@ -37,6 +41,7 @@ export const STYLE_LIBRARY: StyleRecipe[] = [
   { id: "real-estate-tour", name: "Real Estate Tour", description: "Smooth property walkthrough with spatial continuity and clear room labels.", tone: "premium", pacing: "balanced", shotDurationRange: [2.5, 5], transition: "motivated", color: { contrast: 1.04, saturation: 0.96, temperature: 1, description: "Neutral whites and realistic interior colors." }, typography: { title: "Modern architectural sans", captions: "Light sans-serif", placement: "bottom" }, sound: { dialoguePriority: "high", musicLevel: "low", notes: "Keep voiceover clean and use gentle ambience." }, suitableFor: ["real-estate", "property", "hospitality"], rightsNote: "Confirm property access and accurate listing claims." },
   { id: "beauty-tutorial", name: "Beauty Tutorial", description: "Close-up tutorial with step labels, clear process beats and natural skin rendering.", tone: "playful", pacing: "balanced", shotDurationRange: [1.5, 4], transition: "cut", color: { contrast: 1.04, saturation: 1.02, temperature: 1, description: "Accurate skin tones and controlled highlights." }, typography: { title: "Friendly rounded sans", captions: "High-legibility sans", placement: "bottom" }, sound: { dialoguePriority: "high", musicLevel: "low", notes: "Speech and product steps take priority over music." }, suitableFor: ["beauty", "tutorial", "ugc"], rightsNote: "Avoid unsubstantiated product claims; clear music and product imagery." },
   { id: "ugc-review", name: "UGC Review", description: "Authentic creator-led product review with clean captions and direct-to-camera pacing.", tone: "playful", pacing: "fast", shotDurationRange: [1, 3], transition: "cut", color: { contrast: 1.06, saturation: 1.02, temperature: 1, description: "Natural creator look with modest exposure correction." }, typography: { title: "Bold friendly sans", captions: "Large bold sans", placement: "center" }, sound: { dialoguePriority: "high", musicLevel: "low", notes: "Preserve creator voice and conversational pauses." }, suitableFor: ["ugc", "review", "promotion"], rightsNote: "Obtain creator usage rights and disclose sponsorships where required." }
+  ...FRAMEJAM_STYLE_LIBRARY
 ];
 
 export function getStyle(id: string): StyleRecipe | undefined {

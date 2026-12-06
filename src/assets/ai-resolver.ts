@@ -8,6 +8,8 @@ export type ResourceBundle = {
   textEffects: StudioResource[];
   audio: StudioResource[];
   spatial: StudioResource[];
+  styles: StudioResource[];
+  motionEffects: StudioResource[];
   references: StudioResource[];
 };
 
@@ -29,6 +31,8 @@ export function resolveResourcesForEdit(brief: Pick<EditBrief, "platform" | "goa
     textEffects: chosenText,
     audio: chosenAudio,
     spatial: brief.platform === "youtube" || brief.platform === "web" ? spatial : [],
+    styles: byCategory("style"),
+    motionEffects: byCategory("motion-effect"),
     references: RESOURCE_REGISTRY.filter((resource) => resource.status === "reference-only")
   };
 }

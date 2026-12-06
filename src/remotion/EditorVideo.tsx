@@ -3,6 +3,8 @@ import { AbsoluteFill, Audio, Video, OffthreadVideo, Sequence, interpolate, spri
 import { getStyle } from "../styles/library";
 import type { Timeline } from "../timeline/model";
 import { CaptionPop } from "./effects/TextEffects";
+import { OndaBlurReveal } from "./effects/OndaBlurReveal";
+import { OndaCameraShake } from "./effects/OndaCameraShake";
 import { LowerThird } from "./effects/SpatialEffects";
 import { GlitchText, defaultGlitchTextProps } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
 import { KineticWordStack, defaultKineticWordStackProps } from "../library/vendor/rendercomp/components/kinetic-word-stack/KineticWordStack";
@@ -46,6 +48,29 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   const titleOpacity = interpolate(frame, [8, 28, 150, 175], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const titleY = interpolate(titleProgress, [0, 1], [54, 0]);
   const progress = Math.max(0, Math.min(1, titleProgress));
+  const temperatureFilter = style.color.temperature >= 0 ? `sepia(${style.color.temperature * 0.018})` : `hue-rotate(${style.color.temperature * 2}deg)`;
+  const footageFilter = `contrast(${style.color.contrast}) saturate(${style.color.saturation}) ${temperatureFilter}`;
+  const styleAccent = style.visual?.accentColor ?? "#8bb8ff";
+  const styleOverlay = (() => {
+    switch (style.visual?.overlay) {
+      case "letterbox": return <AbsoluteFill style={{ pointerEvents: "none" }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "10%", background: "#000" }} />
+        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "10%", background: "#000" }} />
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0,0,0,0.35) 100%)" }} />
+      </AbsoluteFill>;
+      case "scanlines": return <AbsoluteFill style={{ pointerEvents: "none", opacity: 0.38, mixBlendMode: "multiply", background: "repeating-linear-gradient(180deg, rgba(0,0,0,0.28) 0px, rgba(0,0,0,0.28) 1px, transparent 1px, transparent 4px)" }} />;
+      case "acid-hud": return <AbsoluteFill style={{ pointerEvents: "none" }}>
+        <div style={{ position: "absolute", inset: 28, border: `1px solid ${styleAccent}99` }} />
+        <div style={{ position: "absolute", top: 46, left: 54, color: styleAccent, fontFamily: "monospace", fontSize: 18, letterSpacing: 3 }}>VIDEO STUDIO / FRAMEJAM</div>
+        <div style={{ position: "absolute", top: 46, right: 54, color: styleAccent, fontFamily: "monospace", fontSize: 18 }}>01 — 06</div>
+        <div style={{ position: "absolute", left: 54, right: 54, bottom: 48, height: 3, background: "rgba(255,255,255,0.18)" }}><div style={{ width: `${Math.round(progress * 100)}%`, height: "100%", background: styleAccent }} /></div>
+      </AbsoluteFill>;
+      case "ink-paper": return <AbsoluteFill style={{ pointerEvents: "none", opacity: 0.22, mixBlendMode: "multiply", background: "linear-gradient(135deg, rgba(239,232,214,0.72), rgba(217,207,182,0.22)), repeating-linear-gradient(0deg, rgba(50,40,30,0.08) 0px, rgba(50,40,30,0.08) 1px, transparent 1px, transparent 5px)" }} />;
+      case "case-file": return <AbsoluteFill style={{ pointerEvents: "none", background: "radial-gradient(ellipse at center, transparent 48%, rgba(12,13,10,0.42) 100%)", border: `2px solid ${styleAccent}99` }}><div style={{ position: "absolute", left: 44, top: 0, bottom: 0, width: 3, background: styleAccent, opacity: 0.72 }} /></AbsoluteFill>;
+      case "parchment": return <AbsoluteFill style={{ pointerEvents: "none", opacity: 0.2, mixBlendMode: "multiply", background: "radial-gradient(ellipse at center, rgba(238,227,200,0.12), rgba(201,178,138,0.7))" }} />;
+      default: return null;
+    }
+  })();
   const timelineVideoClips = timeline?.tracks.filter((track) => track.kind === "video" && !track.muted).flatMap((track) => track.clips).sort((a, b) => a.startFrame - b.startFrame) ?? [];
   const timelineAudioClips = timeline?.tracks.filter((track) => track.kind === "audio" && !track.muted).flatMap((track) => track.clips).sort((a, b) => a.startFrame - b.startFrame) ?? [];
   const transitionStyle: React.CSSProperties = (() => {
@@ -77,8 +102,9 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   })();
 
   return <AbsoluteFill style={{ backgroundColor: "#080b12", fontFamily, overflow: "hidden", perspective: 1200 }}>
+    <OndaCameraShake active={effectId === "onda-camera-shake"} duration={24} intensity={4} seed={7}>
     {timeline && timelineVideoClips.length > 0
-      ? timelineVideoClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames} layout="none"><Video src={staticFile(`uploads/${clip.assetId}`)} startFrom={clip.sourceStartFrame} endAt={clip.sourceStartFrame + Math.ceil(clip.durationFrames * clip.playbackRate)} playbackRate={clip.playbackRate} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: clip.opacity, filter: `contrast(${style.color.contrast}) saturate(${style.color.saturation})` }} /></Sequence>)
+      ? timelineVideoClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames} layout="none"><Video src={staticFile(`uploads/${clip.assetId}`)} startFrom={clip.sourceStartFrame} endAt={clip.sourceStartFrame + Math.ceil(clip.durationFrames * clip.playbackRate)} playbackRate={clip.playbackRate} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: clip.opacity, filter: footageFilter }} /></Sequence>)
       : motionAssetPath && motionAssetMode === "replace"
       ? <Video src={staticFile(motionAssetPath)} loop={motionAssetLoop} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       : assetPath
@@ -90,10 +116,12 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
         </AbsoluteFill>}
     {templateAssetPath && templateDurationFrames > 0 && <Sequence from={0} durationInFrames={templateDurationFrames}><OffthreadVideo src={staticFile(templateAssetPath)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /></Sequence>}
     {motionAssetPath && motionAssetMode === "overlay" && <Video src={staticFile(motionAssetPath)} loop={motionAssetLoop} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: motionAssetOpacity, pointerEvents: "none" }} />}
-    {title && <Sequence from={0} durationInFrames={180}>
+    {styleOverlay}
+    {title && effectId === "onda-blur-reveal" && <Sequence from={0} durationInFrames={Math.max(1, Math.floor(fps * 5))}><OndaBlurReveal text={title} color={style.visual?.titleColor ?? "#fff"} fontFamily={fontFamily} /></Sequence>}
+    {title && effectId !== "onda-blur-reveal" && <Sequence from={0} durationInFrames={180}>
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 100, pointerEvents: "none" }}>
-        <div style={{ ...transitionStyle, opacity: titleOpacity * progress, textAlign: "center", color: "#fff", fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
-        {subtitle && <div style={{ opacity: titleOpacity, marginTop: 28, color: "#d7e5fb", fontSize: 30, letterSpacing: 3, textShadow: "0 3px 20px #000" }}>{subtitle}</div>}
+        <div style={{ ...transitionStyle, opacity: titleOpacity * progress, textAlign: "center", color: style.visual?.titleColor ?? "#fff", background: style.visual?.titleBackground ?? "transparent", borderLeft: style.visual?.titleBackground ? `5px solid ${styleAccent}` : undefined, padding: style.visual?.titleBackground ? "18px 28px" : undefined, fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: style.visual?.titleBackground ? "none" : "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
+        {subtitle && <div style={{ opacity: titleOpacity, marginTop: 28, color: style.visual?.titleColor ?? "#d7e5fb", fontSize: 30, letterSpacing: 3, textShadow: "0 3px 20px #000" }}>{subtitle}</div>}
       </AbsoluteFill>
     </Sequence>}
     {title && effectId === "lower-third" && <Sequence from={Math.max(0, Math.floor(fps * 1.5))} durationInFrames={Math.floor(fps * 5)}>
@@ -107,5 +135,6 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
       <CaptionPop text={cue.text} />
     </Sequence>)}
     {timeline && timelineAudioClips.length > 0 ? timelineAudioClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames}><Audio src={staticFile(`uploads/${clip.assetId}`)} startFrom={clip.sourceStartFrame} playbackRate={clip.playbackRate} volume={clip.volume} /></Sequence>) : audioPath && <Audio src={staticFile(audioPath)} volume={0.32} />}
+    </OndaCameraShake>
   </AbsoluteFill>;
 };

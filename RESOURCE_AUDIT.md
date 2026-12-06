@@ -2,58 +2,70 @@
 
 Updated: 2026-12-06
 
-## Runtime inventory — CI #423
-The `npm run assets:audit` command imports the pinned runtime catalogs and reports:
+## Reconciled local inventory
 
-| Local category | Count |
+| Source | Entries |
+|---|---:|
+| Existing direct registry records | 110 |
+| Bundled font catalog | 9 |
+| CC0 audio catalog | 103 |
+| Kenney jingles | 85 |
+| FrameJam presets | 6 |
+| Onda motion effects | 2 |
+| **Unique local runtime resources** | **315** |
+
+The baseline was 307 (110 + 9 + 103 + 85). The earlier 311 figure was an arithmetic/category reconciliation error and included editing recipes as if they were executable assets. Recipes and the remote Opus catalog remain separate from local asset totals. The audit now compares the runtime registry size with unique IDs and fails on duplicates.
+
+## Category totals
+
+| Category | Count |
 |---|---:|
 | Templates | 65 |
 | Transitions | 20 |
 | Text effects | 14 |
 | Fonts | 9 |
 | Audio | 196 |
-| 3D | 3 |
-| **Local total** | **307** |
+| 2D/3D spatial assets | 3 |
+| FrameJam styles | 6 |
+| Onda motion effects | 2 |
+| **Total** | **315** |
 
-Local source/status breakdown:
-- Direct registry entries: 110
-- Font catalog entries: 9
-- CC0 audio entries: 103
-- Kenney jingles: 85
-- bundled: 199
-- generated: 5
-- integrated-code: 94
-- reference-only: 9
-- pending-verification: 0
-- Missing required catalog fields: 0
-- Estimated missing required fields on direct entries: 0
-- Duplicate IDs: 0
+## Verification lifecycle
 
-Pinned Opus Motion Library (MIT, commit `7bde15aa904671fb0a1a06c2d88e7012dbab2069`):
-- 617 motions
-- 148 styles
-- 97 transitions
-- 33 recipes
-- **895 total**
+Every resource now exposes one of: DISCOVERED, DOWNLOADED, LICENSE_VERIFIED, INTEGRATED, RENDER_TESTED, VERIFIED. Legacy status fields remain for compatibility. Existing entries are mapped conservatively; remote references are never promoted merely because they are listed.
 
-**Searchable inventory: 1,202 entries** before conceptual deduplication.
+The new CI smoke test renders all six FrameJam styles and both Onda effects against generated footage through the existing EditorVideo composition. Each MP4 is checked by ffprobe for stream type, dimensions, duration and non-trivial output size. These eight imported resources are marked VERIFIED only after that test passes.
 
-## Verification status
-The current legacy labels are not the requested six-stage vocabulary. They must not be interpreted as proof that all resources are licensed, integrated or render-tested. Per-resource normalization remains pending:
-- DISCOVERED
-- DOWNLOADED
-- LICENSE_VERIFIED
-- INTEGRATED
-- RENDER_TESTED
-- VERIFIED
+## FrameJam
 
-CI #423 passed the broad smoke suites for fonts, audio, 3D, transitions, 50 upstream templates, template application, Opus Motion and Project Showcase screenshot/audio render. These tests cover representative paths, not every item in all 1,202 catalog records.
+- Upstream: https://github.com/moritzkremb/framejam
+- Pinned commit: bc45364aff90ba931d350e931291940fdc6e604c
+- MIT license and upstream notice retained in `vendor/framejam/LICENSE`.
+- Six upstream `style.json` guides are vendored in `vendor/framejam/presets/`.
+- Adapted into the existing style picker and searchable library. Applying a preset also selects compatible bundled font, transition and title effect.
+- Real EditorVideo treatments: color/temperature adjustment, letterbox bars, scanlines, HUD, paper texture, evidence vignette, title palette and title card.
+- User footage, fonts, music and SFX retain their separate licenses. Example media is not redistributed.
 
-## Resource decisions
-- Retain existing RenderComp, Curvable, Kenney, CC0 audio and Opus Motion integrations; keep pinned revisions and notices.
-- Remotion Resources and Awesome Remotion are discovery indexes; individual package/template licenses vary.
-- Motion Primitives is an MIT React/Motion/Tailwind UI kit, not a Remotion effects pack.
-- BRAG repository code is MIT, but bundled media has separate attribution/terms. Its project-showcase workflow is adapted without copying bundled music/SFX.
-- OriginKit component retrieval requires an API key; per-component terms and redistribution restrictions must be reviewed before copying source.
-- Poly Haven assets are CC0, but the API requires a unique User-Agent and visible Powered by Poly Haven credit.
-- No bulk import of assets with unclear commercial terms.
+## Onda
+
+- Upstream: https://github.com/degueba/onda
+- Pinned commit: 3c814051269597b31fee1603bef7ccfb93d091b6
+- MIT license retained in `vendor/onda/LICENSE`.
+- BlurReveal and deterministic CameraShake adapted as Remotion components in `src/remotion/effects/`.
+- BlurReveal drives the actual title entrance; CameraShake wraps the EditorVideo scene and uses Remotion seeded randomness. No additional npm dependency or second renderer was added.
+
+## Other research decisions
+
+- Existing Remotion/RenderComp resources remain in the current architecture and existing render suite.
+- Opus Motion remains a pinned MIT integration; upstream catalog counts are not equivalent to locally verified resources.
+- BRAG/Project Showcase stays separate from the footage editor.
+- Poly Haven assets are CC0, but individual HDRIs/models have not yet been imported into a Remotion scene.
+- Motion Primitives is a React/Tailwind UI library, not a video-effects pack.
+- OriginKit was not imported because copied components/templates require separate permission.
+- Remotion Bits was inspected but the checked repository tree did not contain a license file; it remains DISCOVERED only.
+
+## Remaining resource work
+
+1. Import a curated selection of Poly Haven CC0 HDRIs/models and render them in Remotion.
+2. Add real LUT/color preset files and test their output against footage.
+3. Evaluate more Onda transitions and component packs selectively, with per-component licensing and render evidence.

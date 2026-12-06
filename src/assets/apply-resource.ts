@@ -2,6 +2,8 @@ import type { ComponentType } from "react";
 import { createTransitionPresentation, type TransitionId } from "../library/transitions";
 import { FONT_CATALOG } from "./fonts";
 import { RESOURCE_REGISTRY } from "./registry";
+import { OndaBlurReveal } from "../remotion/effects/OndaBlurReveal";
+import { OndaCameraShake } from "../remotion/effects/OndaCameraShake";
 import { KineticTitle, WordReveal, CaptionPop } from "../remotion/effects/TextEffects";
 import { LowerThird, ParallaxCard, } from "../remotion/effects/SpatialEffects";
 import { ThreeDScene } from "../remotion/effects/ThreeDScene";
@@ -21,7 +23,8 @@ export type ResourceApplication =
   | { kind: "transition"; presentation: unknown }
   | { kind: "component"; component: ComponentType<any> }
   | { kind: "audio"; assetPath: string }
-  | { kind: "template"; compositionId: string };
+  | { kind: "template"; compositionId: string }
+  | { kind: "style"; styleId: string };
 
 const components: Record<string, ComponentType<any>> = {
   "kinetic-title": KineticTitle,
@@ -39,7 +42,9 @@ const components: Record<string, ComponentType<any>> = {
   "curvable-slide-reveal": SlideReveal,
   "curvable-text-hover": TextHover,
   "curvable-text-swap": TextSwap,
-  "curvable-typewriter": Typewriter
+  "curvable-typewriter": Typewriter,
+  "onda-blur-reveal": OndaBlurReveal,
+  "onda-camera-shake": OndaCameraShake
 };
 
 /** Returns an executable application descriptor. External references and pending assets are rejected. */
@@ -49,6 +54,7 @@ export function resolveResourceApplication(resourceId: string): ResourceApplicat
   if (resource.status === "reference-only" || resource.status === "pending-verification") {
     throw new Error(`Resource is not integrated and cannot be applied: ${resourceId}`);
   }
+  if (resource.category === "style") return { kind: "style", styleId: resourceId };
   if (resource.category === "font") {
     const font = FONT_CATALOG.find((item) => item.id === resourceId);
     if (!font) throw new Error(`Font metadata is missing: ${resourceId}`);
@@ -58,7 +64,7 @@ export function resolveResourceApplication(resourceId: string): ResourceApplicat
     const transitionId = resourceId.replace(/^remotion-/, "") as TransitionId;
     return { kind: "transition", presentation: createTransitionPresentation(transitionId) };
   }
-  if (resource.category === "text-effect" || resource.category === "3d") {
+  if (resource.category === "text-effect" || resource.category === "3d" || resource.category === "motion-effect") {
     const component = components[resourceId];
     if (!component) throw new Error(`Component implementation is missing: ${resourceId}`);
     return { kind: "component", component };
