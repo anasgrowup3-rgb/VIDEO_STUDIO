@@ -63,7 +63,7 @@ If the repository was cloned without submodules, run `git submodule update --ini
 - `npm run assets:copy-cc0-audio` — copy selected CC0 OGG SFX after license-manifest checks.
 - `npm run assets:copy-cc0-music` — copy CC0 loops after SHA-256 verification.
 - `npm run assets:verify-audio` — ffprobe all copied audio files and check their SHA-256 manifests.
-- `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:3d-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
+- `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
 - `npm run render:templates-smoke` — bundle once and render a still from each of the 50 upstream compositions.
 - `npm run render` — render the Main composition to `out/video.mp4`.
 
