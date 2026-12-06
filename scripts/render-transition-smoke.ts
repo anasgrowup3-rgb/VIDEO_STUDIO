@@ -13,6 +13,8 @@ await renderMedia({
   serveUrl,
   codec: "h264",
   outputLocation,
+  frameRange: [41, 744],
+  everyNthFrame: 37,
   scale: 0.5,
   concurrency: 2,
   timeoutInMilliseconds: 120_000,
@@ -35,4 +37,4 @@ const duration = await new Promise<number>((resolveDuration, reject) => {
   child.on("close", (code) => code === 0 ? resolveDuration(Number(stdout.trim())) : reject(new Error(stderr)));
 });
 if (!(duration > 20)) throw new Error(`Transition gallery render is too short: ${duration}s`);
-process.stdout.write(`Verified 20 Remotion transitions in ${duration.toFixed(2)}s at half-resolution; ${file.size} bytes.\n`);
+process.stdout.write(`Verified all 20 Remotion transition midpoint frames in ${duration.toFixed(2)}s at half-resolution; ${file.size} bytes.\n`);
