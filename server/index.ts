@@ -16,6 +16,8 @@ import { detectSceneChanges, detectSilence } from "../src/media/analyze";
 import { checkWhisperAvailability, transcribeMedia } from "../src/media/transcribe";
 import type { MediaAnalysis } from "../src/domain";
 import type { EditorVideoProps } from "../src/remotion/EditorVideo";
+import type { ProjectShowcaseProps } from "../src/remotion/ProjectShowcase";
+import { ShowcaseResearchRequestSchema, createShowcaseBeats, researchShowcaseProject } from "../src/showcase/research";
 import { TimelineSchema, timelineDurationFrames } from "../src/timeline/model";
 import { getOpusMotionInfo, getOpusMotionStats, renderOpusMotion, searchOpusMotions } from "../src/assets/opus-motion";
 import { getProject, listProjects, saveProject } from "../src/projects/store";
@@ -30,13 +32,23 @@ const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
   filename: (_req, file, cb) => cb(null, `${randomUUID()}${extname(file.originalname).toLowerCase()}`)
 });
-const allowedExtensions = new Set([".mp4", ".mov", ".m4v", ".webm", ".mp3", ".wav", ".ogg", ".m4a", ".aac"]);
+const allowedExtensions = new Set([".mp4", ".mov", ".m4v", ".webm", ".mp3", ".wav", ".ogg", ".m4a", ".aac", ".png", ".jpg", ".jpeg", ".webp"]);
+const allowedImageExtensions = new Set([".png", ".jpg", ".jpeg", ".webp"]);
+const allowedAudioExtensions = new Set([".mp3", ".wav", ".ogg", ".m4a", ".aac"]);
 const upload = multer({
   storage,
   limits: { fileSize: 1024 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (!allowedExtensions.has(extname(file.originalname).toLowerCase())) return cb(new Error("Unsupported media extension."));
-    if (!file.mimetype.startsWith("video/") && !file.mimetype.startsWith("audio/")) return cb(new Error("Only video and audio uploads are accepted."));
+    if (!file.mimetype.startsWith("video/") && !file.mimetype.startsWith("audio/") && !file.mimetype.startsWith("image/")) return cb(new Error("Only video, audio and image uploads are accepted."));
+    cb(null, true);
+  }
+});
+const showcaseImageUpload = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!file.mimetype.startsWith("image/") || !allowedImageExtensions.has(extname(file.originalname).toLowerCase())) return cb(new Error("Project Showcase accepts PNG, JPG and WebP screenshots only."));
     cb(null, true);
   }
 });
@@ -184,6 +196,7 @@ app.post("/api/resources/apply", (req, res) => {
 
 app.post("/api/assets", upload.single("file"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No media file was uploaded." });
+  if (req.file.mimetype.startsWith("image/")) { await unlink(req.file.path).catch(() => undefined); return res.status(400).json({ error: "Use the Project Showcase image upload for screenshots." }); }
   try {
     const asset = await probeMedia(req.file.path, req.file.filename);
     res.status(201).json({ asset: { ...asset, url: `/uploads/${req.file.filename}`, path: `uploads/${req.file.filename}` } });
@@ -194,7 +207,7 @@ app.post("/api/assets", upload.single("file"), async (req, res) => {
 });
 
 app.get("/api/assets", async (_req, res) => {
-  const files = await readdir(UPLOAD_DIR);
+  const files = (await readdir(UPLOAD_DIR)).filter((filename) => !allowedImageExtensions.has(extname(filename).toLowerCase()));
   const assets = await Promise.all(files.map(async (filename) => {
     try {
       const asset = await probeMedia(join(UPLOAD_DIR, filename), filename);
@@ -202,6 +215,100 @@ app.get("/api/assets", async (_req, res) => {
     } catch { return null; }
   }));
   res.json({ assets: assets.filter(Boolean) });
+});
+
+app.post("/api/showcase/assets", showcaseImageUpload.single("file"), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "No screenshot was uploaded." });
+  if (req.file.size > 20 * 1024 * 1024 || !req.file.mimetype.startsWith("image/") || !allowedImageExtensions.has(extname(req.file.originalname).toLowerCase())) {
+    await unlink(req.file.path).catch(() => undefined);
+    return res.status(400).json({ error: "Project Showcase accepts PNG, JPG and WebP screenshots." });
+  }
+  try {
+    const image = await probeMedia(req.file.path, req.file.filename);
+    res.status(201).json({ asset: { ...image, kind: "image", url: `/uploads/${req.file.filename}`, path: `uploads/${req.file.filename}` } });
+  } catch (error) {
+    await unlink(req.file.path).catch(() => undefined);
+    res.status(422).json({ error: error instanceof Error ? error.message : "Could not inspect screenshot." });
+  }
+});
+
+app.post("/api/showcase/research", async (req, res) => {
+  const parsed = ShowcaseResearchRequestSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid project research request." });
+  try {
+    const research = await researchShowcaseProject(parsed.data.url);
+    const beats = createShowcaseBeats(research, parsed.data.durationSeconds);
+    res.json({ research, beats, generationMode: "metadata-and-rules-based", requiresClaimReview: true });
+  } catch (error) {
+    res.status(422).json({ error: error instanceof Error ? error.message : "Project research failed." });
+  }
+});
+
+app.post("/api/showcase/render", async (req, res) => {
+  const schema = z.object({
+    projectName: z.string().trim().min(1).max(100),
+    tagline: z.string().trim().min(1).max(180),
+    description: z.string().trim().min(1).max(600),
+    features: z.array(z.string().trim().min(1).max(140)).min(1).max(5),
+    sourceUrl: z.string().url().max(2048),
+    screenshotIds: z.array(z.string().min(1).max(255)).max(4).default([]),
+    audioPath: z.string().max(300).default(""),
+    aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("9:16"),
+    durationSeconds: z.number().int().min(15).max(45).default(24),
+    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#8bb8ff")
+  }).strict();
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid showcase render request." });
+  const input = parsed.data;
+  const screenshotPaths: string[] = [];
+  for (const id of input.screenshotIds) {
+    if (basename(id) !== id || !allowedImageExtensions.has(extname(id).toLowerCase())) return res.status(400).json({ error: "Invalid screenshot identifier." });
+    try { await stat(join(UPLOAD_DIR, id)); } catch { return res.status(404).json({ error: `Screenshot not found: ${id}` }); }
+    screenshotPaths.push(`uploads/${id}`);
+  }
+  let audioPath = "";
+  if (input.audioPath) {
+    const normalized = input.audioPath.replace(/\\/g, "/");
+    const resolvedAudio = resolve(PUBLIC_DIR, normalized);
+    if (!resolvedAudio.startsWith(`${PUBLIC_DIR}/`) || !allowedAudioExtensions.has(extname(normalized).toLowerCase())) return res.status(400).json({ error: "Invalid showcase audio path." });
+    try {
+      const audioInfo = await probeMedia(resolvedAudio, normalized);
+      if (audioInfo.kind !== "audio") return res.status(400).json({ error: "Showcase music must be an audio file." });
+    } catch { return res.status(404).json({ error: "Showcase audio file not found or invalid." }); }
+    audioPath = normalized;
+  }
+  const [outputWidth, outputHeight] = dimensions[input.aspectRatio];
+  const fps = 30;
+  const props: ProjectShowcaseProps = {
+    projectName: input.projectName, tagline: input.tagline, description: input.description, features: input.features,
+    sourceUrl: input.sourceUrl, screenshotPaths, audioPath, accentColor: input.accentColor,
+    durationSeconds: input.durationSeconds, outputWidth, outputHeight, fps
+  };
+  const jobId = randomUUID();
+  const outputLocation = join(OUTPUT_DIR, `${jobId}.mp4`);
+  jobs.set(jobId, { status: "queued", progress: 0 });
+  res.status(202).json({ jobId });
+  void (async () => {
+    const job = jobs.get(jobId)!;
+    try {
+      job.status = "rendering";
+      const composition = await selectComposition({ serveUrl, id: "ProjectShowcase", inputProps: props });
+      await renderMedia({
+        composition, serveUrl, codec: "h264", outputLocation, inputProps: props,
+        chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
+        timeoutInMilliseconds: 10 * 60 * 1000,
+        onProgress: ({ progress }) => { job.progress = progress; }
+      });
+      const rendered = await probeMedia(outputLocation, `${jobId}.mp4`);
+      if (rendered.kind !== "video" || rendered.width !== outputWidth || rendered.height !== outputHeight || (rendered.durationSeconds ?? 0) < input.durationSeconds - 0.2) throw new Error("Showcase export failed ffprobe validation.");
+      job.status = "completed";
+      job.progress = 1;
+      job.url = `/renders/${jobId}.mp4`;
+    } catch (error) {
+      job.status = "failed";
+      job.error = error instanceof Error ? error.message : "Project Showcase render failed.";
+    }
+  })();
 });
 
 app.post("/api/assets/:id/analyze", async (req, res) => {
@@ -267,7 +374,7 @@ app.post("/api/render", async (req, res) => {
   let sourceInfo: Awaited<ReturnType<typeof probeMedia>>;
   try { sourceInfo = await probeMedia(sourcePath, filename); }
   catch { return res.status(404).json({ error: "Uploaded source media was not found or could not be inspected." }); }
-  if (sourceInfo.kind !== "video") return res.status(400).json({ error: "The editor render currently requires a video source." });
+  if (sourceInfo.kind !== "video" || allowedImageExtensions.has(extname(filename).toLowerCase())) return res.status(400).json({ error: "The editor render currently requires a video source." });
   const trimStart = input.timeline ? 0 : input.trimStartSeconds;
   const trimEnd = input.timeline ? timelineDurationFrames(input.timeline) / input.timeline.fps : input.trimEndSeconds ?? sourceInfo.durationSeconds ?? 30;
   if (!input.timeline && (trimStart >= trimEnd || (sourceInfo.durationSeconds && trimEnd > sourceInfo.durationSeconds + 0.05))) {
@@ -277,7 +384,7 @@ app.post("/api/render", async (req, res) => {
     if (!input.timeline.tracks.some((track) => track.kind === "video" && !track.muted && track.clips.length > 0)) return res.status(400).json({ error: "Timeline needs at least one active video clip." });
     if (input.timeline.fps !== (sourceInfo.fps && sourceInfo.fps > 0 ? Math.min(60, Math.max(24, Math.round(sourceInfo.fps))) : 30)) return res.status(400).json({ error: "Timeline FPS must match the source render FPS." });
     for (const track of input.timeline.tracks) for (const clip of track.clips) {
-      if (basename(clip.assetId) !== clip.assetId || !allowedExtensions.has(extname(clip.assetId).toLowerCase())) return res.status(400).json({ error: "Timeline contains an invalid media asset identifier." });
+      if (basename(clip.assetId) !== clip.assetId || !allowedExtensions.has(extname(clip.assetId).toLowerCase()) || allowedImageExtensions.has(extname(clip.assetId).toLowerCase())) return res.status(400).json({ error: "Timeline contains an invalid media asset identifier." });
       try {
         const clipInfo = await probeMedia(join(UPLOAD_DIR, clip.assetId), clip.assetId);
         if (clipInfo.kind !== clip.kind) return res.status(400).json({ error: `Timeline clip ${clip.id} media type does not match its track.` });

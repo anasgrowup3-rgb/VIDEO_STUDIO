@@ -38,7 +38,8 @@
     "render:opus-smoke": "tsx scripts/render-opus-smoke.ts",
     "render:template-apply-smoke": "tsx scripts/render-template-apply-smoke.ts",
     "postinstall": "node scripts/patch-opus-package.mjs",
-    "render:timeline-smoke": "tsx scripts/render-timeline-smoke.ts"
+    "render:timeline-smoke": "tsx scripts/render-timeline-smoke.ts",
+    "render:showcase-smoke": "tsx scripts/render-showcase-smoke.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

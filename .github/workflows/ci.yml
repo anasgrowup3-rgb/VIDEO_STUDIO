@@ -30,6 +30,7 @@ jobs:
       - run: npm run render:smoke
       - run: npm run render:editor-smoke
       - run: npm run render:timeline-smoke
+      - run: npm run render:showcase-smoke
       - run: npm run render:fonts-smoke
       - run: npm run assets:generate-audio
       - run: npm run assets:copy-cc0-audio

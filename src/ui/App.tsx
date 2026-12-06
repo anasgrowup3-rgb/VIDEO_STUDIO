@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Player } from "@remotion/player";
 import { FONT_CATALOG } from "../assets/fonts";
 import { EditorVideo, type EditorVideoProps } from "../remotion/EditorVideo";
+import { ProjectShowcase, type ProjectShowcaseProps } from "../remotion/ProjectShowcase";
 import { STYLE_LIBRARY } from "../styles/library";
 import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, trimTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
 
@@ -14,6 +15,8 @@ type OpusMotion = { kind: "motion"; id: string; score: number; why: string[]; ov
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
 type StoredProject = { id: string; name: string; updatedAt: string };
 type TranscriptSegment = { startSeconds: number; endSeconds: number; text: string };
+type ShowcaseResearch = { sourceType: "github" | "website"; sourceUrl: string; projectName: string; tagline: string; description: string; features: string[]; language?: string; topics: string[]; homepage?: string; license?: string; stars?: number; ogImageUrl?: string; researchNotes: string[] };
+type ShowcaseBeat = { id: string; label: string; narration: string; onScreenText: string; durationSeconds: number };
 
 const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
 const OUTPUT_SIZES: Record<string, [number, number]> = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
@@ -35,6 +38,21 @@ const defaults = {
 };
 
 export const App: React.FC = () => {
+  const [mode, setMode] = useState<"editor" | "showcase">("editor");
+  const [showcaseUrl, setShowcaseUrl] = useState("");
+  const [showcaseResearch, setShowcaseResearch] = useState<ShowcaseResearch | null>(null);
+  const [showcaseBeats, setShowcaseBeats] = useState<ShowcaseBeat[]>([]);
+  const [showcaseName, setShowcaseName] = useState("");
+  const [showcaseTagline, setShowcaseTagline] = useState("");
+  const [showcaseDescription, setShowcaseDescription] = useState("");
+  const [showcaseFeaturesText, setShowcaseFeaturesText] = useState("");
+  const [showcaseScreenshotIds, setShowcaseScreenshotIds] = useState<string[]>([]);
+  const [showcaseAccent, setShowcaseAccent] = useState("#8bb8ff");
+  const [showcaseDuration, setShowcaseDuration] = useState(24);
+  const [showcaseAspectRatio, setShowcaseAspectRatio] = useState("9:16");
+  const [showcaseAudioPath, setShowcaseAudioPath] = useState("");
+  const [showcaseResearching, setShowcaseResearching] = useState(false);
+  const [showcaseUploading, setShowcaseUploading] = useState(false);
   const [asset, setAsset] = useState<Asset | null>(null);
   const [assets, setAssets] = useState<Asset[]>([]);
   const [timeline, setTimeline] = useState<Timeline>(() => createTimeline(30));
@@ -137,10 +155,63 @@ export const App: React.FC = () => {
   type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
   const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
 
+  const showcaseFeatures = showcaseFeaturesText.split("\\n").map((value) => value.trim()).filter(Boolean).slice(0, 5);
+  const showcaseSize = OUTPUT_SIZES[showcaseAspectRatio] ?? [1080, 1920];
+  const showcaseProps = useMemo<ProjectShowcaseProps>(() => ({
+    projectName: showcaseName || "Your Project", tagline: showcaseTagline || "A product worth discovering.", description: showcaseDescription || "Showcase your digital product.",
+    features: showcaseFeatures.length ? showcaseFeatures : ["Built for real workflows"], sourceUrl: showcaseResearch?.homepage || showcaseResearch?.sourceUrl || showcaseUrl || "example.com",
+    screenshotPaths: showcaseScreenshotIds.map((id) => `uploads/${id}`), audioPath: showcaseAudioPath, accentColor: showcaseAccent,
+    durationSeconds: showcaseDuration, outputWidth: showcaseSize[0], outputHeight: showcaseSize[1], fps: 30
+  }), [showcaseName, showcaseTagline, showcaseDescription, showcaseFeaturesText, showcaseResearch, showcaseUrl, showcaseScreenshotIds, showcaseAudioPath, showcaseAccent, showcaseDuration, showcaseAspectRatio]);
+
+  const researchShowcase = async () => {
+    if (!showcaseUrl.trim()) return;
+    setShowcaseResearching(true); setError("");
+    try {
+      const response = await fetch("/api/showcase/research", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: showcaseUrl, tone: "polished", platform: "youtube-shorts", durationSeconds: showcaseDuration }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Project research failed.");
+      const research = data.research as ShowcaseResearch;
+      setShowcaseResearch(research); setShowcaseBeats(data.beats ?? []);
+      setShowcaseName(research.projectName); setShowcaseTagline(research.tagline); setShowcaseDescription(research.description);
+      setShowcaseFeaturesText((research.features ?? []).join("\\n"));
+    } catch (e) { setError(e instanceof Error ? e.message : "Project research failed."); }
+    finally { setShowcaseResearching(false); }
+  };
+
+  const uploadShowcaseImage = async (file?: File) => {
+    if (!file) return;
+    setShowcaseUploading(true); setError("");
+    try {
+      const form = new FormData(); form.append("file", file);
+      const response = await fetch("/api/showcase/assets", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Screenshot upload failed.");
+      setShowcaseScreenshotIds((current) => [...current, data.asset.id].slice(0, 4));
+    } catch (e) { setError(e instanceof Error ? e.message : "Screenshot upload failed."); }
+    finally { setShowcaseUploading(false); }
+  };
+
+  const renderShowcase = async () => {
+    if (!showcaseResearch) return;
+    setError(""); setJob(null); setJobId("");
+    try {
+      const response = await fetch("/api/showcase/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        projectName: showcaseName, tagline: showcaseTagline, description: showcaseDescription, features: showcaseFeatures.length ? showcaseFeatures : [showcaseDescription || "Built for real workflows"],
+        sourceUrl: showcaseResearch.homepage || showcaseResearch.sourceUrl, screenshotIds: showcaseScreenshotIds, audioPath: showcaseAudioPath,
+        aspectRatio: showcaseAspectRatio, durationSeconds: showcaseDuration, accentColor: showcaseAccent
+      }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Showcase render could not start.");
+      setJobId(data.jobId); setJob({ status: "queued", progress: 0 });
+    } catch (e) { setError(e instanceof Error ? e.message : "Showcase render could not start."); }
+  };
+
   const saveCurrentProject = async () => {
     setSavingProject(true);
     setError("");
     const data = {
+      mode, showcaseUrl, showcaseResearch, showcaseBeats, showcaseName, showcaseTagline, showcaseDescription, showcaseFeaturesText, showcaseScreenshotIds, showcaseAccent, showcaseDuration, showcaseAspectRatio, showcaseAudioPath,
       asset, assets, timeline, analysis, transcript, captionCues, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
       selectedAudioId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId,
       selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode
@@ -149,7 +220,7 @@ export const App: React.FC = () => {
       const response = await fetch(activeProjectId ? `/api/projects/${activeProjectId}` : "/api/projects", {
         method: activeProjectId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: brief.projectTitle || "Untitled project", data })
+        body: JSON.stringify({ name: mode === "showcase" ? showcaseName || "Untitled showcase" : brief.projectTitle || "Untitled project", data })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Project could not be saved.");
@@ -173,6 +244,19 @@ export const App: React.FC = () => {
       if (!response.ok) throw new Error(result.error ?? "Project could not be loaded.");
       const data = result.project.data as Record<string, unknown>;
       setActiveProjectId(id);
+      setMode(data.mode === "showcase" ? "showcase" : "editor");
+      setShowcaseUrl(typeof data.showcaseUrl === "string" ? data.showcaseUrl : "");
+      setShowcaseResearch((data.showcaseResearch as ShowcaseResearch | null) ?? null);
+      setShowcaseBeats(Array.isArray(data.showcaseBeats) ? data.showcaseBeats as ShowcaseBeat[] : []);
+      setShowcaseName(typeof data.showcaseName === "string" ? data.showcaseName : "");
+      setShowcaseTagline(typeof data.showcaseTagline === "string" ? data.showcaseTagline : "");
+      setShowcaseDescription(typeof data.showcaseDescription === "string" ? data.showcaseDescription : "");
+      setShowcaseFeaturesText(typeof data.showcaseFeaturesText === "string" ? data.showcaseFeaturesText : "");
+      setShowcaseScreenshotIds(Array.isArray(data.showcaseScreenshotIds) ? data.showcaseScreenshotIds as string[] : []);
+      setShowcaseAccent(typeof data.showcaseAccent === "string" ? data.showcaseAccent : "#8bb8ff");
+      setShowcaseDuration(typeof data.showcaseDuration === "number" ? data.showcaseDuration : 24);
+      setShowcaseAspectRatio(typeof data.showcaseAspectRatio === "string" ? data.showcaseAspectRatio : "9:16");
+      setShowcaseAudioPath(typeof data.showcaseAudioPath === "string" ? data.showcaseAudioPath : "");
       const restoredAsset = (data.asset as Asset | null) ?? null;
       setAsset(restoredAsset);
       setAssets(Array.isArray(data.assets) ? data.assets as Asset[] : (restoredAsset ? [restoredAsset] : []));
@@ -456,6 +540,7 @@ export const App: React.FC = () => {
       <div className="brand-mark">VS</div>
       <div className="brand-copy"><strong>VIDEO_STUDIO</strong><span>AI editing workspace</span></div>
       <div className="topbar-spacer" />
+      <div className="mode-switch"><button className={mode === "editor" ? "active" : ""} onClick={() => setMode("editor")}>Video Editor</button><button className={mode === "showcase" ? "active" : ""} onClick={() => setMode("showcase")}>Project Showcase</button></div>
       <select className="search-input" aria-label="Open saved project" value={activeProjectId} onChange={(event) => void openSavedProject(event.target.value)} style={{ maxWidth: 220 }}>
         <option value="">New / unsaved project</option>
         {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
@@ -464,7 +549,7 @@ export const App: React.FC = () => {
       <div className={`system-status ${health}`}><i />{health === "ready" ? "Media engine ready" : health === "warning" ? "FFmpeg unavailable" : "Checking engine"}</div>
     </header>
 
-    <main className="workspace">
+    {mode === "editor" ? <main className="workspace">
       <aside className="left-panel panel">
         <div className="panel-heading"><div><span className="eyebrow">01 / SOURCE</span><h2>Media</h2></div><span className="count-pill">{assets.length} files</span></div>
         <label className="upload-zone">
@@ -580,7 +665,38 @@ export const App: React.FC = () => {
           {!resources.length && <div className="empty-resources">No matching resources.</div>}
         </div>
       </aside>
-    </main>
+    </main> : <main className="showcase-workspace">
+      <section className="showcase-controls panel">
+        <div className="panel-heading"><div><span className="eyebrow">PROJECT SHOWCASE</span><h2>Research a product</h2></div><span className="count-pill">BRAG-inspired</span></div>
+        <p className="style-description">Create a promotional video about a website, application or public GitHub repository. Research is based on public metadata and visible project documentation; review all claims before publishing.</p>
+        <label className="field-label">Website or GitHub repository URL<input value={showcaseUrl} onChange={(e) => setShowcaseUrl(e.target.value)} placeholder="https://github.com/owner/project or https://your-site.com" /></label>
+        <button className="primary-button full" disabled={showcaseResearching || !showcaseUrl.trim()} onClick={() => void researchShowcase()}>{showcaseResearching ? "Researching project…" : "Research and draft story"}</button>
+        {showcaseResearch && <>
+          <div className="showcase-research-meta"><span>{showcaseResearch.sourceType === "github" ? "GitHub repository" : "Public website"}</span>{showcaseResearch.stars !== undefined && <span>★ {showcaseResearch.stars}</span>}{showcaseResearch.license && <span>{showcaseResearch.license}</span>}</div>
+          {showcaseResearch.researchNotes.map((note) => <small className="engine-hint" key={note}>{note}</small>)}
+          {showcaseResearch.ogImageUrl && <small className="engine-hint">Open Graph image found: <a href={showcaseResearch.ogImageUrl} target="_blank" rel="noreferrer">view source image ↗</a></small>}
+        </>}
+        <label className="field-label">Project name<input value={showcaseName} onChange={(e) => setShowcaseName(e.target.value)} /></label>
+        <label className="field-label">Tagline<input value={showcaseTagline} onChange={(e) => setShowcaseTagline(e.target.value)} /></label>
+        <label className="field-label">Description<textarea rows={3} value={showcaseDescription} onChange={(e) => setShowcaseDescription(e.target.value)} /></label>
+        <label className="field-label">Feature points (one per line)<textarea rows={5} value={showcaseFeaturesText} onChange={(e) => setShowcaseFeaturesText(e.target.value)} /></label>
+        <label className="field-label">Add product screenshots<input type="file" accept="image/png,image/jpeg,image/webp" disabled={showcaseUploading || showcaseScreenshotIds.length >= 4} onChange={(e) => void uploadShowcaseImage(e.target.files?.[0])} /></label>
+        <div className="showcase-image-list">{showcaseScreenshotIds.map((id) => <div className="showcase-image" key={id}><img src={`/uploads/${id}`} alt="Project screenshot" /><button className="icon-button" onClick={() => setShowcaseScreenshotIds((current) => current.filter((item) => item !== id))}>×</button></div>)}</div>
+        <label className="field-label">Music track<select value={showcaseAudioPath} onChange={(e) => setShowcaseAudioPath(e.target.value)}><option value="">No music</option>{assets.filter((item) => item.kind === "audio").map((item) => <option key={item.id} value={item.path}>{item.id}</option>)}</select></label>
+        <div className="field-grid"><label className="field-label">Aspect ratio<select value={showcaseAspectRatio} onChange={(e) => setShowcaseAspectRatio(e.target.value)}><option value="9:16">9:16 · Shorts / TikTok</option><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · Square</option><option value="4:5">4:5 · Feed</option></select></label><label className="field-label">Duration<select value={showcaseDuration} onChange={(e) => setShowcaseDuration(Number(e.target.value))}><option value={15}>15 sec</option><option value={24}>24 sec</option><option value={30}>30 sec</option><option value={45}>45 sec</option></select></label></div>
+        <label className="field-label">Accent color<input type="color" value={showcaseAccent} onChange={(e) => setShowcaseAccent(e.target.value)} /></label>
+        <button className="primary-button full" disabled={!showcaseResearch || job?.status === "rendering" || job?.status === "queued"} onClick={() => void renderShowcase()}>Render Project Showcase ↗</button>
+        <small className="engine-hint">Draft generation is metadata/rules-based, not an external LLM. No paid AI service is called.</small>
+      </section>
+      <section className="showcase-preview-panel panel">
+        <div className="preview-header"><div><span className="eyebrow">PROMOTIONAL VIDEO</span><h2>Project Showcase</h2></div><span className="format-pill">{showcaseAspectRatio} · {showcaseDuration}s</span></div>
+        <div className="showcase-player" style={{ aspectRatio: `${showcaseSize[0]} / ${showcaseSize[1]}` }}><Player component={ProjectShowcase} inputProps={showcaseProps} durationInFrames={showcaseDuration * 30} fps={30} compositionWidth={showcaseSize[0]} compositionHeight={showcaseSize[1]} controls style={{ width: "100%", height: "100%" }} /></div>
+        {showcaseBeats.length > 0 && <div className="showcase-beats"><span className="eyebrow">STORYBOARD · RULES-BASED DRAFT</span>{showcaseBeats.map((beat) => <article key={beat.id}><div><strong>{beat.label}</strong><small>{beat.durationSeconds}s</small></div><p>{beat.narration}</p></article>)}</div>}
+        {job && <div className="render-bar"><div><strong>{job.status === "completed" ? "Showcase render complete" : job.status === "failed" ? "Render failed" : "Rendering showcase…"}</strong><div className="progress"><span style={{ width: `${Math.round(job.progress * 100)}%` }} /></div></div></div>}
+        {job?.status === "completed" && job.url && <div className="render-result"><div className="result-heading"><strong>Project Showcase MP4</strong><a href={job.url} download>Download MP4 ↗</a></div><video controls src={job.url} /></div>}
+        {job?.status === "failed" && <div className="error-banner">{job.error}</div>}
+      </section>
+    </main>}
     {error && <div className="toast-error">{error}<button onClick={() => setError("")}>×</button></div>}
   </div>;
 };
