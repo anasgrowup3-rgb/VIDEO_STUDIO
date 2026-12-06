@@ -27,6 +27,7 @@ jobs:
       - run: npm run ui:build
       - run: npm test
       - run: npm run assets:audit
+      - run: npm run render:lut-smoke
       - run: npm run test:media-integration
       - run: npm run render:smoke
       - run: npm run render:editor-smoke
