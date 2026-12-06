@@ -24,6 +24,8 @@ describe("AI resource resolver", () => {
     expect(recommendTextEffectForEdit(brief).id).toBe("caption-pop");
     expect(recommendTextEffectForEdit({ ...brief, captions: "clean" }).id).toBe("rendercomp-effect-kinetic-word-stack");
     expect(recommendFontForEdit(brief).id).toBe("space-grotesk-variable");
+    expect(recommendFontForEdit({ ...brief, tone: "cinematic" }).id).toBe("playfair-display-variable");
+    expect(recommendFontForEdit({ ...brief, tone: "premium" }).id).toBe("manrope-variable");
     expect(recommendAudioForEdit(brief)?.id).toBe("cc0-music-menu-loop");
     expect(recommendAudioForEdit({ ...brief, music: "none" })?.id).toBeUndefined();
   });
