@@ -18,3 +18,5 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run render:smoke
+      - run: npm run assets:generate-audio
+      - run: npm run render:audio-smoke
