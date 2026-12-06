@@ -176,6 +176,7 @@ export const App: React.FC = () => {
   };
 
   const createPlan = async () => {
+    setSelectedTemplateId("");
     setError("");
     try {
       const response = await fetch("/api/plans", {
