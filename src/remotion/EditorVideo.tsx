@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Video, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Video, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { getStyle } from "../styles/library";
 import { CaptionPop } from "./effects/TextEffects";
 import { LowerThird } from "./effects/SpatialEffects";
@@ -28,11 +28,14 @@ export type EditorVideoProps = {
   motionAssetMode?: "overlay" | "replace";
   motionAssetOpacity?: number;
   motionAssetLoop?: boolean;
+  templateAssetPath?: string;
+  templateDurationFrames?: number;
 };
 
 export const EditorVideo: React.FC<EditorVideoProps> = ({
   assetPath, title, subtitle, styleId, audioPath, fontFamily, transitionId, effectId, trimStartFrame, trimEndFrame, captions,
-  motionAssetPath = "", motionAssetMode = "overlay", motionAssetOpacity = 0.85, motionAssetLoop = false
+  motionAssetPath = "", motionAssetMode = "overlay", motionAssetOpacity = 0.85, motionAssetLoop = false,
+  templateAssetPath = "", templateDurationFrames = 0
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -79,6 +82,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
           <div style={{ fontSize: 72, fontWeight: 800, marginTop: 24 }}>Your edit preview</div>
           <div style={{ fontSize: 24, color: "#a8b4c7", marginTop: 18 }}>Upload a source clip to begin</div>
         </AbsoluteFill>}
+    {templateAssetPath && templateDurationFrames > 0 && <Sequence from={0} durationInFrames={templateDurationFrames}><OffthreadVideo src={staticFile(templateAssetPath)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /></Sequence>}
     {motionAssetPath && motionAssetMode === "overlay" && <Video src={staticFile(motionAssetPath)} loop={motionAssetLoop} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: motionAssetOpacity, pointerEvents: "none" }} />}
     {title && <Sequence from={0} durationInFrames={180}>
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 100, pointerEvents: "none" }}>
