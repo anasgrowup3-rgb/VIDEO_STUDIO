@@ -48,7 +48,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   const normalizedTransition = transitionId.replace(/^remotion-/, "") as TransitionId;
   const transitionPresentation = createTransitionPresentation(normalizedTransition);
   const transitionTiming = linearTiming({ durationInFrames: Math.max(1, transitionFrames) });
-  const usesStandaloneTypography = effectId === "rendercomp-kinetic-word-stack" || effectId === "rendercomp-glitch-text" || effectId === "rendercomp-lower-third-glass-card";
+  const usesStandaloneTypography = effectId === "rendercomp-effect-kinetic-word-stack" || effectId === "rendercomp-effect-glitch-text" || effectId === "rendercomp-effect-lower-third-glass-card";
   const showMainTitle = Boolean(title) && !usesStandaloneTypography;
   const videoStyle = {
     width: "100%",
@@ -87,13 +87,13 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
       </Sequence>}
       {title && effectId === "lower-third" && <Sequence from={Math.min(45, totalSourceFrames - 1)} durationInFrames={Math.min(Math.floor(fps * 5), totalSourceFrames)}><LowerThird name={title} role={subtitle || style.name} /></Sequence>}
       {title && effectId === "caption-pop" && <Sequence from={Math.min(45, totalSourceFrames - 1)} durationInFrames={Math.min(Math.floor(fps * 3), totalSourceFrames)}><CaptionPop text={title} /></Sequence>}
-      {title && effectId === "rendercomp-kinetic-word-stack" && <Sequence from={0} durationInFrames={Math.min(120, totalSourceFrames)}>
+      {title && effectId === "rendercomp-effect-kinetic-word-stack" && <Sequence from={0} durationInFrames={Math.min(120, totalSourceFrames)}>
         <KineticWordStack {...defaultKineticWordStackProps} backgroundColor="transparent" words={title.split(/\s+/).filter(Boolean).slice(0, 6)} />
       </Sequence>}
-      {title && effectId === "rendercomp-lower-third-glass-card" && <Sequence from={Math.min(8, totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}>
+      {title && effectId === "rendercomp-effect-lower-third-glass-card" && <Sequence from={Math.min(8, totalSourceFrames - 1)} durationInFrames={Math.min(120, totalSourceFrames)}>
         <LowerThirdGlassCard {...defaultLowerThirdGlassCardProps} backgroundColor="transparent" nameText={title} titleText={subtitle || style.name} />
       </Sequence>}
-      {title && effectId === "rendercomp-glitch-text" && <Sequence from={0} durationInFrames={Math.min(120, totalSourceFrames)}>
+      {title && effectId === "rendercomp-effect-glitch-text" && <Sequence from={0} durationInFrames={Math.min(120, totalSourceFrames)}>
         <GlitchText {...defaultGlitchTextProps} text={title} backgroundColor="transparent" duration={Math.max(1, Math.min(4, totalSourceFrames / fps))} />
       </Sequence>}
       {captions.map((cue, index) => <Sequence key={index} from={Math.max(0, cue.startFrame)} durationInFrames={Math.max(1, cue.endFrame - cue.startFrame)}>
