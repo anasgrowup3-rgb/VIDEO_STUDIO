@@ -9,7 +9,7 @@ The searchable registry currently contains 305 resource entries (298 executable 
 | Resource group | Integrated assets |
 |---|---|
 | Remotion templates | 50 MIT-licensed compositions from RenderComp, the vertical QuoteShorts template, 4 local MIT compositions (Bokeh, card flip, slide wipe, social reel), and 3 Curvable background compositions. |
-| Fonts | Inter 400/600/700, Roboto Mono 400/700, and four variable families (Inter, Montserrat, Space Grotesk, Roboto) via Fontsource: 9 catalogued faces across 6 family/style entries, including real WOFF2 files installed from npm packages. Each font package declares OFL-1.1 or Apache 2.0; exact notices are in `licenses/`. |
+| Fonts | Inter 400/600/700, Roboto Mono 400/700, and four variable families (Inter, Montserrat, Space Grotesk, Roboto) via Fontsource: 9 bundled font entries across 5 families, including real WOFF2 files installed from npm packages. Each font package declares OFL-1.1 or Apache 2.0; exact notices are in `licenses/`. |
 | Transitions | 20 executable Remotion TransitionSeries presentations: fade, slide, wipe, flip, clock wipe, iris, cube, dissolve, zoom-in-out, cross zoom, linear blur, blur slide, film burn, ripple, swap, push cut, dreamy zoom, book flip, crosswarp, zoom blur. Each has its own Remotion Studio composition and a dedicated still-render smoke check. |
 | Typography / 2D motion | 14 text effects including Kinetic title, word reveal, caption pop, glitch text, kinetic word stack, glass lower-third card and seven Curvable text animations. |
 | 3D motion | CSS 3D parallax card and a real React Three Fiber / Three.js scene. |
@@ -35,7 +35,7 @@ The AI resolver returns usable resources only; reference-only entries are never 
 - `ParallaxCard`, `ThreeDScene`, `LowerThird`
 - `AudioSfxShowcase`, `CC0AudioShowcase`, `CC0MusicShowcase`
 - `QuoteShorts` (vertical 1080×1920)
-- 50 upstream RenderComp compositions, 4 local MIT templates and 20 individual transition preview compositions, grouped in Remotion Studio.
+- 50 upstream RenderComp compositions, 4 local MIT templates, 3 Curvable backgrounds, 7 local text components, 7 Curvable text animations and 20 individual transition preview compositions, grouped in Remotion Studio.
 
 ## Setup
 
@@ -94,4 +94,4 @@ GitHub Actions checks install, TypeScript, tests, actual Remotion renders, sourc
 
 ## Current limitations
 
-The library contains 58 executable templates, 20 Remotion transitions, 9 font entries, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, edit-plan generation, render progress and MP4 output validation. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
+The library contains 58 executable templates, 20 Remotion transitions, 14 text effects, 9 font entries, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, real FFmpeg scene/silence analysis, edit-plan generation, render progress and MP4 output validation. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic multi-shot story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. The current resource recommender is deterministic and does not yet call an external LLM provider. Source media is never overwritten.
