@@ -22,6 +22,9 @@
     "src/**/*.tsx",
     "tests/**/*.ts",
     "vendor/rendercomp/**/*.ts",
-    "vendor/rendercomp/**/*.tsx"
+    "vendor/rendercomp/**/*.tsx",
+    "server/**/*.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
   ]
 }
