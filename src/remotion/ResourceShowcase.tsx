@@ -12,6 +12,17 @@ import { KenneyJinglesShowcase } from "./effects/KenneyJinglesShowcase";
 import { TransitionResourceDemo } from "./effects/TransitionResourceDemo";
 import { TRANSITION_LIBRARY } from "../library/transitions";
 import { FontShowcase } from "./effects/FontShowcase";
+import { BulbBg, BulbBgDefaults, BulbBgMeta, computeBulbDuration } from "../../vendor/curvable-motion/src/components/bulb-bg";
+import { CascadingText, CascadingTextDefaults, CascadingTextMeta, computeCascadingTextDuration } from "../../vendor/curvable-motion/src/components/cascading-text";
+import { CurvableTypes, CurvableTypesDefaults, CurvableTypesMeta, computeCurvableTypesDuration } from "../../vendor/curvable-motion/src/components/curvable-types";
+import { EllipseBloom, EllipseBloomDefaults, EllipseBloomMeta, computeEllipseBloomDuration } from "../../vendor/curvable-motion/src/components/ellipse-bloom";
+import { PastePill, PastePillDefaults, PastePillMeta, computePastePillDuration } from "../../vendor/curvable-motion/src/components/paste-pill";
+import { SlideReveal, SlideRevealDefaults, SlideRevealMeta, computeSlideRevealDuration } from "../../vendor/curvable-motion/src/components/slide-reveal";
+import { TextHover, TextHoverDefaults, TextHoverMeta, computeTextHoverDuration } from "../../vendor/curvable-motion/src/components/text-hover";
+import { TextSwap, TextSwapDefaults, TextSwapMeta, computeTextSwapDuration } from "../../vendor/curvable-motion/src/components/text-swap";
+import { TwoDropsBg, TwoDropsBgDefaults, TwoDropsBgMeta, computeTwoDropsDuration } from "../../vendor/curvable-motion/src/components/two-drops-bg";
+import { Typewriter, TypewriterDefaults, TypewriterMeta, computeTypewriterDuration } from "../../vendor/curvable-motion/src/components/typewriter";
+
 import { BokehCircles, defaultBokehCirclesProps } from "../library/vendor/rendercomp/components/bokeh-circles/BokehCircles";
 import { CardFlipTransition, defaultCardFlipTransitionProps } from "../library/vendor/rendercomp/components/card-flip-transition/CardFlipTransition";
 import { GlitchText, defaultGlitchTextProps } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
@@ -28,6 +39,16 @@ export const ResourceShowcase: React.FC = () => <React.Fragment>
   <Composition id="LocalLowerThirdGlassCard" component={LowerThirdGlassCard} durationInFrames={120} fps={30} width={1920} height={1080} defaultProps={defaultLowerThirdGlassCardProps} />
   <Composition id="LocalSlideWipe" component={SlideWipe} durationInFrames={120} fps={30} width={1920} height={1080} defaultProps={defaultSlideWipeProps} />
   <Composition id="LocalSocialReel" component={SocialReel} durationInFrames={150} fps={30} width={1920} height={1080} defaultProps={defaultSocialReelProps} />
+  <Composition id="CurvableBulbBg" component={BulbBg} durationInFrames={computeBulbDuration(BulbBgDefaults)} fps={BulbBgMeta.fps} width={BulbBgMeta.width} height={BulbBgMeta.height} defaultProps={BulbBgDefaults} />
+  <Composition id="CurvableCascadingText" component={CascadingText} durationInFrames={computeCascadingTextDuration({ text: CascadingTextDefaults.text, fadeDuration: CascadingTextDefaults.fadeDuration })} fps={CascadingTextMeta.fps} width={CascadingTextMeta.width} height={CascadingTextMeta.height} defaultProps={CascadingTextDefaults} />
+  <Composition id="CurvableTypes" component={CurvableTypes} durationInFrames={computeCurvableTypesDuration()} fps={CurvableTypesMeta.fps} width={CurvableTypesMeta.width} height={CurvableTypesMeta.height} defaultProps={CurvableTypesDefaults} />
+  <Composition id="CurvableEllipseBloom" component={EllipseBloom} durationInFrames={computeEllipseBloomDuration()} fps={EllipseBloomMeta.fps} width={EllipseBloomMeta.width} height={EllipseBloomMeta.height} defaultProps={EllipseBloomDefaults} />
+  <Composition id="CurvablePastePill" component={PastePill} durationInFrames={computePastePillDuration()} fps={PastePillMeta.fps} width={PastePillMeta.width} height={PastePillMeta.height} defaultProps={PastePillDefaults} />
+  <Composition id="CurvableSlideReveal" component={SlideReveal} durationInFrames={computeSlideRevealDuration({ startDelayFrames: SlideRevealDefaults.startDelayFrames, totalFrames: SlideRevealDefaults.totalFrames, holdFrames: SlideRevealDefaults.holdFrames })} fps={SlideRevealMeta.fps} width={SlideRevealMeta.width} height={SlideRevealMeta.height} defaultProps={SlideRevealDefaults} />
+  <Composition id="CurvableTextHover" component={TextHover} durationInFrames={computeTextHoverDuration()} fps={TextHoverMeta.fps} width={TextHoverMeta.width} height={TextHoverMeta.height} defaultProps={TextHoverDefaults} />
+  <Composition id="CurvableTextSwap" component={TextSwap} durationInFrames={computeTextSwapDuration()} fps={TextSwapMeta.fps} width={TextSwapMeta.width} height={TextSwapMeta.height} defaultProps={TextSwapDefaults} />
+  <Composition id="CurvableTwoDropsBg" component={TwoDropsBg} durationInFrames={computeTwoDropsDuration({ infiniteLoop: TwoDropsBgDefaults.infiniteLoop, loops: TwoDropsBgDefaults.loops, lapPeriod: TwoDropsBgDefaults.lapPeriod, fps: TwoDropsBgMeta.fps })} fps={TwoDropsBgMeta.fps} width={TwoDropsBgMeta.width} height={TwoDropsBgMeta.height} defaultProps={TwoDropsBgDefaults} />
+  <Composition id="CurvableTypewriter" component={Typewriter} durationInFrames={computeTypewriterDuration({ text: TypewriterDefaults.text, framesPerChar: TypewriterDefaults.framesPerChar, fadeFrames: TypewriterDefaults.fadeFrames, startDelayFrames: TypewriterDefaults.startDelayFrames, holdFrames: TypewriterDefaults.holdFrames })} fps={TypewriterMeta.fps} width={TypewriterMeta.width} height={TypewriterMeta.height} defaultProps={TypewriterDefaults} />
   <Composition id="FontShowcase" component={FontShowcase} durationInFrames={60} fps={30} width={1920} height={1080} />
   <Composition id="KineticTitle" component={KineticTitle} durationInFrames={90} fps={30} width={1920} height={1080} defaultProps={{ text: "MAKE IT MEMORABLE" }} />
   <Composition id="WordReveal" component={WordReveal} durationInFrames={120} fps={30} width={1920} height={1080} defaultProps={{ text: "Every frame tells a story" }} />
