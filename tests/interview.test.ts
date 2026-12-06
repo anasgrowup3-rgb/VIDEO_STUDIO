@@ -25,6 +25,7 @@ describe("interview and edit planning", () => {
     expect(plan.steps.map((step) => step.id)).toContain("select-resources");
     expect(plan.resources.fonts).toContain("inter-regular");
     expect(plan.resources.templates).toContain("rendercomp-social-reel");
+    expect(plan.recommendedTemplateId).toBe("rendercomp-social-reel");
     expect(plan.resources.audio).toContain("audio-whoosh");
     expect(plan.assets[0]).toEqual(asset);
     expect(plan.steps.every((step) => step.status === "planned")).toBe(true);
