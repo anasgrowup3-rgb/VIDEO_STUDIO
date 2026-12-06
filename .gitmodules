@@ -7,3 +7,6 @@
 [submodule "vendor/super-bash-folds"]
 	path = vendor/super-bash-folds
 	url = https://github.com/blancmathis/Super_Bash_Folds.git
+[submodule "vendor/kenney-music-jingles"]
+	path = vendor/kenney-music-jingles
+	url = https://github.com/Boyquotes/kenney-music-jingles-for-godot.git
