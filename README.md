@@ -14,7 +14,7 @@ The searchable registry is in `src/assets/registry.ts`; AI selection is implemen
 | Typography / 2D motion | Kinetic title, word reveal, caption pop, animated lower third. |
 | 3D motion | CSS 3D parallax card and a real React Three Fiber / Three.js scene. |
 | Sound effects | 103 selected CC0 OGG sound effects, copied from a pinned source submodule only after checking its per-file manifest and CC0 declaration. |
-| Music | 2 CC0 OGG background loops, copied from a pinned source and verified against upstream SHA-256 checksums. |
+| Music | 2 CC0 OGG background loops plus 85 short CC0 Kenney musical cues/jingles, copied from pinned sources and SHA-256 indexed. The 85 cues are short stingers, not full-length background tracks. |
 | Original audio | 5 project-generated WAV cues: click, pop, impact, whoosh, ambient pulse. |
 | Style recipes | 20 executable editing recipes for documentary, creator short-form, product, travel, sports, podcast, fashion, gaming, food, corporate, real estate, beauty and more. |
 
@@ -26,6 +26,7 @@ The AI resolver returns usable resources only; reference-only entries are never 
 - [Remotion Three template](https://github.com/remotion-dev/template-three) — MIT technique adapted for the Three.js scene; license retained.
 - [Barty-Bart CC0 sound effects library](https://github.com/Barty-Bart/motion-graphics) — selected OGG assets and source inventory pinned in `vendor/motion-graphics`.
 - [Two Simple Game Music Loops](https://opengameart.org/content/two-simple-game-music-loops) — CC0 menu and battle loops, pinned source in `vendor/super-bash-folds`.
+- [Kenney Music Jingles](https://kenney.nl/assets/music-jingles) — 85 short CC0 musical cues, pinned source in `vendor/kenney-music-jingles`.
 
 ## Remotion compositions
 
@@ -50,6 +51,7 @@ npm install
 npm run assets:generate-audio
 npm run assets:copy-cc0-audio
 npm run assets:copy-cc0-music
+npm run assets:copy-kenney-jingles
 npm run dev
 ```
 
@@ -62,8 +64,9 @@ If the repository was cloned without submodules, run `git submodule update --ini
 - `npm run assets:generate-audio` — generate five original WAV cues.
 - `npm run assets:copy-cc0-audio` — copy selected CC0 OGG SFX after license-manifest checks.
 - `npm run assets:copy-cc0-music` — copy CC0 loops after SHA-256 verification.
+- `npm run assets:copy-kenney-jingles` — copy 85 CC0 music cues from the pinned Kenney pack.
 - `npm run assets:verify-audio` — ffprobe all copied audio files and check their SHA-256 manifests.
-- `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
+- `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:kenney-jingles-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
 - `npm run render:templates-smoke` — bundle once and render a still from each of the 50 upstream compositions.
 - `npm run render` — render the Main composition to `out/video.mp4`.
 
@@ -78,7 +81,8 @@ GitHub Actions checks install, TypeScript, tests, actual Remotion renders, sourc
 - QuoteShorts: MIT; see `licenses/REMOTION_QUOTE_SHORTS_MIT.txt`.
 - Three.js starter adaptation: MIT; see `licenses/REMOTION_TEMPLATE_THREE_MIT.txt`.
 - Selected CC0 sound effects: per-file CC0 1.0 inventory in `licenses/CC0_SFX_SOURCES.md`.
-- CC0 music loops: source and terms in `licenses/CC0_MUSIC_SOURCES.md`; Kenney's original music-jingle license is preserved separately.
+- CC0 music loops: source and terms in `licenses/CC0_MUSIC_SOURCES.md`.
+- Kenney's 85 CC0 music jingles: full license in `licenses/KENNEY_MUSIC_JINGLES_CC0_FULL.txt`.
 - Remotion packages: comply with Remotion's current Free License eligibility or Company License terms. See https://www.remotion.dev/license.
 - Original generated audio: project-generated cues, not third-party recordings.
 
