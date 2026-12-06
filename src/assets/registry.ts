@@ -137,10 +137,7 @@ export const RESOURCE_REGISTRY: StudioResource[] = [
     source: style.source, apply: style.guide, testComposition: "EditorVideo",
     verificationStatus: "VERIFIED" as const
   })),
-  ...ONDA_MOTION_RESOURCES.map((resource) => ({
-    ...resource, status: "pending-verification" as const,
-    verificationStatus: "LICENSE_VERIFIED" as const
-  }))
+  ...ONDA_MOTION_RESOURCES
 ].map((resource) => ({ ...resource, verificationStatus: resource.verificationStatus ?? legacyVerificationStage(resource) }));
 
 export function findResources(query: string, category?: StudioResource["category"]): StudioResource[] {
