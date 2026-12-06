@@ -10,7 +10,7 @@ describe("integrated resource library", () => {
   it("tracks bundled font faces and their license declarations", () => {
     expect(FONT_CATALOG.length).toBe(9);
     expect(STYLE_LIBRARY.length).toBe(26);
-    expect(RESOURCE_REGISTRY.length).toBe(315);
+    expect(RESOURCE_REGISTRY.length).toBe(318);
     expect(findResources("framejam-", "style")).toHaveLength(6);
     expect(findResources("onda-", "motion-effect")).toHaveLength(2);
     expect(new Set(RESOURCE_REGISTRY.map((resource) => resource.id)).size).toBe(315);
