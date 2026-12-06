@@ -22,8 +22,10 @@ jobs:
       - run: npm run render:smoke
       - run: npm run assets:generate-audio
       - run: npm run assets:copy-cc0-audio
+      - run: npm run assets:copy-cc0-music
       - run: npm run render:audio-smoke
       - run: npm run render:cc0-audio-smoke
+      - run: npm run render:music-smoke
       - run: npm run render:3d-smoke
       - run: npm run render:quote-smoke
       - run: npm run render:rendercomp-smoke
