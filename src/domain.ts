@@ -47,4 +47,5 @@ export type EditPlan = {
   assets: MediaAsset[];
   steps: Array<{ id: string; action: string; rationale: string; status: "planned" | "done" | "blocked" }>;
   createdAt: string;
+  resources: { fonts: string[]; transitions: string[]; textEffects: string[]; audio: string[]; spatial: string[] };
 };
