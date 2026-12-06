@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import "../assets/fonts";
+import { RemotionRoot as RenderCompRoot } from "../../vendor/rendercomp/src/Root";
 import { ResourceShowcase } from "./ResourceShowcase";
 import { MainVideo, type MainVideoProps } from "./Video";
 
@@ -15,5 +16,6 @@ export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="Main" component={MainVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={defaultProps} />
     <ResourceShowcase />
+    <RenderCompRoot />
   </>
 );
