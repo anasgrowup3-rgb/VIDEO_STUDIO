@@ -32,10 +32,34 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   const titleProgress = spring({ frame: frame - 12, fps, config: { damping: 18, stiffness: 95 } });
   const titleOpacity = interpolate(frame, [8, 28, 150, 175], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const titleY = interpolate(titleProgress, [0, 1], [54, 0]);
-  const transitionOpacity = transitionId === "remotion-fade" ? titleProgress : 1;
-  const transitionX = transitionId === "remotion-slide" ? interpolate(titleProgress, [0, 1], [180, 0]) : 0;
-  const transitionRotate = transitionId === "remotion-flip" ? interpolate(titleProgress, [0, 1], [85, 0]) : 0;
-  const transitionClip = transitionId === "remotion-wipe" ? `inset(0 ${interpolate(titleProgress, [0, 1], [100, 0])}% 0 0)` : "none";
+  const progress = Math.max(0, Math.min(1, titleProgress));
+  const transitionStyle: React.CSSProperties = (() => {
+    const y = titleY;
+    const from = 1 - progress;
+    switch (transitionId) {
+      case "remotion-fade": return { opacity: progress, transform: `translateY(${y}px)` };
+      case "remotion-slide": return { transform: `translate(${from * 180}px, ${y}px)` };
+      case "remotion-wipe": return { clipPath: `inset(0 ${from * 100}% 0 0)`, transform: `translateY(${y}px)` };
+      case "remotion-flip": return { transform: `rotateY(${from * 85}deg) translateY(${y}px)` };
+      case "remotion-clock-wipe": return { clipPath: `conic-gradient(#000 0deg ${progress * 360}deg, transparent ${progress * 360}deg)`, transform: `translateY(${y}px)` };
+      case "remotion-iris": return { clipPath: `circle(${progress * 78}% at 50% 50%)`, transform: `translateY(${y}px)` };
+      case "remotion-cube": return { transform: `translateX(${from * 90}px) rotateY(${from * 70}deg) translateY(${y}px)` };
+      case "remotion-dissolve": return { opacity: progress, filter: `blur(${from * 14}px)`, transform: `translateY(${y}px)` };
+      case "remotion-zoom-in-out": return { transform: `scale(${1.35 - progress * 0.35}) translateY(${y}px)` };
+      case "remotion-cross-zoom": return { opacity: progress, transform: `scale(${1.55 - progress * 0.55}) translateY(${y}px)` };
+      case "remotion-linear-blur": return { filter: `blur(${from * 18}px)`, transform: `translateY(${y}px)` };
+      case "remotion-blur-slide": return { filter: `blur(${from * 16}px)`, transform: `translateX(${from * 120}px) translateY(${y}px)` };
+      case "remotion-film-burn": return { opacity: progress, filter: `brightness(${0.7 + progress * 0.3}) saturate(${1.5 - from * 0.5}) blur(${from * 8}px)`, transform: `translateY(${y}px)` };
+      case "remotion-ripple": return { filter: `blur(${from * 5}px)`, transform: `skewX(${Math.sin(frame / 2) * from * 8}deg) translateY(${y}px)` };
+      case "remotion-swap": return { transform: `rotateY(${from * 90}deg) translateY(${y}px)` };
+      case "remotion-push-cut": return { transform: `translateX(${from * 260}px) translateY(${y}px)` };
+      case "remotion-dreamy-zoom": return { opacity: progress, filter: `blur(${from * 12}px)`, transform: `scale(${1.25 - progress * 0.25}) rotate(${from * -3}deg) translateY(${y}px)` };
+      case "remotion-book-flip": return { transformOrigin: "left center", transform: `rotateY(${from * -88}deg) translateY(${y}px)` };
+      case "remotion-crosswarp": return { transform: `skewX(${from * 24}deg) scale(${1 + from * 0.12}) translateY(${y}px)` };
+      case "remotion-zoom-blur": return { opacity: progress, filter: `blur(${from * 15}px)`, transform: `scale(${1.5 - progress * 0.5}) translateY(${y}px)` };
+      default: return { transform: `translateY(${y}px)` };
+    }
+  })();
 
   return <AbsoluteFill style={{ backgroundColor: "#080b12", fontFamily, overflow: "hidden", perspective: 1200 }}>
     {assetPath
@@ -47,7 +71,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
         </AbsoluteFill>}
     {title && <Sequence from={0} durationInFrames={180}>
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 100, pointerEvents: "none" }}>
-        <div style={{ opacity: titleOpacity * transitionOpacity, clipPath: transitionClip, transform: `translate(${transitionX}px, ${titleY}px) rotateY(${transitionRotate}deg)`, textAlign: "center", color: "#fff", fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
+        <div style={{ ...transitionStyle, opacity: titleOpacity * (transitionStyle.opacity ?? 1), textAlign: "center", color: "#fff", fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
         {subtitle && <div style={{ opacity: titleOpacity, marginTop: 28, color: "#d7e5fb", fontSize: 30, letterSpacing: 3, textShadow: "0 3px 20px #000" }}>{subtitle}</div>}
       </AbsoluteFill>
     </Sequence>}
