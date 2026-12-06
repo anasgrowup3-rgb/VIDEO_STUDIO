@@ -20,6 +20,17 @@ The searchable registry currently contains 305 resource entries (298 executable 
 
 The AI resolver returns usable resources only; reference-only entries are never offered as already integrated. It now recommends a concrete font, transition, text effect, licensed CC0 music loop (when requested), and template for each brief. The chosen template composition is rendered as a muted opening segment and included in the final EditorVideo export; a dedicated integration smoke test verifies this end-to-end path. The external Remotion resource catalog, Poly Haven models/HDRIs and the broader Kenney audio pack remain reference-only until individual assets are imported and checked.
 
+## Extended AI motion catalog
+
+In addition to the 305-entry local resource registry, VIDEO_STUDIO installs the MIT-licensed Opus Motion Library as a Git dependency pinned to commit `7bde15aa904671fb0a1a06c2d88e7012dbab2069`. Counts are read from that exact package's machine-readable files at runtime:
+
+- 617 parameterised motions
+- 148 visual styles
+- 97 transitions
+- 33 ready-made recipes
+
+That is 895 entries in the pinned Opus catalog and 1,200 entries across the local and Opus catalogs before deduplication (some categories overlap conceptually). Search uses the upstream relevance suggester; the editor can inspect a motion's props and overlay capability, render it to MP4/WebM-alpha, and composite the rendered result into the final edit. The Opus render smoke command is included in CI; it must pass before all 617 motions should be described as render-verified.
+
 ## Pinned external sources
 
 - [RenderComp free Remotion templates](https://github.com/RenderComp/free-remotion-templates) — 50 MIT compositions, pinned in `vendor/rendercomp`.
