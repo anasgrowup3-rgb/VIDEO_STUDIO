@@ -32,5 +32,5 @@ try {
   }
   console.log(`Successfully rendered ${templateIds.length} upstream templates and ${effectIds.length} core effect components.`);
 } finally {
-  await browser.close();
+  await browser.close({ silent: true });
 }
