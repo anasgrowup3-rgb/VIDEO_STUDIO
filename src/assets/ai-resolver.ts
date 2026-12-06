@@ -78,10 +78,14 @@ export function recommendTextEffectForEdit(brief: Pick<EditBrief, "tone" | "capt
 
 export function recommendFontForEdit(brief: Pick<EditBrief, "tone">): StudioResource {
   const id = brief.tone === "premium"
-    ? "montserrat-variable"
+    ? "manrope-variable"
     : brief.tone === "energetic" || brief.tone === "playful"
       ? "space-grotesk-variable"
-      : "inter-variable";
+      : brief.tone === "cinematic" || brief.tone === "documentary" || brief.tone === "emotional"
+        ? "playfair-display-variable"
+        : brief.tone === "calm"
+          ? "lora-variable"
+          : "inter-variable";
   const resource = RESOURCE_REGISTRY.find((item) => item.id === id && item.status === "bundled");
   if (!resource) throw new Error(`No bundled font available: ${id}`);
   return resource;
