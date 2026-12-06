@@ -126,7 +126,7 @@ app.post("/api/render", async (req, res) => {
   const filename = basename(input.assetId);
   if (filename !== input.assetId) return res.status(400).json({ error: "Invalid asset identifier." });
   const sourcePath = join(UPLOAD_DIR, filename);
-  let sourceInfo;
+  let sourceInfo: Awaited<ReturnType<typeof probeMedia>>;
   try { sourceInfo = await probeMedia(sourcePath, filename); }
   catch { return res.status(404).json({ error: "Uploaded source media was not found or could not be inspected." }); }
   if (sourceInfo.kind !== "video") return res.status(400).json({ error: "The editor render currently requires a video source." });
