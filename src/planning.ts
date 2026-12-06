@@ -1,6 +1,6 @@
-import type { EditBrief, EditPlan, MediaAsset } from "./domain.js";
-import { getStyle } from "./styles/library.js";
-import { resolveResourcesForEdit } from "./assets/ai-resolver.js";
+import type { EditBrief, EditPlan, MediaAsset } from "./domain";
+import { getStyle } from "./styles/library";
+import { resolveResourcesForEdit } from "./assets/ai-resolver";
 
 export function createEditPlan(brief: EditBrief, assets: MediaAsset[]): EditPlan {
   const style = getStyle(brief.styleId);
