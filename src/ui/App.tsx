@@ -8,6 +8,7 @@ type Asset = { id: string; path: string; kind: string; durationSeconds?: number;
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
 type Plan = { recommendedTemplateId: string; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
 type MediaAnalysis = { sceneChanges: Array<{ timeSeconds: number }>; silences: Array<{ startSeconds: number; endSeconds: number }>; analyzedAt: string; engine: "FFmpeg" };
+type OpusMotion = { kind: "motion"; id: string; score: number; why: string[]; overlay?: boolean; overlayProps?: Record<string, unknown>; props?: Record<string, unknown>; title?: string; category?: string; };
 type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
 
 const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
@@ -45,6 +46,12 @@ export const App: React.FC = () => {
   const [selectedTransitionId, setSelectedTransitionId] = useState("remotion-fade");
   const [selectedEffectId, setSelectedEffectId] = useState("kinetic-title");
   const [selectedResourceInfo, setSelectedResourceInfo] = useState("");
+  const [opusQuery, setOpusQuery] = useState("");
+  const [opusResults, setOpusResults] = useState<OpusMotion[]>([]);
+  const [opusSearching, setOpusSearching] = useState(false);
+  const [selectedOpusMotion, setSelectedOpusMotion] = useState<OpusMotion | null>(null);
+  const [opusPropsText, setOpusPropsText] = useState("{}");
+  const [opusMode, setOpusMode] = useState<"overlay" | "replace">("overlay");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [styleId, setStyleId] = useState("creator-fast-cut");
   const [title, setTitle] = useState("A story worth watching");
@@ -143,6 +150,30 @@ export const App: React.FC = () => {
     }
   };
 
+  const searchOpusLibrary = async () => {
+    if (opusQuery.trim().length < 2) { setError("Enter at least two characters to search the motion library."); return; }
+    setOpusSearching(true);
+    setError("");
+    try {
+      const params = new URLSearchParams({ query: opusQuery.trim(), limit: "12" });
+      const response = await fetch(`/api/resources/opus?${params.toString()}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Opus Motion search failed.");
+      setOpusResults(data.results ?? []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Opus Motion search failed.");
+    } finally {
+      setOpusSearching(false);
+    }
+  };
+
+  const chooseOpusMotion = (motion: OpusMotion) => {
+    setSelectedOpusMotion(motion);
+    setOpusPropsText(JSON.stringify(motion.props ?? {}, null, 2));
+    setOpusMode(motion.overlay ? "overlay" : "replace");
+    setSelectedResourceInfo(`Opus Motion selected: ${motion.id} · ${motion.overlay ? "transparent overlay" : "full-frame scene"}`);
+  };
+
   const createPlan = async () => {
     setError("");
     try {
@@ -164,6 +195,13 @@ export const App: React.FC = () => {
     setError("");
     setJob(null);
     try {
+      let opusMotionProps: Record<string, unknown> | undefined;
+      if (selectedOpusMotion) {
+        const parsedProps: unknown = JSON.parse(opusPropsText);
+        if (!parsedProps || typeof parsedProps !== "object" || Array.isArray(parsedProps)) throw new Error("Opus Motion props must be a JSON object.");
+        opusMotionProps = parsedProps as Record<string, unknown>;
+        if (opusMode === "overlay" && !selectedOpusMotion.overlay) throw new Error("This motion cannot be used as a transparent overlay. Choose full-frame mode.");
+      }
       const response = await fetch("/api/render", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -279,7 +317,7 @@ export const App: React.FC = () => {
         <div className="timeline-panel">
           <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Non-destructive source range</strong></div><span className="count-pill">{Math.max(0, trimEnd - trimStart).toFixed(1)} sec</span></div>
           <div className="timeline-track"><div className="track-label">V1</div><div className="clip-block"><span>{asset ? asset.id : "No source clip"}</span><small>Video</small></div></div>
-          <div className="timeline-track"><div className="track-label">A1</div><div className={`clip-block audio-clip ${selectedAudioId ? "" : "muted-clip"}`}><span>{selectedAudioId || "No audio resource selected"}</span><small>Audio</small></div></div>
+          {selectedOpusMotion && <div className="timeline-track"><div className="track-label">M1</div><div className="clip-block"><span>{selectedOpusMotion.id}</span><small>{opusMode === "overlay" ? "Motion overlay" : "Motion scene"}</small></div></div>}\n          <div className="timeline-track"><div className="track-label">A1</div><div className={`clip-block audio-clip ${selectedAudioId ? "" : "muted-clip"}`}><span>{selectedAudioId || "No audio resource selected"}</span><small>Audio</small></div></div>
           <div className="trim-controls">
             <label>In <input type="number" min="0" step="0.1" value={trimStart} onChange={(e) => setTrimStart(Math.min(trimEnd - 0.1, Math.max(0, Number(e.target.value))))} /></label>
             <label>Out <input type="number" min="0.1" step="0.1" value={trimEnd} onChange={(e) => setTrimEnd(Math.min(asset?.durationSeconds ?? Infinity, Math.max(trimStart + 0.1, Number(e.target.value))))} /></label>
