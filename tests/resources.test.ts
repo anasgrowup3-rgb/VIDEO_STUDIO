@@ -8,7 +8,7 @@ describe("integrated resource library", () => {
   it("tracks bundled font faces and their license declarations", () => {
     expect(FONT_CATALOG.length).toBe(9);
     expect(STYLE_LIBRARY.length).toBe(20);
-    expect(RESOURCE_REGISTRY.length).toBe(291);
+    expect(RESOURCE_REGISTRY.length).toBe(305);
     expect(FONT_CATALOG.every((font) => font.status === "bundled" && font.license.length > 0)).toBe(true);
   });
   it("exposes twenty executable Remotion transitions and fifty MIT templates to AI search", () => {
