@@ -1,4 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { Player } from "@remotion/player";
+import { FONT_CATALOG } from "../assets/fonts";
+import { EditorVideo, type EditorVideoProps } from "../remotion/EditorVideo";
 import { STYLE_LIBRARY } from "../styles/library";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
@@ -32,6 +35,7 @@ export const App: React.FC = () => {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [selectedAudioId, setSelectedAudioId] = useState("");
+  const [selectedAudioPath, setSelectedAudioPath] = useState("");
   const [selectedFontId, setSelectedFontId] = useState("inter-bold");
   const [selectedTransitionId, setSelectedTransitionId] = useState("remotion-fade");
   const [selectedEffectId, setSelectedEffectId] = useState("kinetic-title");
@@ -82,6 +86,12 @@ export const App: React.FC = () => {
   }, [jobId]);
 
   const selectedStyle = useMemo(() => STYLE_LIBRARY.find((s) => s.id === styleId), [styleId]);
+  const outputSize = useMemo(() => ({ "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] }[brief.aspectRatio] ?? [1920, 1080]), [brief.aspectRatio]);
+  const previewProps = useMemo<EditorVideoProps>(() => ({
+    assetPath: asset?.path ?? "", durationSeconds: Math.max(1, trimEnd - trimStart), outputWidth: outputSize[0], outputHeight: outputSize[1], fps: 30,
+    title, subtitle, styleId, audioPath: selectedAudioPath, fontFamily: FONT_CATALOG.find((font) => font.id === selectedFontId)?.family ?? "Inter",
+    transitionId: selectedTransitionId, effectId: selectedEffectId, trimStartFrame: Math.floor(trimStart * 30), trimEndFrame: Math.floor(trimEnd * 30), captions: []
+  }), [asset, trimEnd, trimStart, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId]);
   const updateBrief = (key: keyof typeof defaults, value: string | number) => setBrief((current) => ({ ...current, [key]: value }));
 
   const upload = async (file?: File) => {
@@ -155,6 +165,7 @@ export const App: React.FC = () => {
       const application = data.application;
       if (application.kind === "audio") {
         setSelectedAudioId(resource.id);
+        setSelectedAudioPath(application.assetPath);
         setSelectedResourceInfo(`Audio asset ready: ${application.assetPath}`);
       } else if (application.kind === "font") {
         setSelectedFontId(resource.id);
@@ -188,7 +199,7 @@ export const App: React.FC = () => {
       <aside className="left-panel panel">
         <div className="panel-heading"><div><span className="eyebrow">01 / SOURCE</span><h2>Media</h2></div><span className="count-pill">{asset ? "1 file" : "0 files"}</span></div>
         <label className="upload-zone">
-          <input type="file" accept="video/*,audio/*" onChange={(e) => upload(e.target.files?.[0])} />
+          <input type="file" accept="video/*" onChange={(e) => upload(e.target.files?.[0])} />
           <span className="upload-icon">↑</span>
           <strong>{uploading ? "Uploading…" : "Import media"}</strong>
           <small>MP4, MOV, WebM, MP3, WAV</small>
@@ -222,7 +233,7 @@ export const App: React.FC = () => {
       <section className="center-panel">
         <div className="preview-header"><div><span className="eyebrow">LIVE COMPOSITION</span><h2>Editor preview</h2></div><span className="format-pill">{brief.aspectRatio}</span></div>
         <div className="preview-frame">
-          {asset ? <video key={asset.url} src={asset.url} controls /> : <div className="empty-preview"><div className="play-orb">▶</div><h3>Your video preview</h3><p>Import a source clip to begin editing.</p></div>}
+          <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, Math.ceil(previewProps.durationSeconds * previewProps.fps))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />
         </div>
         <div className="title-controls">
           <label className="field-label">Main title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
