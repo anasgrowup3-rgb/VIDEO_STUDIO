@@ -16,6 +16,7 @@ import { detectSceneChanges, detectSilence } from "../src/media/analyze";
 import type { MediaAnalysis } from "../src/domain";
 import type { EditorVideoProps } from "../src/remotion/EditorVideo";
 import { getOpusMotionInfo, getOpusMotionStats, renderOpusMotion, searchOpusMotions } from "../src/assets/opus-motion";
+import { getProject, listProjects, saveProject } from "../src/projects/store";
 
 const PORT = Number(process.env.PORT ?? 3001);
 const PUBLIC_DIR = resolve("public");
@@ -73,6 +74,38 @@ const app = express();
 app.use(express.json({ limit: "2mb" }));
 app.use("/uploads", express.static(UPLOAD_DIR));
 app.use("/renders", express.static(OUTPUT_DIR));
+
+app.get("/api/projects", async (_req, res) => {
+  res.json({ projects: await listProjects() });
+});
+
+app.post("/api/projects", async (req, res) => {
+  try {
+    const project = await saveProject(undefined, req.body);
+    res.status(201).json({ project });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : "Project could not be saved." });
+  }
+});
+
+app.get("/api/projects/:id", async (req, res) => {
+  try {
+    const project = await getProject(req.params.id);
+    if (!project) return res.status(404).json({ error: "Project not found." });
+    res.json({ project });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : "Project could not be loaded." });
+  }
+});
+
+app.put("/api/projects/:id", async (req, res) => {
+  try {
+    const project = await saveProject(req.params.id, req.body);
+    res.json({ project });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : "Project could not be saved." });
+  }
+});
 
 app.get("/api/health", async (_req, res) => {
   const ffmpeg = await checkFfmpegAvailability();
