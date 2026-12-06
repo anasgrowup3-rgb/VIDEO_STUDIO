@@ -3,6 +3,7 @@ import { findResources, RESOURCE_REGISTRY } from "../src/assets/registry.js";
 import { FONT_CATALOG } from "../src/assets/fonts.js";
 import { STYLE_LIBRARY } from "../src/styles/library.js";
 import { TRANSITION_LIBRARY } from "../src/library/transitions.js";
+import { resolveResourceApplication } from "../src/assets/apply-resource.js";
 
 describe("integrated resource library", () => {
   it("tracks bundled font faces and their license declarations", () => {
@@ -17,6 +18,16 @@ describe("integrated resource library", () => {
     expect(findResources("rendercomp-", "template")).toHaveLength(50);
     expect(findResources("kinetic", "text-effect").length).toBe(2);
     expect(findResources("wipe", "transition")[0]?.testComposition).toBe("Transition-remotion-wipe");
+  });
+  it("resolves every executable resource to a real application descriptor", () => {
+    const executable = RESOURCE_REGISTRY.filter((resource) => resource.status !== "reference-only" && resource.status !== "pending-verification");
+    expect(executable.length).toBeGreaterThan(250);
+    for (const resource of executable) {
+      expect(() => resolveResourceApplication(resource.id), resource.id).not.toThrow();
+      const application = resolveResourceApplication(resource.id);
+      if (resource.category === "template") expect(application).toMatchObject({ kind: "template", compositionId: resource.testComposition });
+      if (resource.category === "audio") expect(application).toMatchObject({ kind: "audio" });
+    }
   });
   it("does not mislabel external catalogs as integrated resources", () => {
     const external = RESOURCE_REGISTRY.filter((resource) => resource.status === "reference-only");
