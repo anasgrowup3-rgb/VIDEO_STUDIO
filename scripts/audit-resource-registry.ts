@@ -7,15 +7,16 @@ const [registrySource, fontSource] = await Promise.all([
   readFile("src/assets/registry.ts", "utf8"),
   readFile("src/assets/fonts.ts", "utf8")
 ]);
-const directIds = [...registrySource.matchAll(/\{\s*id:\s*"([^"]+)"/g)].map((match) => match[1]!);
+const directResourceLines = registrySource.split("\n").filter((line) => /\{\s*id:\s*"/.test(line));
+const directIds = directResourceLines.map((line) => line.match(/id:\s*"([^"]+)"/)?.[1] ?? "").filter(Boolean);
 const directStatusCounts = Object.fromEntries(
   ["bundled", "generated", "integrated-code", "reference-only", "pending-verification"].map((status) => [
-    status, [...registrySource.matchAll(new RegExp('status:\\s*"' + status + '"', "g"))].length
+    status, directResourceLines.filter((line) => line.includes('status: "' + status + '"')).length
   ])
 );
 const directCategoryCounts = Object.fromEntries(
   ["font", "template", "transition", "text-effect", "audio", "3d"].map((category) => [
-    category, [...registrySource.matchAll(new RegExp('category:\\s*"' + category + '"', "g"))].length
+    category, directResourceLines.filter((line) => line.includes('category: "' + category + '"')).length
   ])
 );
 const fontEntries = [...fontSource.matchAll(/\{\s*id:\s*"([^"]+)"[^}]*\}/g)].map((match) => match[0]);
@@ -39,12 +40,7 @@ const categoryCounts = Object.fromEntries(
   ])
 );
 const catalogMissing = resources.filter((resource) => !resource.id || !resource.name || !resource.category || !resource.status || !resource.license || !resource.source || !resource.apply).map((resource) => resource.id);
-const directFieldCounts = {
-  source: [...registrySource.matchAll(/source:\s*["']/g)].length,
-  license: [...registrySource.matchAll(/license:\s*["']/g)].length,
-  apply: [...registrySource.matchAll(/apply:\s*["']/g)].length
-};
-const missingDirectFields = directIds.length - Math.min(directIds.length, directFieldCounts.source, directFieldCounts.license, directFieldCounts.apply);
+const missingDirectFields = directResourceLines.filter((line) => !/source:\s*["']/.test(line) || !/license:\s*["']/.test(line) || !/apply:\s*["']/.test(line)).map((line) => line.match(/id:\s*"([^"]+)"/)?.[1] ?? "(unknown)");
 const ids = [...directIds, ...fontIds, ...resources.map((resource) => resource.id)];
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 const opus = getOpusMotionStats();
@@ -67,4 +63,4 @@ const report = {
   sixStageStatusField: "not yet normalized; legacy registry status retained"
 };
 process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-if (catalogMissing.length || missingDirectFields || duplicateIds.length) process.exitCode = 1;
+if (catalogMissing.length || missingDirectFields.length || duplicateIds.length) process.exitCode = 1;
