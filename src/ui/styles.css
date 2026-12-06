@@ -116,3 +116,4 @@ button { cursor: pointer; }
 .opus-results { display: grid; gap: 7px; max-height: 250px; overflow: auto; }
 .opus-selected { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ffffff18; }
 .opus-selected textarea { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid #30445f; border-radius: 7px; background: #080f1b; color: #dce8f8; padding: 8px; font: 10px/1.5 ui-monospace,monospace; }
+.opus-stats { display: block; color: #8fa6c4; font-size: 8px; margin: -3px 0 8px; }
