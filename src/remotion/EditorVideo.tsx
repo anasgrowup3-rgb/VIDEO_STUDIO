@@ -24,10 +24,15 @@ export type EditorVideoProps = {
   trimStartFrame: number;
   trimEndFrame: number;
   captions: CaptionCue[];
+  motionAssetPath?: string;
+  motionAssetMode?: "overlay" | "replace";
+  motionAssetOpacity?: number;
+  motionAssetLoop?: boolean;
 };
 
 export const EditorVideo: React.FC<EditorVideoProps> = ({
-  assetPath, title, subtitle, styleId, audioPath, fontFamily, transitionId, effectId, trimStartFrame, trimEndFrame, captions
+  assetPath, title, subtitle, styleId, audioPath, fontFamily, transitionId, effectId, trimStartFrame, trimEndFrame, captions,
+  motionAssetPath = "", motionAssetMode = "overlay", motionAssetOpacity = 0.85, motionAssetLoop = false
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -65,13 +70,16 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
   })();
 
   return <AbsoluteFill style={{ backgroundColor: "#080b12", fontFamily, overflow: "hidden", perspective: 1200 }}>
-    {assetPath
+    {motionAssetPath && motionAssetMode === "replace"
+      ? <Video src={staticFile(motionAssetPath)} loop={motionAssetLoop} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      : assetPath
       ? <Video src={staticFile(assetPath)} startFrom={trimStartFrame} endAt={trimEndFrame} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `contrast(${style.color.contrast}) saturate(${style.color.saturation})` }} />
       : <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", color: "#dce5f3", background: "radial-gradient(circle at 50% 35%, #293a58, #090d16 72%)" }}>
           <div style={{ fontSize: 26, letterSpacing: 8, color: "#8bb8ff" }}>VIDEO STUDIO</div>
           <div style={{ fontSize: 72, fontWeight: 800, marginTop: 24 }}>Your edit preview</div>
           <div style={{ fontSize: 24, color: "#a8b4c7", marginTop: 18 }}>Upload a source clip to begin</div>
         </AbsoluteFill>}
+    {motionAssetPath && motionAssetMode === "overlay" && <Video src={staticFile(motionAssetPath)} loop={motionAssetLoop} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: motionAssetOpacity, pointerEvents: "none" }} />}
     {title && <Sequence from={0} durationInFrames={180}>
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 100, pointerEvents: "none" }}>
         <div style={{ ...transitionStyle, opacity: titleOpacity * progress, textAlign: "center", color: "#fff", fontSize: 88, lineHeight: 1.05, fontWeight: 800, textShadow: "0 8px 38px #000c", maxWidth: "90%" }}>{title}</div>
