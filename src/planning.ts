@@ -1,10 +1,11 @@
 import type { EditBrief, EditPlan, MediaAsset } from "./domain.js";
 import { getStyle } from "./styles/library.js";
+import { resolveResourcesForEdit } from "./assets/ai-resolver.js";
 
 export function createEditPlan(brief: EditBrief, assets: MediaAsset[]): EditPlan {
   const style = getStyle(brief.styleId);
   if (!style) throw new Error(`Unknown style recipe: ${brief.styleId}`);
-  const steps: EditPlan["steps"] = [
+  const resourceBundle = resolveResourcesForEdit(brief);\n  const steps: EditPlan["steps"] = [\n    { id: "select-resources", action: "Resolve fonts, transitions, typography, audio, and spatial components from the executable resource library.", rationale: "Only bundled, generated, or integrated-code resources may be applied automatically.", status: "planned" },
     { id: "inspect-media", action: "Inspect media metadata, duration, frame rate, dimensions, and audio streams.", rationale: "Establish source constraints before editing.", status: "planned" },
     { id: "transcribe", action: "Transcribe spoken audio with word-level timestamps when speech is present.", rationale: "Support accurate story structure and captions.", status: "planned" },
     { id: "select-story", action: "Select story beats while preserving all must-keep moments.", rationale: "Align the narrative with the user's goal and audience.", status: "planned" },
@@ -14,5 +15,5 @@ export function createEditPlan(brief: EditBrief, assets: MediaAsset[]): EditPlan
     { id: "render", action: `Render ${brief.outputWidth}x${brief.outputHeight} at ${brief.fps} fps.`, rationale: "Match the requested delivery format.", status: "planned" },
     { id: "quality-check", action: "Validate duration, dimensions, frame rate, audio peak/loudness, black frames, and output integrity.", rationale: "Catch technical defects before delivery.", status: "planned" }
   ];
-  return { id: crypto.randomUUID(), brief, assets, steps, createdAt: new Date().toISOString() };
+  return { id: crypto.randomUUID(), brief, assets, steps, createdAt: new Date().toISOString(), resources: { fonts: resourceBundle.fonts.map((r) => r.id), transitions: resourceBundle.transitions.map((r) => r.id), textEffects: resourceBundle.textEffects.map((r) => r.id), audio: resourceBundle.audio.map((r) => r.id), spatial: resourceBundle.spatial.map((r) => r.id) } };
 }
