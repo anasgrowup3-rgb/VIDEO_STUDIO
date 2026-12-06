@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Video, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { getStyle } from "../styles/library";
 import { CaptionPop } from "./effects/TextEffects";
 import { LowerThird } from "./effects/SpatialEffects";
@@ -39,7 +39,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
 
   return <AbsoluteFill style={{ backgroundColor: "#080b12", fontFamily, overflow: "hidden", perspective: 1200 }}>
     {assetPath
-      ? <OffthreadVideo src={staticFile(assetPath)} startFrom={trimStartFrame} endAt={trimEndFrame} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `contrast(${style.color.contrast}) saturate(${style.color.saturation})` }} />
+      ? <Video src={staticFile(assetPath)} startFrom={trimStartFrame} endAt={trimEndFrame} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `contrast(${style.color.contrast}) saturate(${style.color.saturation})` }} />
       : <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", color: "#dce5f3", background: "radial-gradient(circle at 50% 35%, #293a58, #090d16 72%)" }}>
           <div style={{ fontSize: 26, letterSpacing: 8, color: "#8bb8ff" }}>VIDEO STUDIO</div>
           <div style={{ fontSize: 72, fontWeight: 800, marginTop: 24 }}>Your edit preview</div>
