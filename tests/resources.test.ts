@@ -7,6 +7,7 @@ import { TRANSITION_LIBRARY } from "../src/library/transitions.js";
 describe("integrated resource library", () => {
   it("tracks bundled font faces and their license declarations", () => {
     expect(FONT_CATALOG.length).toBe(9);
+    expect(new Set(FONT_CATALOG.map((font) => font.family)).size).toBe(6);
     expect(STYLE_LIBRARY.length).toBe(20);
     expect(RESOURCE_REGISTRY.length).toBe(284);
     expect(FONT_CATALOG.every((font) => font.status === "bundled" && font.license.length > 0)).toBe(true);
