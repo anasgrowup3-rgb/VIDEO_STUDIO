@@ -35,7 +35,8 @@
     "render:fonts-smoke": "remotion render src/index.ts FontShowcase /tmp/video-studio-fonts-smoke.mp4 --frames=0-29",
     "test:media-integration": "tsx scripts/test-media-analysis.ts",
     "assets:opus-suggest": "node scripts/opus-motion-search.mjs",
-    "render:opus-smoke": "tsx scripts/render-opus-smoke.ts"
+    "render:opus-smoke": "tsx scripts/render-opus-smoke.ts",
+    "render:template-apply-smoke": "tsx scripts/render-template-apply-smoke.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
