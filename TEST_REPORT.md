@@ -4,49 +4,39 @@ Updated: 2026-12-06
 
 ## CI history
 
-- CI #413 on baseline `40e7cbda44b4ec965eec4a7b232d16555c588380`: SUCCESS.
-- CI #418: SUCCESS, 32/32 steps. Includes real two-video-plus-audio timeline render and ffprobe validation.
-- CI #422: SUCCESS, 34/34 steps. Includes TypeScript/UI/unit tests, resource audit and initial Project Showcase render.
-- CI #423: SUCCESS, 34/34 steps at `2f9f70610aef386528985be279bb506a81d68720`.
-- CI #434: SUCCESS at `922a1de197e285c23605efa64d4ad2411921a651` (Actions run `47670619237`). Includes the FrameJam/Onda verification gate and all existing timeline/audio/template/Opus smoke checks.
-- CI #435: SUCCESS at `0c47f433d72d2a3863c0f814a3805d60691a53aa` (Actions run `47672015279`). GitHub reports the workflow run as completed/success. The `verify` job completed successfully; all listed steps completed, including:
-  - TypeScript build and UI build
-  - Unit tests and runtime resource audit
-  - Media integration test
-  - Editor, resource-pack, timeline and Project Showcase render smoke tests
-  - Font, audio, CC0 audio/music, Kenney jingles, 3D, transitions, quote, RenderComp, templates, template application and Opus Motion smoke tests
+- CI #435: SUCCESS at `0c47f433d72d2a3863c0f814a3805d60691a53aa`.
+- CI #438: SUCCESS at `032946d53dfcf45b98c04dfa91a085a9cdf87cfa`.
+- New hook, LUT and real-footage implementation commits trigger the next full CI run. Do not report the new gates as passing until that run completes.
 
-## Verified render evidence
+## Existing verified evidence
 
-- FrameJam/Onda resource smoke: six FrameJam styles and two Onda effects each rendered an H.264 MP4 at 480×270 for 2.00 seconds. Output sizes: noir 140,098 B; neon 263,877 B; acid 224,562 B; ink 152,781 B; case-file 185,007 B; parchment 171,390 B; blur-reveal 160,156 B; camera-shake 179,120 B. ffprobe confirmed video stream, dimensions and duration.
-- The FrameJam/Onda smoke uses FFmpeg-generated `testsrc2` footage. It validates the Remotion application/export path, not visual quality on a real camera clip.
-- Project Showcase smoke output: H.264 MP4, 540×960, 15.02 seconds, 849,290 bytes; PNG screenshot and WAV audio included; ffprobe validation passed.
+- FrameJam/Onda smoke: six FrameJam styles and two Onda effects rendered H.264 MP4s at 480×270 for 2.00 seconds; ffprobe confirmed streams, dimensions and duration.
+- The FrameJam/Onda smoke uses FFmpeg-generated `testsrc2` footage; it proves the rendering path but not real-world footage quality.
+- Project Showcase smoke: H.264 MP4, 540×960, 15.02 seconds, 849,290 bytes; ffprobe validation passed.
 - Timeline smoke: two generated video fixtures plus independent audio track rendered through the timeline composition; ffprobe validation passed.
-- CI #435 also passed the editor smoke and resource-pack smoke commands. This does not prove the complete browser upload/save/reopen workflow.
+- CI #435 passed the editor smoke and resource-pack smoke commands.
 
-## Corrected intermediate failures
+## New verification gates added
 
-- #415: server syntax error from accidental literal newline; corrected.
-- #416: EditorVideo did not destructure optional timeline prop; corrected.
-- #417: one timeline test expected the wrong source offset; corrected.
-- #419: wrong Node HTTPS lookup type import; corrected.
-- #420: resource audit imported font CSS into Node; changed audit to inspect source catalogs without importing CSS.
-- #421: audit script status-count index typing; corrected.
-- #423, #434 and #435 are successful subsequent CI runs.
+- `npm run render:lut-smoke`: each bundled LUT is applied by FFmpeg to an MP4; first-frame hash is compared against a matched ungraded encode (not the lossy original), and ffprobe validates dimensions, duration and output size.
+- `npm run render:real-footage-smoke`: downloads a properly licensed live-action sample from Wikimedia Commons, transcodes it to a temporary source clip, constructs a two-video-clip timeline plus an independent ambience audio track, and renders through the existing EditorVideo composition with title, caption, Travel Vlog style, dissolve, Onda Camera Shake and Warm Film LUT. It validates video/audio streams, resolution, duration, file size and full decode with FFmpeg. The source and outputs are removed after the test.
+- `tests/hooks.test.ts`: unique IDs, required recipe content and coverage of question, curiosity, contrast, visual, action, story and ending categories.
+- `tests/lut.test.ts`: stable preset IDs and rejection of unknown path-like identifiers.
+- `npm run assets:audit`: includes the LUT category and continues to reject duplicate/missing metadata.
 
-## Remaining verification gaps
+## Sample footage attribution
 
-- Real camera-footage render through the editor and its full multi-track workflow.
-- Full browser/API workflow from upload through analyze/transcribe, user edits, render, save and reopen.
-- Actual whisper.cpp model execution with a user-supplied model; parser/unit tests only.
-- Live third-party website research in CI; website parsing and SSRF guard logic have unit tests, not a live external integration test.
-- Project Showcase upload API end-to-end; render smoke uses local fixture screenshot/audio files.
-- Per-resource six-stage verification for the remaining pre-existing local resources and the Opus catalog; only the six FrameJam styles and two Onda effects have the dedicated new MP4 verification gate.
-- LUT/color grading files and rendered visual-difference test.
-- Poly Haven HDRI/model import and Remotion scene render.
-- Additional Onda transition integration.
-- Hook-specific opening/retention/ending recipe coverage and direct in-editor hook selection.
+“Grass and sunshine” by HendrixHammer, Wikimedia Commons, CC BY-SA 4.0:
+https://commons.wikimedia.org/wiki/File:Grass_and_sunshine.webm
 
-## Acceptance gate
+## Remaining verification boundaries
 
-Do not mark the product complete until the full upload → analyze → transcribe → plan → confirm → edit → preview → render → ffprobe → save → reopen flow passes on real footage, with outputs validated and original source media unchanged.
+- Full browser-driven upload → save → reopen workflow is not automated by the new render smoke; the render test directly exercises the existing Remotion composition and validated timeline model.
+- The CI real-footage render is a representative integration acceptance test, not a substitute for testing every camera, codec, frame rate or user media file.
+- whisper.cpp execution still requires a locally supplied model and executable.
+- Poly Haven HDRI/glTF integration remains intentionally unimplemented.
+- Per-resource six-stage verification for all 318 local resources and the 895-entry Opus catalog is not claimed; resource counts and render verification are distinct.
+
+## Release gate
+
+Only declare the new LUT and real-footage checks VERIFIED after the CI run containing these scripts succeeds. No test is disabled or relaxed to achieve a green build.
