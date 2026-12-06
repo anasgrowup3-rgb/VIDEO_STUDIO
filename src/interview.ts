@@ -1,5 +1,5 @@
-import { EditInterviewSchema, type EditBrief, type EditInterview } from "./domain.js";
-import { recommendStyle } from "./styles/library.js";
+import { EditInterviewSchema, type EditBrief, type EditInterview } from "./domain";
+import { recommendStyle } from "./styles/library";
 
 const DIMENSIONS: Record<EditInterview["aspectRatio"], [number, number]> = {
   "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350]
