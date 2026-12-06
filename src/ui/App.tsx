@@ -33,6 +33,7 @@ export const App: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [resources, setResources] = useState<Resource[]>([]);
+  const [resourceTotal, setResourceTotal] = useState(0);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [selectedAudioId, setSelectedAudioId] = useState("");
@@ -65,7 +66,7 @@ export const App: React.FC = () => {
     if (category !== "all") params.set("category", category);
     fetch(`/api/resources?${params.toString()}`)
       .then((r) => r.json())
-      .then((data) => setResources(data.resources ?? []))
+      .then((data) => { setResources(data.resources ?? []); setResourceTotal(data.catalogTotal ?? data.total ?? 0); })
       .catch(() => setResources([]));
   }, [query, category]);
 
@@ -127,7 +128,7 @@ export const App: React.FC = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not create edit plan");
       setPlan(data.plan);
-      setSelectedTemplateId(data.plan.recommendedTemplateId);
+      
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not create edit plan");
     }
@@ -142,7 +143,7 @@ export const App: React.FC = () => {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
-          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId,
+          fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId, templateResourceId: selectedTemplateId || undefined,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
           brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)) }
         })
@@ -180,7 +181,7 @@ export const App: React.FC = () => {
         setSelectedResourceInfo(`Text effect applied: ${application.componentName}`);
       } else if (application.kind === "template") {
         setSelectedTemplateId(resource.id);
-        setSelectedResourceInfo(`Template composition available (standalone template mode): ${application.compositionId}`);
+        setSelectedResourceInfo(`Standalone template selected: ${application.compositionId}. This exports the selected motion template as a separate video composition.`);
       } else {
         setSelectedResourceInfo(`Component resolved: ${application.componentName ?? resource.name}`);
       }
@@ -260,7 +261,7 @@ export const App: React.FC = () => {
       </section>
 
       <aside className="right-panel panel">
-        <div className="panel-heading"><div><span className="eyebrow">03 / RESOURCE LIBRARY</span><h2>Assets</h2></div><span className="count-pill">264</span></div>
+        <div className="panel-heading"><div><span className="eyebrow">03 / RESOURCE LIBRARY</span><h2>Assets</h2></div><span className="count-pill">{resourceTotal}</span></div>
         <input className="search-input" placeholder="Search templates, fonts, sounds…" value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="category-tabs">{categories.map((c) => <button key={c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c === "all" ? "All" : c.replace("-", " ")}</button>)}</div>
         <div className="selection-note">{selectedResourceInfo ? <span>{selectedResourceInfo}</span> : selectedAudioId ? <span>Audio selected: <b>{selectedAudioId}</b></span> : "Choose a sound, font, effect or template to add it to the edit plan."}</div>
