@@ -4,7 +4,7 @@ AI-assisted video editing workspace built on TypeScript, React, Remotion and FFm
 
 ## Integrated resource library
 
-The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts` and included in each generated edit plan.
+The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts`, concrete component/asset resolution is in `src/assets/apply-resource.ts`, and selected resource IDs plus a recommended template are included in each generated edit plan.
 
 | Resource group | Integrated assets |
 |---|---|
@@ -62,6 +62,7 @@ If the repository was cloned without submodules, run `git submodule update --ini
 - `npm run assets:generate-audio` — generate five original WAV cues.
 - `npm run assets:copy-cc0-audio` — copy selected CC0 OGG SFX after license-manifest checks.
 - `npm run assets:copy-cc0-music` — copy CC0 loops after SHA-256 verification.
+- `npm run assets:verify-audio` — ffprobe all copied audio files and check their SHA-256 manifests.
 - `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:3d-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
 - `npm run render:templates-smoke` — bundle once and render a still from each of the 50 upstream compositions.
 - `npm run render` — render the Main composition to `out/video.mp4`.
