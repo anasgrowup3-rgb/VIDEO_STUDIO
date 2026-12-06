@@ -4,7 +4,7 @@ import { mkdir, rm, stat } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { FRAMEJAM_STYLE_LIBRARY } from "../src/styles/framejam.js";
-import { FONT_CATALOG } from "../src/assets/fonts.js";
+import { FONT_CATALOG } from "../src/assets/font-catalog.js";
 import { probeMedia } from "../src/media/probe.js";
 
 function run(command:string,args:string[]):Promise<void>{
