@@ -21,7 +21,8 @@
     "render:cc0-audio-smoke": "remotion render src/index.ts CC0AudioShowcase /tmp/video-studio-cc0-audio-smoke.mp4",
     "assets:copy-cc0-music": "node scripts/copy-cc0-music.mjs",
     "render:music-smoke": "remotion render src/index.ts CC0MusicShowcase /tmp/video-studio-music-smoke.mp4",
-    "render:templates-smoke": "node scripts/render-template-smoke.mjs"
+    "render:templates-smoke": "node scripts/render-template-smoke.mjs",
+    "assets:verify-audio": "node scripts/verify-audio-assets.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
