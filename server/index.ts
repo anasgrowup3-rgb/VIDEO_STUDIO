@@ -37,6 +37,7 @@ const upload = multer({
 
 type Job = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string; plan?: unknown };
 const jobs = new Map<string, Job>();
+let serveUrl = "";
 
 const RenderSchema = z.object({
   assetId: z.string().min(1),
@@ -137,7 +138,8 @@ app.post("/api/render", async (req, res) => {
   const fontApplication = resolveResourceApplication(input.fontResourceId);
   const transitionApplication = resolveResourceApplication(input.transitionResourceId);
   const effectApplication = resolveResourceApplication(input.effectResourceId);
-  if (fontApplication.kind !== "font" || transitionApplication.kind !== "transition" || effectApplication.kind !== "component") {
+  const effectResource = findResources("").find((resource) => resource.id === input.effectResourceId);
+  if (fontApplication.kind !== "font" || transitionApplication.kind !== "transition" || effectApplication.kind !== "component" || effectResource?.category !== "text-effect") {
     return res.status(400).json({ error: "Selected font, transition or effect has an incompatible resource type." });
   }
   if (input.audioResourceId) {
@@ -227,7 +229,7 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   res.status(400).json({ error: message });
 });
 
-const serveUrl = await bundle({ entryPoint: resolve("src/index.ts") });
+serveUrl = await bundle({ entryPoint: resolve("src/index.ts") });
 app.listen(PORT, "127.0.0.1", () => {
   process.stdout.write(`VIDEO_STUDIO API listening on http://localhost:${PORT}\n`);
 });
