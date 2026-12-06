@@ -20,7 +20,8 @@
     "assets:copy-cc0-audio": "node scripts/copy-cc0-sfx.mjs",
     "render:cc0-audio-smoke": "remotion render src/index.ts CC0AudioShowcase /tmp/video-studio-cc0-audio-smoke.mp4",
     "assets:copy-cc0-music": "node scripts/copy-cc0-music.mjs",
-    "render:music-smoke": "remotion render src/index.ts CC0MusicShowcase /tmp/video-studio-music-smoke.mp4"
+    "render:music-smoke": "remotion render src/index.ts CC0MusicShowcase /tmp/video-studio-music-smoke.mp4",
+    "render:templates-smoke": "node scripts/render-template-smoke.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
@@ -34,7 +35,9 @@
     "@fontsource/roboto-mono": "^5.2.8",
     "@react-three/fiber": "9.2.0",
     "@remotion/three": "4.0.548",
-    "three": "0.178.0"
+    "three": "0.178.0",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/renderer": "4.0.548"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
