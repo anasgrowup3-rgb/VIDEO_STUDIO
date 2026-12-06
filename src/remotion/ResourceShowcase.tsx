@@ -4,6 +4,7 @@ import { KineticTitle, WordReveal, CaptionPop } from "./effects/TextEffects.js";
 import { TransitionDemo } from "./effects/TransitionDemo.js";
 import { ParallaxCard, LowerThird } from "./effects/SpatialEffects.js";
 import { AudioSfxShowcase } from "./effects/AudioSfxShowcase.js";
+import { QuoteShorts } from "./templates/QuoteShorts.js";
 
 export const ResourceShowcase: React.FC = () => <React.Fragment>
   <Composition id="KineticTitle" component={KineticTitle} durationInFrames={90} fps={30} width={1920} height={1080} defaultProps={{ text: "MAKE IT MEMORABLE" }} />
@@ -13,4 +14,5 @@ export const ResourceShowcase: React.FC = () => <React.Fragment>
   <Composition id="ParallaxCard" component={ParallaxCard} durationInFrames={150} fps={30} width={1920} height={1080} defaultProps={{ title: "Beyond the frame", description: "Reusable 3D spatial motion built with React and Remotion." }} />
   <Composition id="LowerThird" component={LowerThird} durationInFrames={180} fps={30} width={1920} height={1080} defaultProps={{ name: "Alex Morgan", role: "Creative Director" }} />
   <Composition id="AudioSfxShowcase" component={AudioSfxShowcase} durationInFrames={240} fps={30} width={1920} height={1080} />
+  <Composition id="QuoteShorts" component={QuoteShorts} durationInFrames={420} fps={30} width={1080} height={1920} defaultProps={{ quote: "Small steps every day lead to extraordinary results.", author: "Your Name", source: "A note to remember", cta: "FOLLOW FOR MORE", theme: "midnight" }} />
 </React.Fragment>;
