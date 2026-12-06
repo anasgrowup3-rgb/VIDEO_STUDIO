@@ -15,12 +15,12 @@ describe("integrated resource library", () => {
     expect(TRANSITION_LIBRARY).toHaveLength(20);
     expect(findResources("remotion-", "transition")).toHaveLength(20);
     expect(findResources("rendercomp-", "template")).toHaveLength(50);
-    expect(findResources("kinetic", "text-effect").length).toBe(1);
+    expect(findResources("kinetic", "text-effect").length).toBe(2);
     expect(findResources("wipe", "transition")[0]?.testComposition).toBe("Transition-remotion-wipe");
   });
   it("does not mislabel external catalogs as integrated resources", () => {
     const external = RESOURCE_REGISTRY.filter((resource) => resource.status === "reference-only");
-    expect(external.length).toBeGreaterThanOrEqual(3);
+    expect(external.length).toBe(7);
     expect(external.every((resource) => !resource.testComposition)).toBe(true);
   });
 });
