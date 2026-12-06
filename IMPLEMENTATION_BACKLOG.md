@@ -1,14 +1,16 @@
 # VIDEO_STUDIO implementation backlog
 
 ## P0 — finish current timeline foundation
-- [ ] Wait for CI #414; fix compile, unit or render failures before expanding.
-- [ ] Add integration tests that render two sequential video clips and overlapping audio tracks from real fixture media; validate output with ffprobe.
-- [ ] Surface timeline data in project save/restore payloads and implement UI clip operations (split, move, trim, duplicate, delete, undo/redo, zoom/playhead).
+- [ ] Wait for CI #418; fix any compile, unit or render failures before expanding.
+- [ ] Verify the new CI render smoke for two sequential video clips plus a real audio track; fix any Remotion or ffprobe failures.
+- [x] Surface timeline data in project save/restore payloads and basic UI clip operations (split, move, trim, duplicate, delete).
+- [ ] Add undo/redo, zoom/playhead, clip selection polish and timeline keyboard shortcuts.
 - [ ] Ensure preview and export consume the exact same serialized timeline; add preview regression tests.
 - [ ] Add subtitle track model and render timed captions from timeline data.
 
 ## P1 — real AI media workflow
-- [ ] Integrate optional local whisper.cpp adapter with explicit executable/model configuration, availability probe, cancellable job handling, and SRT/VTT/JSON timestamp parsing.
+- [x] Integrate optional local whisper.cpp adapter with explicit executable/model configuration, availability probe and JSON segment timestamp parsing.
+- [ ] Add cancellable transcription jobs, SRT/VTT import/export and actual local-model transcription test with a user-provided model.
 - [ ] Add transcript editing and subtitle style/language controls.
 - [ ] Build scene thumbnail extraction and contact sheets; select useful shots based on transcript and scene boundaries.
 - [ ] Add optional LLM provider interface (OpenAI-compatible endpoint/local model), secret-safe server configuration, provider health and deterministic fallback disclosure.
@@ -24,6 +26,11 @@
 - [ ] Normalize every resource to DISCOVERED, DOWNLOADED, LICENSE_VERIFIED, INTEGRATED, RENDER_TESTED, VERIFIED, with source, license, compatibility, file/hash and test evidence.
 - [ ] Reconcile README's catalog totals against actual registry and upstream manifests.
 - [ ] Add license and render checks for any newly imported asset; keep reference-only entries non-applicable.
+
+## P0 — security and reproducibility
+- [ ] Obtain the full npm audit advisory report; CI npm install reported 11 vulnerabilities (1 moderate, 8 high, 2 critical). Triage direct/transitive paths and apply non-breaking targeted upgrades.
+- [ ] Generate and commit a reviewed package-lock.json, then change CI from npm install to npm ci.
+- [ ] Add upload content sniffing, non-local deployment authentication, request limits and SSRF protections before exposing any project research endpoint.
 
 ## P2 — professional production
 - [ ] Persistent render queue/job records and recovery after process restart.

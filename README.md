@@ -68,6 +68,12 @@ npm run app
 
 If the repository was cloned without submodules, run `git submodule update --init --recursive`.
 
+## Multi-track timeline and local transcription
+
+The editor imports multiple video and audio files into a versioned timeline. Video clips are arranged sequentially on V1; audio clips can be positioned independently on A1. Select a clip to split, move, duplicate, delete, or trim its head/tail. The same timeline object is used by the Remotion preview and the render API. `npm run render:timeline-smoke` generates two real video fixtures plus an audio fixture, renders them together, and validates the MP4 with ffprobe.
+
+Optional local speech transcription uses [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT). Install `whisper-cli` and download a model yourself, then set `WHISPER_CPP_PATH` (optional; defaults to `whisper-cli`) and `WHISPER_MODEL_PATH` (required) in the server environment. No transcription API key or paid cloud service is used. If no model is configured, the UI clearly reports that transcription is unavailable. Word-level timings are not claimed; the current adapter imports timestamped segment-level captions.
+
 ## Run the editor UI
 
 - `npm run app` — starts the API on `http://localhost:3001` and the editor UI on `http://localhost:5173`.
@@ -83,7 +89,7 @@ If the repository was cloned without submodules, run `git submodule update --ini
 - `npm run assets:copy-cc0-music` — copy CC0 loops after SHA-256 verification.
 - `npm run assets:copy-kenney-jingles` — copy 85 CC0 music cues from the pinned Kenney pack.
 - `npm run assets:verify-audio` — ffprobe all copied audio files and check their SHA-256 manifests.
-- `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:kenney-jingles-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
+- `npm run render:smoke`, `render:editor-smoke`, `render:timeline-smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:kenney-jingles-smoke`, `render:3d-smoke`, `render:transitions-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
 - `npm run render:templates-smoke` — bundle once and render a still from each of the 50 upstream compositions.
 - `npm run render:template-apply-smoke` — render the `social-reel` composition, apply it as a real opening segment inside `EditorVideo`, and validate the resulting MP4.
 - `npm run render` — render the Main composition to `out/video.mp4`.
@@ -106,4 +112,4 @@ GitHub Actions checks install, TypeScript, tests, actual Remotion renders, sourc
 
 ## Current limitations
 
-The library contains 58 executable templates, 20 Remotion transitions, 14 text effects, 9 font entries, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a working local single-clip editor UI: video upload, browser preview, non-destructive in/out points, style selection, searchable resource application, real FFmpeg scene/silence analysis, edit-plan generation, render progress and MP4 output validation. It is not yet a full nonlinear editor: multi-track/multi-clip timeline editing, project persistence, speech transcription, AI shot selection, automatic multi-shot story assembly, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. The current resource recommender is deterministic and does not yet call an external LLM provider. Source media is never overwritten.
+The library contains 58 executable templates, 20 Remotion transitions, 14 text effects, 9 font entries, 103 CC0 sound effects, 87 CC0 music assets/cues and 20 style recipes. The repository now includes a local editor UI with multiple video/audio imports, a versioned multi-track timeline, basic clip operations, a Remotion preview driven by the timeline, FFmpeg scene/silence analysis, optional local whisper.cpp segment transcription, local JSON project persistence, render progress and MP4 validation. The multi-track render smoke test is being added to CI; until it passes, multi-track export is not considered verified. Remaining major gaps include a dedicated subtitle lane/editor, undo/redo, transitions between source clips, professional audio mixing/ducking, AI shot selection, coherent automatic story assembly, a real optional LLM provider, persistent render-job recovery, Project Showcase, and imported Poly Haven model/HDRI assets. The current edit planner/resource recommender is deterministic and must not be described as LLM-powered. Source media is never overwritten.

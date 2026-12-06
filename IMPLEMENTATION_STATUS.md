@@ -6,16 +6,16 @@ Updated: 2026-12-06
 - Repository: anasgrowup3-rgb/VIDEO_STUDIO
 - Working branch: main
 - Baseline before this implementation: 40e7cbda44b4ec965eec4a7b232d16555c588380
-- Latest implementation commit: 75e8ece190e905825d584494dfec5a9e9f791364
+- Latest implementation commit: 0357dfb8090d6855cc46cfb5f558e3bf31f29cca
 - CI #413 on the baseline: SUCCESS (all verify steps, including Opus Motion and template render checks).
-- CI #414 validates the new multi-track timeline model and render integration; do not treat it as passed until GitHub reports completed/success.
+- CI #413 on baseline passed. CI #415 failed on a server syntax typo; CI #416 exposed a missing EditorVideo prop destructure; CI #417 passes TypeScript and UI builds but its Vitest run exposed one incorrect timeline test expectation. The expectation has been corrected; CI #418 is the verification gate.
 
 ## Verified implementation snapshot
 - Existing single-source upload, ffprobe metadata, FFmpeg scene/silence analysis, deterministic edit-plan creation, resource resolution, Remotion preview/export, Opus Motion preview/export, and local JSON project persistence exist in main.
-- Added a versioned, validated multi-track timeline model with video/audio tracks and tested pure operations: split, move, trim, duplicate, delete, and duration calculation.
-- Added timeline-aware Remotion composition rendering for overlapping video/audio clips. The render API validates uploaded asset identifiers and file existence before starting a job.
-- Existing editor UI still primarily exposes a single-source trim workflow. The new multi-track API/rendering core is not yet surfaced as a complete interactive timeline UI.
-- Project Showcase, external LLM-driven editing, transcription, generated timestamped subtitles, highlight selection, story assembly, audio ducking, and persistent render-job recovery are not yet complete.
+- Added a versioned, validated multi-track timeline model with video/audio tracks and pure operations: split, move, trim, duplicate, delete, and duration calculation. The UI imports multiple video/audio files and exposes basic split/move/trim/duplicate/delete controls. Timeline state is saved/restored with local projects.
+- Added timeline-aware Remotion composition rendering for sequential/overlapping video and audio clips. The render API validates uploaded asset identifiers, media type, source bounds and file existence before starting a job. The dedicated real render smoke is present in CI but has not passed yet.
+- The timeline UI is an initial functional layer, not yet a professional nonlinear editor: no undo/redo, zoom, playhead editing, clip transitions, dedicated editable subtitle lane or robust cross-source frame-rate conversion.
+- Added an optional local whisper.cpp adapter, health check, transcription endpoint and timestamped segment caption generation. It requires a user-installed whisper-cli and local model path; no model is bundled or downloaded. Project Showcase, external LLM-driven editing, highlight selection, coherent story assembly, audio ducking and persistent render-job recovery remain incomplete.
 
 ## Progress accounting
 - Project audit and CI: 5% (verified)

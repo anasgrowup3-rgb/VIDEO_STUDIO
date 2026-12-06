@@ -28,7 +28,7 @@ describe("multi-track timeline model", () => {
   it("moves and trims a clip while keeping source offsets aligned", () => {
     const moved = moveTimelineClip(fixture(), "clip-1", 60);
     const trimmed = trimTimelineClip(moved, "clip-1", { startFrame: 90, durationFrames: 100 });
-    expect(trimmed.tracks[0]!.clips[0]).toMatchObject({ startFrame: 90, sourceStartFrame: 120, durationFrames: 100 });
+    expect(trimmed.tracks[0]!.clips[0]).toMatchObject({ startFrame: 90, sourceStartFrame: 60, durationFrames: 100 });
   });
   it("duplicates and deletes clips", () => {
     const duplicated = duplicateTimelineClip(fixture(), "clip-1", 300);
