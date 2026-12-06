@@ -1,10 +1,10 @@
 import React from "react";
 import { Composition } from "remotion";
-import { KineticTitle, WordReveal, CaptionPop } from "./effects/TextEffects.js";
-import { TransitionDemo } from "./effects/TransitionDemo.js";
-import { ParallaxCard, LowerThird } from "./effects/SpatialEffects.js";
-import { AudioSfxShowcase } from "./effects/AudioSfxShowcase.js";
-import { QuoteShorts } from "./templates/QuoteShorts.js";
+import { KineticTitle, WordReveal, CaptionPop } from "./effects/TextEffects";
+import { TransitionDemo } from "./effects/TransitionDemo";
+import { ParallaxCard, LowerThird } from "./effects/SpatialEffects";
+import { AudioSfxShowcase } from "./effects/AudioSfxShowcase";
+import { QuoteShorts } from "./templates/QuoteShorts";
 
 export const ResourceShowcase: React.FC = () => <React.Fragment>
   <Composition id="KineticTitle" component={KineticTitle} durationInFrames={90} fps={30} width={1920} height={1080} defaultProps={{ text: "MAKE IT MEMORABLE" }} />
