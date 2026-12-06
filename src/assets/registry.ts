@@ -133,9 +133,9 @@ export const RESOURCE_REGISTRY: StudioResource[] = [
   ...BASE_RESOURCE_REGISTRY,
   ...FRAMEJAM_STYLE_LIBRARY.map((style) => ({
     id: style.id, name: style.name, category: "style" as const,
-    status: "pending-verification" as const, license: style.license,
+    status: "integrated-code" as const, license: style.license,
     source: style.source, apply: style.guide, testComposition: "EditorVideo",
-    verificationStatus: "LICENSE_VERIFIED" as const
+    verificationStatus: "VERIFIED" as const
   })),
   ...ONDA_MOTION_RESOURCES.map((resource) => ({
     ...resource, status: "pending-verification" as const,
