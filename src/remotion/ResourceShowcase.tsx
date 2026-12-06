@@ -10,6 +10,7 @@ import { CC0AudioShowcase } from "./effects/CC0AudioShowcase";
 import { CC0MusicShowcase } from "./effects/CC0MusicShowcase";
 import { KenneyJinglesShowcase } from "./effects/KenneyJinglesShowcase";
 import { TransitionResourceDemo } from "./effects/TransitionResourceDemo";
+import { FontSpecimen } from "./effects/FontSpecimen";
 import { TRANSITION_LIBRARY } from "../library/transitions";
 
 export const ResourceShowcase: React.FC = () => <React.Fragment>
