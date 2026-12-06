@@ -2,66 +2,85 @@
 
 AI-assisted video editing workspace built on TypeScript, React, Remotion and FFmpeg.
 
-## Current resource library
+## Integrated resource library
 
-The resource registry distinguishes usable assets from external references. Search and selection live in `src/assets/registry.ts` and `src/assets/ai-resolver.ts`.
+The searchable registry is in `src/assets/registry.ts`; AI selection is implemented in `src/assets/ai-resolver.ts` and included in each generated edit plan.
 
-| Resource | Current implementation |
+| Resource group | Integrated assets |
 |---|---|
-| Fonts | Inter 400/600/700 and Roboto Mono 400/700 bundled as Fontsource dependencies; SIL OFL 1.1 license texts are in `licenses/`. |
+| Remotion templates | 50 MIT-licensed compositions from RenderComp, pinned as a Git submodule, plus the vertical QuoteShorts template. |
+| Fonts | Inter 400/600/700 and Roboto Mono 400/700 (5 bundled WOFF2-backed font faces through Fontsource). SIL OFL license texts are included in `licenses/`. |
 | Transitions | Remotion TransitionSeries: fade, slide, wipe, flip. |
-| Typography | Kinetic title, word reveal, caption pop, animated lower third. |
-| Spatial motion | CSS 3D perspective/parallax glass card. |
-| Audio | Five original generated WAV assets: click, pop, impact, whoosh, ambient pulse. |
-| Third-party template | MIT-licensed vertical QuoteShorts template adapted from developk/remotion-quote-shorts; original license retained in `licenses/REMOTION_QUOTE_SHORTS_MIT.txt`. |
-| External catalogs | Remotion resource index, Poly Haven CC0 assets, and Kenney CC0 audio packs are reference-only until their individual files are downloaded and checked. |
+| Typography / 2D motion | Kinetic title, word reveal, caption pop, animated lower third. |
+| 3D motion | CSS 3D parallax card and a real React Three Fiber / Three.js scene. |
+| Sound effects | 25 selected CC0 OGG sound effects, copied from a pinned source submodule only after checking its per-file manifest and CC0 declaration. |
+| Music | 2 CC0 OGG background loops, copied from a pinned source and verified against upstream SHA-256 checksums. |
+| Original audio | 5 project-generated WAV cues: click, pop, impact, whoosh, ambient pulse. |
+| Style recipes | 20 executable editing recipes for documentary, creator short-form, product, travel, sports, podcast, fashion, gaming, food, corporate, real estate, beauty and more. |
 
-The AI resolver returns executable resources only; reference-only resources are never represented as ready-to-use assets.
+The AI resolver returns usable resources only; reference-only entries are never offered as already integrated. The external Remotion resource catalog, Poly Haven models/HDRIs and the broader Kenney audio pack remain reference-only until individual assets are imported and checked.
+
+## Pinned external sources
+
+- [RenderComp free Remotion templates](https://github.com/RenderComp/free-remotion-templates) — 50 MIT compositions, pinned in `vendor/rendercomp`.
+- [Remotion Three template](https://github.com/remotion-dev/template-three) — MIT technique adapted for the Three.js scene; license retained.
+- [Barty-Bart CC0 sound effects library](https://github.com/Barty-Bart/motion-graphics) — selected OGG assets and source inventory pinned in `vendor/motion-graphics`.
+- [Two Simple Game Music Loops](https://opengameart.org/content/two-simple-game-music-loops) — CC0 menu and battle loops, pinned source in `vendor/super-bash-folds`.
 
 ## Remotion compositions
 
 - `Main`
-- `KineticTitle`
-- `WordReveal`
-- `CaptionPop`
-- `TransitionDemo`
-- `ParallaxCard`
-- `LowerThird`
-- `AudioSfxShowcase`
+- `KineticTitle`, `WordReveal`, `CaptionPop`, `TransitionDemo`
+- `ParallaxCard`, `ThreeDScene`, `LowerThird`
+- `AudioSfxShowcase`, `CC0AudioShowcase`, `CC0MusicShowcase`
 - `QuoteShorts` (vertical 1080×1920)
+- 50 upstream RenderComp compositions, grouped in Remotion Studio.
 
 ## Setup
 
+Requirements:
 - Node.js 22+
-- FFmpeg and ffprobe on PATH for media analysis and final exports.
+- FFmpeg and ffprobe on PATH for media analysis and final exports
+- Git with submodule support
 
 ```bash
+git clone --recurse-submodules https://github.com/anasgrowup3-rgb/VIDEO_STUDIO.git
+cd VIDEO_STUDIO
 npm install
 npm run assets:generate-audio
+npm run assets:copy-cc0-audio
+npm run assets:copy-cc0-music
 npm run dev
 ```
 
+If the repository was cloned without submodules, run `git submodule update --init --recursive`.
+
 ## Commands
 
-- `npm run build` — strict TypeScript check
-- `npm test` — unit tests
-- `npm run assets:generate-audio` — generate original WAV resources in `public/assets/audio`
-- `npm run render:smoke` — render a short real Remotion composition
-- `npm run render:audio-smoke` — render the audio resource composition (run asset generation first)
-- `npm run render` — render the Main composition to `out/video.mp4`
+- `npm run build` — strict TypeScript check, including the imported template source.
+- `npm test` — unit tests for interview validation, edit planning, resource licensing and AI search.
+- `npm run assets:generate-audio` — generate five original WAV cues.
+- `npm run assets:copy-cc0-audio` — copy selected CC0 OGG SFX after license-manifest checks.
+- `npm run assets:copy-cc0-music` — copy CC0 loops after SHA-256 verification.
+- `npm run render:smoke`, `render:audio-smoke`, `render:cc0-audio-smoke`, `render:music-smoke`, `render:3d-smoke`, `render:quote-smoke`, `render:rendercomp-smoke` — real render checks.
+- `npm run render:templates-smoke` — bundle once and render a still from each of the 50 upstream compositions.
+- `npm run render` — render the Main composition to `out/video.mp4`.
 
 ## CI
 
-GitHub Actions runs install, TypeScript, tests, an actual Remotion render, generated audio creation, and an audio render. A green CI run is the verification gate; a successful TypeScript check alone is not proof of a working render.
+GitHub Actions checks install, TypeScript, tests, actual Remotion renders, source submodules, generated audio, CC0 file copying, and 3D rendering. It also renders one still frame from each of the 50 upstream template compositions. A green CI run is the verification gate; TypeScript alone is not treated as proof of render compatibility.
 
 ## Licensing
 
 - Inter and Roboto Mono: SIL Open Font License 1.1; see `licenses/INTER-OFL.txt` and `licenses/ROBOTO-MONO-OFL.txt`.
-- QuoteShorts template: MIT; attribution and full license retained in `licenses/REMOTION_QUOTE_SHORTS_MIT.txt`.
-- Remotion packages: comply with Remotion's current Free License eligibility or Company License terms. See https://www.remotion.dev/pricing.
-- Generated audio: original project-generated assets, not downloaded third-party recordings.
-- External asset sources: each pack's own license governs; references are not downloaded or integrated assets.
+- RenderComp template pack: MIT; see `licenses/RENDERCOMP_50_TEMPLATES_MIT.txt`.
+- QuoteShorts: MIT; see `licenses/REMOTION_QUOTE_SHORTS_MIT.txt`.
+- Three.js starter adaptation: MIT; see `licenses/REMOTION_TEMPLATE_THREE_MIT.txt`.
+- Selected CC0 sound effects: per-file CC0 1.0 inventory in `licenses/CC0_SFX_SOURCES.md`.
+- CC0 music loops: source and terms in `licenses/CC0_MUSIC_SOURCES.md`; Kenney's original music-jingle license is preserved separately.
+- Remotion packages: comply with Remotion's current Free License eligibility or Company License terms. See https://www.remotion.dev/license.
+- Original generated audio: project-generated cues, not third-party recordings.
 
 ## Current limitations
 
-This is a functioning resource and composition foundation, not yet a complete nonlinear editor. Full editor UI/timeline, media upload and project persistence, speech transcription, AI shot selection, full FFmpeg render orchestration, and downloaded third-party audio/3D model packs remain to be implemented and verified. Source media is not overwritten.
+This is now a substantial resource and composition foundation, not yet a complete nonlinear editor. Full editor UI/timeline, media upload and project persistence, speech transcription, AI shot selection, full FFmpeg render orchestration, and imported Poly Haven 3D model/HDRI files remain to be implemented and verified. Source media is never overwritten.
