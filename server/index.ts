@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { mkdir, readdir, stat, unlink } from "node:fs/promises";
+import { copyFile, mkdir, readdir, stat, unlink } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
@@ -289,6 +289,7 @@ app.post("/api/render", async (req, res) => {
   void (async () => {
     const job = jobs.get(jobId)!;
     let templateOutputLocation: string | undefined;
+    let templateBundleOutputLocation: string | undefined;
     try {
       job.status = "rendering";
       if (templateCompositionId) {
@@ -307,6 +308,9 @@ app.post("/api/render", async (req, res) => {
           chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
           timeoutInMilliseconds: 120_000
         });
+        templateBundleOutputLocation = join(serveUrl, "public", templateRelativePath);
+        await mkdir(join(serveUrl, "public", "generated", "templates"), { recursive: true });
+        await copyFile(templateOutputLocation, templateBundleOutputLocation);
         inputProps.templateAssetPath = templateRelativePath;
         inputProps.templateDurationFrames = Math.max(1, Math.ceil((templateFrames / templateComposition.fps) * fps));
         plan.steps.unshift({ id: "template-intro", action: `Render and apply template composition: ${templateCompositionId}`, rationale: "The selected real Remotion composition is rendered as a muted opening segment in the final edit.", status: "done" });
@@ -355,6 +359,7 @@ app.post("/api/render", async (req, res) => {
       job.error = error instanceof Error ? error.message : "Render failed.";
     } finally {
       if (templateOutputLocation) await unlink(templateOutputLocation).catch(() => undefined);
+      if (templateBundleOutputLocation) await unlink(templateBundleOutputLocation).catch(() => undefined);
     }
   })();
 });
