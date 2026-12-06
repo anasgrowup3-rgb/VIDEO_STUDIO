@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { mkdir } from "node:fs/promises";
+import { readFileSync, readdirSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const packageJson = require.resolve("opus-motion-library/package.json");
@@ -24,6 +25,8 @@ export type OpusMotionSuggestion = {
   format?: string;
   title?: string;
 };
+
+export type OpusMotionStats = { motions: number; styles: number; transitions: number; recipes: number; total: number };
 
 export type OpusMotionInfo = {
   id: string;
@@ -56,7 +59,7 @@ async function runCli(args: string[], timeout = 30_000): Promise<string> {
 export async function searchOpusMotions(query: string, limit = 12): Promise<OpusMotionSuggestion[]> {
   const normalized = query.trim();
   if (normalized.length < 2 || normalized.length > 500) throw new Error("Search query must contain 2–500 characters.");
-  const safeLimit = Math.max(1, Math.min(20, Math.floor(limit)));
+  const safeLimit = Number.isFinite(limit) ? Math.max(1, Math.min(20, Math.floor(limit))) : 12;
   const output = await runCli(["suggest", normalized, "--json", "--motions", "--limit", String(safeLimit)]);
   const parsed: unknown = JSON.parse(output);
   if (!Array.isArray(parsed)) throw new Error("Opus Motion suggester returned an unexpected response.");
@@ -111,3 +114,16 @@ export const OPUS_MOTION_SOURCE = {
   commit: "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
   license: "MIT"
 } as const;
+
+/** Reads the pinned package's actual machine-readable catalog counts. */
+export function getOpusMotionStats(): OpusMotionStats {
+  const countJson = (path: string): number => {
+    const value: unknown = JSON.parse(readFileSync(join(libraryRoot, path), "utf8"));
+    return Array.isArray(value) ? value.length : value && typeof value === "object" ? Object.keys(value).length : 0;
+  };
+  const motions = countJson("catalog.json");
+  const styles = countJson("styles.json");
+  const transitions = countJson("transitions.json");
+  const recipes = readdirSync(join(libraryRoot, "recipes")).filter((file) => file.endsWith(".json")).length;
+  return { motions, styles, transitions, recipes, total: motions + styles + transitions + recipes };
+}
