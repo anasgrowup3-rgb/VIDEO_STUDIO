@@ -2,23 +2,9 @@
 
 Updated: 2026-12-06
 
-## Reconciled local inventory
+## Runtime inventory
 
-| Source | Entries |
-|---|---:|
-| Existing direct registry records | 110 |
-| Bundled font catalog | 9 |
-| CC0 audio catalog | 103 |
-| Kenney jingles | 85 |
-| FrameJam presets | 6 |
-| Onda motion effects | 2 |
-| **Unique local runtime resources** | **315** |
-
-The baseline was 307 (110 + 9 + 103 + 85). The earlier 311 figure was an arithmetic/category reconciliation error and included editing recipes as if they were executable assets. Recipes and the remote Opus catalog remain separate from local asset totals. The audit now compares the runtime registry size with unique IDs and fails on duplicates.
-
-## Category totals
-
-| Category | Count |
+| Category | Unique entries |
 |---|---:|
 | Templates | 65 |
 | Transitions | 20 |
@@ -28,13 +14,24 @@ The baseline was 307 (110 + 9 + 103 + 85). The earlier 311 figure was an arithme
 | 2D/3D spatial assets | 3 |
 | FrameJam styles | 6 |
 | Onda motion effects | 2 |
-| **Total** | **315** |
+| LUTs | 3 |
+| **Total local executable/catalog resources** | **318** |
 
-## Verification lifecycle
+Reconciliation: 113 direct registry entries + 9 fonts + 103 CC0 sound effects + 85 Kenney jingles + 6 FrameJam styles + 2 Onda effects = 318 unique resources. Editing and hook recipes are editorial guidance, not executable media assets, and are not included in the 318 total. The 895-entry pinned Opus Motion catalog is reported separately (617 motions, 148 styles, 97 transitions, 33 recipes).
 
-Every resource now exposes one of: DISCOVERED, DOWNLOADED, LICENSE_VERIFIED, INTEGRATED, RENDER_TESTED, VERIFIED. Legacy status fields remain for compatibility. Existing entries are mapped conservatively; remote references are never promoted merely because they are listed.
+The registry audit checks unique IDs, required metadata and category counts. Reference-only Poly Haven and other external catalogs are not counted as integrated media.
 
-The new CI smoke test renders all six FrameJam styles and both Onda effects against generated footage through the existing EditorVideo composition. Each MP4 is checked by ffprobe for stream type, dimensions, duration and non-trivial output size. These eight imported resources are marked `integrated-code` / `VERIFIED` only after CI #434 passed all eight MP4 renders and ffprobe checks. The fixture is FFmpeg-generated test footage, not a real-world camera clip.
+## Hook and editing recipes
+
+- 12 original, reusable hook recipes live in `src/styles/hooks.ts`.
+- Coverage includes questions, curiosity/open loops, contrast, visual openings, action, storytelling, proof-first, three-beat retention and looped endings.
+- Each recipe contains opening copy, visual direction, a retention beat, an ending pattern and suitable use cases.
+- The editor Direction panel applies a selected recipe to the title, subtitle/visual direction and supporting caption/retention text.
+- Recipes are editorial instructions and remain outside executable asset counts.
+
+## LUTs
+
+Three original 9×9×9 3D LUTs are included in `public/luts/`: Cinematic Neutral, Warm Film and Teal & Orange. They are authored for this project and dedicated to CC0 1.0 in `public/luts/README.md`. The editor offers them in its resource picker and export controls. FFmpeg's `lut3d` filter grades the rendered MP4; live preview is explicitly labelled ungraded. CI's `render:lut-smoke` compares each graded frame with a matched ungraded encode and validates MP4 metadata with ffprobe. Status is INTEGRATED until that CI test passes.
 
 ## FrameJam
 
@@ -42,30 +39,34 @@ The new CI smoke test renders all six FrameJam styles and both Onda effects agai
 - Pinned commit: bc45364aff90ba931d350e931291940fdc6e604c
 - MIT license and upstream notice retained in `vendor/framejam/LICENSE`.
 - Six upstream `style.json` guides are vendored in `vendor/framejam/presets/`.
-- Adapted into the existing style picker and searchable library. Applying a preset also selects compatible bundled font, transition and title effect.
-- Real EditorVideo treatments: color/temperature adjustment, letterbox bars, scanlines, HUD, paper texture, evidence vignette, title palette and title card.
-- User footage, fonts, music and SFX retain their separate licenses. Example media is not redistributed.
+- Adapted into the existing style picker and searchable library. Applying a preset selects compatible bundled font, transition and title effect.
+- Actual EditorVideo treatments include color/temperature adjustment, letterbox bars, scanlines, HUD, paper texture, evidence vignette and title cards.
+- Six MP4 exports passed ffprobe in CI #435 using a generated smoke fixture.
 
 ## Onda
 
 - Upstream: https://github.com/degueba/onda
 - Pinned commit: 3c814051269597b31fee1603bef7ccfb93d091b6
 - MIT license retained in `vendor/onda/LICENSE`.
-- BlurReveal and deterministic CameraShake adapted as Remotion components in `src/remotion/effects/`.
-- BlurReveal drives the actual title entrance; CameraShake wraps the EditorVideo scene and uses Remotion seeded randomness. No additional npm dependency or second renderer was added.
+- BlurReveal and deterministic CameraShake are adapted as native Remotion components.
+- Two Onda MP4 exports passed ffprobe in CI #435. Their registry status is VERIFIED based on that evidence.
+
+## Poly Haven decision
+
+Poly Haven assets are CC0. No HDRI or model has been imported into this release. The existing ThreeDScene is a procedural Three.js composition; it does not currently load glTF models or environment maps. A credible integration would require new asset-loader paths, color-space/environment setup, file-size controls and dedicated real scene renders. Rather than add inert model/HDRI catalog entries or a large unverified binary dependency, Poly Haven remains reference-only. No Poly Haven item is counted as integrated.
 
 ## Other research decisions
 
-- Existing Remotion/RenderComp resources remain in the current architecture and existing render suite.
-- Opus Motion remains a pinned MIT integration; upstream catalog counts are not equivalent to locally verified resources.
-- BRAG/Project Showcase stays separate from the footage editor.
-- Poly Haven assets are CC0, but individual HDRIs/models have not yet been imported into a Remotion scene.
+- Existing Remotion/RenderComp resources remain in the current renderer and smoke suite.
+- Opus Motion remains pinned to MIT commit `7bde15aa904671fb0a1a06c2d88e7012dbab2069`; upstream counts are not locally verified resource counts.
+- BRAG/Project Showcase remains separate from the footage editor.
 - Motion Primitives is a React/Tailwind UI library, not a video-effects pack.
 - OriginKit was not imported because copied components/templates require separate permission.
-- Remotion Bits was inspected but the checked repository tree did not contain a license file; it remains DISCOVERED only.
+- Remotion Bits remains reference-only; no compatible upstream license file was found in the inspected tree.
+- No additional Onda transitions were added: the existing two Onda effects are useful and verified; no further transition implementation was justified by the available compatible API and current editor composition.
 
-## Remaining resource work
+## Verification vocabulary
 
-1. Import a curated selection of Poly Haven CC0 HDRIs/models and render them in Remotion.
-2. Add real LUT/color preset files and test their output against footage.
-3. Evaluate more Onda transitions and component packs selectively, with per-component licensing and render evidence.
+DISCOVERED → DOWNLOADED → LICENSE_VERIFIED → INTEGRATED → RENDER_TESTED → VERIFIED.
+
+A catalog entry or a successful TypeScript build does not qualify as VERIFIED. The dedicated CI render tests are the evidence gate for FrameJam, Onda and LUTs. Other legacy resources retain conservative mapped stages until their own applicable tests exist.
