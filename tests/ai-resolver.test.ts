@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { recommendAudioForEdit, recommendFontForEdit, recommendTextEffectForEdit, recommendTransitionForEdit, resolveResourcesForEdit, searchApplicableResources } from "../src/assets/ai-resolver.js";
 
 const brief = {
-  platform: "tiktok" as const, goal: "promotion" as const, tone: "energetic" as const,
+  platform: "tiktok" as const, goal: "promotion" as const, tone: "energetic" as const, music: "licensed-library" as const,
   pacing: "dynamic" as const, captions: "karaoke" as const
 };
 
