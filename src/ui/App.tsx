@@ -142,7 +142,7 @@ export const App: React.FC = () => {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Project could not be saved.");
-      const saved = result.project as { id: string; name: string; updatedAt: string };
+      const saved = result.project as { id: string; name: string; createdAt: string; updatedAt: string };
       setActiveProjectId(saved.id);
       setSavedProjects((current) => [saved, ...current.filter((project) => project.id !== saved.id)]);
       setSelectedResourceInfo(`Project saved: ${saved.name}`);
