@@ -1,0 +1,235 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { STYLE_LIBRARY } from "../styles/library";
+
+type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
+type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string };
+type Plan = { recommendedTemplateId: string; resources: Record<string, string[]>; steps: Array<{id:string;action:string;rationale:string}> };
+type RenderJob = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string };
+
+const categories = ["all", "template", "font", "transition", "text-effect", "3d", "audio"];
+const defaults = {
+  projectTitle: "My video",
+  platform: "youtube-shorts",
+  goal: "promotion",
+  audience: "general audience",
+  targetDurationSeconds: 30,
+  aspectRatio: "9:16",
+  tone: "energetic",
+  pacing: "dynamic",
+  captions: "clean",
+  music: "licensed-library",
+  language: "en",
+  mustKeep: [] as string[],
+  mustAvoid: [] as string[],
+  references: [] as string[]
+};
+
+export const App: React.FC = () => {
+  const [asset, setAsset] = useState<Asset | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const [selectedAudioId, setSelectedAudioId] = useState("");
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [styleId, setStyleId] = useState("creator-fast-cut");
+  const [title, setTitle] = useState("A story worth watching");
+  const [subtitle, setSubtitle] = useState("VIDEO STUDIO");
+  const [trimStart, setTrimStart] = useState(0);
+  const [trimEnd, setTrimEnd] = useState(30);
+  const [brief, setBrief] = useState(defaults);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [jobId, setJobId] = useState("");
+  const [job, setJob] = useState<RenderJob | null>(null);
+  const [health, setHealth] = useState<"checking" | "ready" | "warning">("checking");
+
+  useEffect(() => {
+    fetch("/api/health").then((r) => r.json()).then((data) => {
+      setHealth(data.ffmpeg?.ffmpeg && data.ffmpeg?.ffprobe ? "ready" : "warning");
+    }).catch(() => setHealth("warning"));
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (query) params.set("query", query);
+    if (category !== "all") params.set("category", category);
+    fetch(`/api/resources?${params.toString()}`)
+      .then((r) => r.json())
+      .then((data) => setResources(data.resources ?? []))
+      .catch(() => setResources([]));
+  }, [query, category]);
+
+  useEffect(() => {
+    if (!jobId) return;
+    let alive = true;
+    const poll = async () => {
+      try {
+        const response = await fetch(`/api/renders/${jobId}`);
+        const data = await response.json();
+        if (alive) setJob(data);
+      } catch {
+        if (alive) setError("Could not read render status.");
+      }
+    };
+    void poll();
+    const timer = window.setInterval(poll, 1000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [jobId]);
+
+  const selectedStyle = useMemo(() => STYLE_LIBRARY.find((s) => s.id === styleId), [styleId]);
+  const updateBrief = (key: keyof typeof defaults, value: string | number) => setBrief((current) => ({ ...current, [key]: value }));
+
+  const upload = async (file?: File) => {
+    if (!file) return;
+    setError("");
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/assets", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Upload failed");
+      setAsset(data.asset);
+      setTrimStart(0);
+      setTrimEnd(Math.max(1, Math.floor(data.asset.durationSeconds ?? 30)));
+      setBrief((current) => ({ ...current, targetDurationSeconds: Math.max(1, Math.floor(data.asset.durationSeconds ?? 30)) }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const createPlan = async () => {
+    setError("");
+    try {
+      const response = await fetch("/api/plans", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)), aspectRatio: brief.aspectRatio, tone: brief.tone, pacing: brief.pacing, goal: brief.goal }, assets: asset ? [asset] : [] })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not create edit plan");
+      setPlan(data.plan);
+      setSelectedTemplateId(data.plan.recommendedTemplateId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not create edit plan");
+    }
+  };
+
+  const render = async () => {
+    if (!asset) return;
+    setError("");
+    setJob(null);
+    try {
+      const response = await fetch("/api/render", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          assetId: asset.id, title, subtitle, styleId, audioResourceId: selectedAudioId || undefined,
+          aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
+          brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)) }
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Render could not start");
+      setPlan(data.plan);
+      setJobId(data.jobId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Render could not start");
+    }
+  };
+
+  const useResource = (resource: Resource) => {
+    if (resource.category === "audio") setSelectedAudioId(resource.id);
+    if (resource.category === "template") setSelectedTemplateId(resource.id);
+  };
+
+  return <div className="studio-shell">
+    <header className="topbar">
+      <div className="brand-mark">VS</div>
+      <div className="brand-copy"><strong>VIDEO_STUDIO</strong><span>AI editing workspace</span></div>
+      <div className="topbar-spacer" />
+      <div className={`system-status ${health}`}><i />{health === "ready" ? "Media engine ready" : health === "warning" ? "FFmpeg unavailable" : "Checking engine"}</div>
+    </header>
+
+    <main className="workspace">
+      <aside className="left-panel panel">
+        <div className="panel-heading"><div><span className="eyebrow">01 / SOURCE</span><h2>Media</h2></div><span className="count-pill">{asset ? "1 file" : "0 files"}</span></div>
+        <label className="upload-zone">
+          <input type="file" accept="video/*,audio/*" onChange={(e) => upload(e.target.files?.[0])} />
+          <span className="upload-icon">↑</span>
+          <strong>{uploading ? "Uploading…" : "Import media"}</strong>
+          <small>MP4, MOV, WebM, MP3, WAV</small>
+        </label>
+        {asset && <div className="asset-card">
+          <div className="asset-thumb">▶</div>
+          <div className="asset-meta"><strong>{asset.id}</strong><small>{asset.durationSeconds?.toFixed(1) ?? "—"} sec · {asset.width ?? "?"}×{asset.height ?? "?"}</small></div>
+          <button className="icon-button" onClick={() => setAsset(null)} title="Remove source">×</button>
+        </div>}
+        <div className="section-divider" />
+        <div className="panel-heading"><div><span className="eyebrow">02 / EDIT BRIEF</span><h2>Direction</h2></div></div>
+        <label className="field-label">Project title<input value={brief.projectTitle} onChange={(e) => updateBrief("projectTitle", e.target.value)} /></label>
+        <div className="field-grid">
+          <label className="field-label">Platform<select value={brief.platform} onChange={(e) => updateBrief("platform", e.target.value)}><option value="youtube-shorts">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="instagram-reels">Instagram Reels</option><option value="youtube">YouTube</option><option value="web">Web</option></select></label>
+          <label className="field-label">Goal<select value={brief.goal} onChange={(e) => updateBrief("goal", e.target.value)}><option value="promotion">Promotion</option><option value="storytelling">Storytelling</option><option value="education">Education</option><option value="documentary">Documentary</option><option value="recap">Recap</option><option value="portfolio">Portfolio</option></select></label>
+        </div>
+        <label className="field-label">Audience<input value={brief.audience} onChange={(e) => updateBrief("audience", e.target.value)} /></label>
+        <div className="field-grid">
+          <label className="field-label">Aspect ratio<select value={brief.aspectRatio} onChange={(e) => updateBrief("aspectRatio", e.target.value)}><option value="9:16">9:16 vertical</option><option value="16:9">16:9 landscape</option><option value="1:1">1:1 square</option><option value="4:5">4:5 portrait</option></select></label>
+          <label className="field-label">Language<input value={brief.language} onChange={(e) => updateBrief("language", e.target.value)} /></label>
+        </div>
+        <label className="field-label">Visual style<select value={styleId} onChange={(e) => setStyleId(e.target.value)}>{STYLE_LIBRARY.map((style) => <option key={style.id} value={style.id}>{style.name}</option>)}</select></label>
+        {selectedStyle && <p className="style-description">{selectedStyle.description}</p>}
+        <div className="field-grid">
+          <label className="field-label">Tone<select value={brief.tone} onChange={(e) => updateBrief("tone", e.target.value)}><option value="cinematic">Cinematic</option><option value="energetic">Energetic</option><option value="calm">Calm</option><option value="emotional">Emotional</option><option value="premium">Premium</option><option value="playful">Playful</option><option value="documentary">Documentary</option><option value="minimal">Minimal</option></select></label>
+          <label className="field-label">Pacing<select value={brief.pacing} onChange={(e) => updateBrief("pacing", e.target.value)}><option value="slow">Slow</option><option value="balanced">Balanced</option><option value="fast">Fast</option><option value="dynamic">Dynamic</option></select></label>
+        </div>
+        <button className="secondary-button full" onClick={createPlan}>Generate edit plan</button>
+      </aside>
+
+      <section className="center-panel">
+        <div className="preview-header"><div><span className="eyebrow">LIVE COMPOSITION</span><h2>Editor preview</h2></div><span className="format-pill">{brief.aspectRatio}</span></div>
+        <div className="preview-frame">
+          {asset ? <video key={asset.url} src={asset.url} controls /> : <div className="empty-preview"><div className="play-orb">▶</div><h3>Your video preview</h3><p>Import a source clip to begin editing.</p></div>}
+        </div>
+        <div className="title-controls">
+          <label className="field-label">Main title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+          <label className="field-label">Subtitle<input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} /></label>
+        </div>
+        <div className="timeline-panel">
+          <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Non-destructive source range</strong></div><span className="count-pill">{Math.max(0, trimEnd - trimStart).toFixed(1)} sec</span></div>
+          <div className="timeline-track"><div className="track-label">V1</div><div className="clip-block"><span>{asset ? asset.id : "No source clip"}</span><small>Video</small></div></div>
+          <div className="timeline-track"><div className="track-label">A1</div><div className={`clip-block audio-clip ${selectedAudioId ? "" : "muted-clip"}`}><span>{selectedAudioId || "No audio resource selected"}</span><small>Audio</small></div></div>
+          <div className="trim-controls">
+            <label>In <input type="number" min="0" step="0.1" value={trimStart} onChange={(e) => setTrimStart(Math.max(0, Number(e.target.value)))} /></label>
+            <label>Out <input type="number" min="0.1" step="0.1" value={trimEnd} onChange={(e) => setTrimEnd(Math.max(trimStart + 0.1, Number(e.target.value)))} /></label>
+          </div>
+        </div>
+        <div className="render-bar">
+          <div>{job && <><strong>{job.status === "completed" ? "Render complete" : job.status === "failed" ? "Render failed" : "Rendering…"}</strong><div className="progress"><span style={{ width: `${Math.round(job.progress * 100)}%` }} /></div></>}</div>
+          <button className="primary-button" disabled={!asset || uploading || (job?.status === "rendering" || job?.status === "queued")} onClick={render}>{job?.status === "rendering" ? "Rendering…" : "Render video"} <span>↗</span></button>
+        </div>
+        {job?.status === "completed" && job.url && <div className="render-result"><div className="result-heading"><strong>Rendered output</strong><a href={job.url} download>Download MP4 ↗</a></div><video controls src={job.url} /></div>}
+        {job?.status === "failed" && <div className="error-banner">{job.error}</div>}
+        {plan && <div className="plan-summary"><span className="eyebrow">AI EDIT PLAN</span><strong>Recommended template: {plan.recommendedTemplateId}</strong><small>{plan.steps.length} editing steps · {Object.values(plan.resources).flat().length} resources available</small></div>}
+      </section>
+
+      <aside className="right-panel panel">
+        <div className="panel-heading"><div><span className="eyebrow">03 / RESOURCE LIBRARY</span><h2>Assets</h2></div><span className="count-pill">264</span></div>
+        <input className="search-input" placeholder="Search templates, fonts, sounds…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="category-tabs">{categories.map((c) => <button key={c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c === "all" ? "All" : c.replace("-", " ")}</button>)}</div>
+        <div className="selection-note">{selectedAudioId ? <span>Audio selected: <b>{selectedAudioId}</b></span> : "Choose a sound, font, effect or template to add it to the edit plan."}</div>
+        <div className="resource-list">
+          {resources.map((resource) => <article className="resource-item" key={resource.id}>
+            <div className="resource-top"><span className="resource-category">{resource.category}</span><span className={`resource-status ${resource.status}`}>{resource.status}</span></div>
+            <strong>{resource.name}</strong>
+            <small>{resource.license}</small>
+            <div className="resource-actions"><a href={resource.source} target="_blank" rel="noreferrer">Source ↗</a><button onClick={() => useResource(resource)}>Use</button></div>
+          </article>)}
+          {!resources.length && <div className="empty-resources">No matching resources.</div>}
+        </div>
+      </aside>
+    </main>
+    {error && <div className="toast-error">{error}<button onClick={() => setError("")}>×</button></div>}
+  </div>;
+};
