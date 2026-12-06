@@ -10,6 +10,7 @@ describe("integrated resource library", () => {
     expect(new Set(FONT_CATALOG.map((font) => font.family)).size).toBe(14);
     expect(STYLE_LIBRARY.length).toBe(20);
     expect(RESOURCE_REGISTRY.length).toBe(313);
+    expect(RESOURCE_REGISTRY.filter((resource) => resource.status !== "reference-only" && resource.status !== "pending-verification").length).toBe(306);
     expect(FONT_CATALOG.every((font) => font.status === "bundled" && font.license.length > 0)).toBe(true);
   });
   it("exposes twenty executable Remotion transitions and fifty MIT templates to AI search", () => {
