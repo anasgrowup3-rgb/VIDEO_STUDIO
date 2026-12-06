@@ -13,7 +13,8 @@
     "lint": "tsc --noEmit",
     "render:smoke": "remotion render src/index.ts KineticTitle /tmp/video-studio-smoke.mp4 --frames=0-29",
     "assets:generate-audio": "node scripts/generate-audio-assets.mjs",
-    "render:audio-smoke": "remotion render src/index.ts AudioSfxShowcase /tmp/video-studio-audio-smoke.mp4"
+    "render:audio-smoke": "remotion render src/index.ts AudioSfxShowcase /tmp/video-studio-audio-smoke.mp4",
+    "render:3d-smoke": "remotion render src/index.ts ThreeDScene /tmp/video-studio-3d-smoke.mp4 --frames=0-30 --gl=swangle"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
