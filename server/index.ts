@@ -288,6 +288,7 @@ app.post("/api/render", async (req, res) => {
 
   void (async () => {
     const job = jobs.get(jobId)!;
+    let templateOutputLocation: string | undefined;
     try {
       job.status = "rendering";
       if (templateCompositionId) {
@@ -295,12 +296,13 @@ app.post("/api/render", async (req, res) => {
         const templateFrames = Math.min(templateComposition.durationInFrames, Math.max(1, Math.round(templateComposition.fps * 3)));
         const templateRelativePath = `generated/templates/${jobId}.mp4`;
         const templateDirectory = join(PUBLIC_DIR, "generated", "templates");
+        templateOutputLocation = join(PUBLIC_DIR, templateRelativePath);
         await mkdir(templateDirectory, { recursive: true });
         await renderMedia({
           composition: templateComposition,
           serveUrl,
           codec: "h264",
-          outputLocation: join(PUBLIC_DIR, templateRelativePath),
+          outputLocation: templateOutputLocation,
           frameRange: [0, templateFrames - 1],
           chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
           timeoutInMilliseconds: 120_000
@@ -351,6 +353,8 @@ app.post("/api/render", async (req, res) => {
     } catch (error) {
       job.status = "failed";
       job.error = error instanceof Error ? error.message : "Render failed.";
+    } finally {
+      if (templateOutputLocation) await unlink(templateOutputLocation).catch(() => undefined);
     }
   })();
 });
