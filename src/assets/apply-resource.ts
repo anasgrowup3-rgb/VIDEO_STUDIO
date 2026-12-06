@@ -5,6 +5,9 @@ import { RESOURCE_REGISTRY } from "./registry";
 import { KineticTitle, WordReveal, CaptionPop } from "../remotion/effects/TextEffects";
 import { LowerThird, ParallaxCard, } from "../remotion/effects/SpatialEffects";
 import { ThreeDScene } from "../remotion/effects/ThreeDScene";
+import { GlitchText } from "../library/vendor/rendercomp/components/glitch-text/GlitchText";
+import { KineticWordStack } from "../library/vendor/rendercomp/components/kinetic-word-stack/KineticWordStack";
+import { LowerThirdGlassCard } from "../library/vendor/rendercomp/components/lower-third-glass-card/LowerThirdGlassCard";
 
 export type ResourceApplication =
   | { kind: "font"; family: string; weight: number; package: string }
@@ -19,7 +22,10 @@ const components: Record<string, ComponentType<any>> = {
   "caption-pop": CaptionPop,
   "lower-third": LowerThird,
   "parallax-card": ParallaxCard,
-  "r3f-3d-scene": ThreeDScene
+  "r3f-3d-scene": ThreeDScene,
+  "local-glitch-text": GlitchText,
+  "local-kinetic-word-stack": KineticWordStack,
+  "local-lower-third-glass-card": LowerThirdGlassCard
 };
 
 /** Returns an executable application descriptor. External references and pending assets are rejected. */
