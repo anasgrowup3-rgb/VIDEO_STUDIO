@@ -1,0 +1,3 @@
+[submodule "vendor/rendercomp"]
+	path = vendor/rendercomp
+	url = https://github.com/RenderComp/free-remotion-templates.git
