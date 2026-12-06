@@ -1,0 +1,1 @@
+export type Tone = "cinematic" | "energetic" | "calm" | "emotional" | "premium" | "playful" | "documentary" | "minimal";
