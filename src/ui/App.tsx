@@ -209,6 +209,7 @@ export const App: React.FC = () => {
           fontResourceId: selectedFontId, transitionResourceId: selectedTransitionId, effectResourceId: selectedEffectId,
           aspectRatio: brief.aspectRatio, trimStartSeconds: trimStart, trimEndSeconds: trimEnd,
           captions: previewProps.captions, analysis,
+          opusMotionId: selectedOpusMotion?.id, opusMotionProps, opusMotionMode: opusMode, opusMotionOpacity: 0.82,
           brief: { ...brief, targetDurationSeconds: Math.max(1, Math.floor(trimEnd - trimStart)) }
         })
       });
@@ -337,6 +338,29 @@ export const App: React.FC = () => {
         <input className="search-input" placeholder="Search templates, fonts, sounds…" value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="category-tabs">{categories.map((c) => <button key={c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c === "all" ? "All" : c.replace("-", " ")}</button>)}</div>
         <div className="selection-note">{selectedResourceInfo ? <span>{selectedResourceInfo}</span> : selectedAudioId ? <span>Audio selected: <b>{selectedAudioId}</b></span> : "Choose a sound, font, effect or template to add it to the edit plan."}</div>
+        <section className="opus-library-panel">
+          <div className="resource-top"><strong>Opus Motion · 600+ components</strong><span className="resource-status integrated-code">MIT code</span></div>
+          <div className="opus-search-row">
+            <input className="search-input" placeholder="cinematic title, confetti, 3D…" value={opusQuery} onChange={(e) => setOpusQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void searchOpusLibrary(); }} />
+            <button className="secondary-button" disabled={opusSearching} onClick={searchOpusLibrary}>{opusSearching ? "Searching…" : "Search"}</button>
+          </div>
+          <div className="opus-results">
+            {opusResults.map((motion) => <article className="resource-item" key={motion.id}>
+              <div className="resource-top"><span className="resource-category">{motion.category ?? "motion"}</span><span className="resource-status">{motion.overlay ? "overlay" : "scene"}</span></div>
+              <strong>{motion.title ?? motion.id}</strong>
+              <small>{motion.id} · relevance {motion.score}</small>
+              <small>{motion.why?.slice(0, 2).join(" · ")}</small>
+              <div className="resource-actions"><a href="https://github.com/GovinduSasanka/opus-motion-library" target="_blank" rel="noreferrer">MIT source ↗</a><button onClick={() => chooseOpusMotion(motion)}>Use in edit</button></div>
+            </article>)}
+            {!opusResults.length && <small className="empty-resources">Search the upstream motion catalog to discover executable effects.</small>}
+          </div>
+          {selectedOpusMotion && <div className="opus-selected">
+            <strong>Applied motion: {selectedOpusMotion.id}</strong>
+            <label className="field-label">Layer mode<select value={opusMode} onChange={(e) => setOpusMode(e.target.value as "overlay" | "replace")}><option value="overlay" disabled={!selectedOpusMotion.overlay}>Transparent overlay</option><option value="replace">Full-frame scene</option></select></label>
+            <label className="field-label">Motion parameters (JSON)<textarea rows={5} value={opusPropsText} onChange={(e) => setOpusPropsText(e.target.value)} /></label>
+            <button className="secondary-button full" onClick={() => { setSelectedOpusMotion(null); setOpusPropsText("{}"); }}>Remove motion layer</button>
+          </div>}
+        </section>
         <div className="resource-list">
           {resources.map((resource) => <article className="resource-item" key={resource.id}>
             <div className="resource-top"><span className="resource-category">{resource.category}</span><span className={`resource-status ${resource.status}`}>{resource.status}</span></div>
