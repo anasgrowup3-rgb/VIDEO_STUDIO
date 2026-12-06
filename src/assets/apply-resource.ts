@@ -39,6 +39,7 @@ const components: Record<string, ComponentType<any>> = {
   "curvable-slide-reveal": SlideReveal,
   "curvable-text-hover": TextHover,
   "curvable-text-swap": TextSwap,
+  "curvable-typewriter": Typewriter,
   "curvable-typewriter": Typewriter
 };
 
