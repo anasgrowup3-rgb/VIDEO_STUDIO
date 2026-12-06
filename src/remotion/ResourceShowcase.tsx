@@ -8,6 +8,7 @@ import { QuoteShorts } from "./templates/QuoteShorts";
 import { ThreeDScene } from "./effects/ThreeDScene";
 import { CC0AudioShowcase } from "./effects/CC0AudioShowcase";
 import { CC0MusicShowcase } from "./effects/CC0MusicShowcase";
+import { KenneyJinglesShowcase } from "./effects/KenneyJinglesShowcase";
 
 export const ResourceShowcase: React.FC = () => <React.Fragment>
   <Composition id="KineticTitle" component={KineticTitle} durationInFrames={90} fps={30} width={1920} height={1080} defaultProps={{ text: "MAKE IT MEMORABLE" }} />
@@ -21,4 +22,5 @@ export const ResourceShowcase: React.FC = () => <React.Fragment>
   <Composition id="ThreeDScene" component={ThreeDScene} durationInFrames={180} fps={30} width={1920} height={1080} />
   <Composition id="CC0AudioShowcase" component={CC0AudioShowcase} durationInFrames={240} fps={30} width={1920} height={1080} />
   <Composition id="CC0MusicShowcase" component={CC0MusicShowcase} durationInFrames={300} fps={30} width={1920} height={1080} />
+  <Composition id="KenneyJinglesShowcase" component={KenneyJinglesShowcase} durationInFrames={225} fps={30} width={1920} height={1080} />
 </React.Fragment>;
