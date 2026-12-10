@@ -48,10 +48,13 @@ try {
 
   process.env.PORT = String(port);
   process.env.VIDEO_STUDIO_PROJECTS_DIR = projectsDir;
-  server = spawn("npx", ["tsx", "server/index.ts"], { env: process.env, stdio: ["ignore", "ignore", "pipe"] });
+  server = spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "server/index.ts"], { env: process.env, stdio: ["ignore", "ignore", "pipe"] });
+  let serverStderr = "";
+  server.stderr?.setEncoding("utf8").on("data", (chunk: string) => serverStderr += chunk);
+  server.on("error", (error) => { serverStderr += error.message; });
   let ready = false;
   for (let attempt = 0; attempt < 90; attempt++) {
-    if (server.exitCode !== null) throw new Error("Render API exited before becoming ready.");
+    if (server.exitCode !== null) throw new Error(`Render API exited before becoming ready (code ${server.exitCode}): ${serverStderr.slice(-5000)}`);
     try { const response = await fetch(`${baseUrl}/api/health`); if (response.ok) { ready = true; break; } } catch { /* server still starting */ }
     await new Promise((resolvePromise) => setTimeout(resolvePromise, 1000));
   }
