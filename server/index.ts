@@ -31,6 +31,13 @@ const UPLOAD_DIR = join(PUBLIC_DIR, "uploads");
 const OUTPUT_DIR = resolve("renders");
 await Promise.all([mkdir(UPLOAD_DIR, { recursive: true }), mkdir(OUTPUT_DIR, { recursive: true })]);
 
+async function syncMediaToRemotionPublic(sourcePath: string, relativePath: string): Promise<void> {
+  if (!serveUrl) throw new Error("Remotion bundle is not ready.");
+  const bundledPath = join(serveUrl, "public", relativePath);
+  await mkdir(join(bundledPath, ".."), { recursive: true });
+  await copyFile(sourcePath, bundledPath);
+}
+
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
   filename: (_req, file, cb) => cb(null, `${randomUUID()}${extname(file.originalname).toLowerCase()}`)
@@ -203,6 +210,7 @@ app.post("/api/assets", upload.single("file"), async (req, res) => {
   if (req.file.mimetype.startsWith("image/")) { await unlink(req.file.path).catch(() => undefined); return res.status(400).json({ error: "Use the Project Showcase image upload for screenshots." }); }
   try {
     const asset = await probeMedia(req.file.path, req.file.filename);
+    await syncMediaToRemotionPublic(req.file.path, `uploads/${req.file.filename}`);
     res.status(201).json({ asset: { ...asset, url: `/uploads/${req.file.filename}`, path: `uploads/${req.file.filename}` } });
   } catch (error) {
     await unlink(req.file.path).catch(() => undefined);
@@ -389,6 +397,7 @@ app.post("/api/production/visual-assets", async (req, res) => {
       timeoutInMilliseconds: 10 * 60 * 1000
     });
     const info = await probeMedia(outputLocation, filename);
+    await syncMediaToRemotionPublic(outputLocation, `uploads/${filename}`);
     const expectedDuration = scenePlan.scenes.reduce((sum, scene) => sum + scene.durationFrames, 0) / scenePlan.fps;
     if (info.kind !== "video" || info.width !== outputWidth || info.height !== outputHeight || Math.abs((info.durationSeconds ?? 0) - expectedDuration) > 0.15) {
       await unlink(outputLocation).catch(() => undefined);
