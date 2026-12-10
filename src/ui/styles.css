@@ -149,3 +149,20 @@ button { cursor: pointer; }
 .showcase-image .icon-button { position: absolute; right: 2px; top: 2px; width: 20px; height: 20px; background: #080d16cc; }
 @media (max-width: 1050px) { .showcase-workspace { grid-template-columns: 1fr; } .showcase-controls { max-height: none; } .showcase-player { max-height: 70vh; } }
 @media (max-width: 700px) { .mode-switch button { padding: 7px 8px; font-size: 9px; } .showcase-workspace { padding: 8px; } .showcase-beats { grid-template-columns: 1fr; } }
+
+
+/* Script → Scene Plan editing */
+.scene-director-form,.scene-plan-panel { margin-top: 14px; padding: 13px; border: 1px solid #355274; border-radius: 12px; background: linear-gradient(155deg,#14243a,#0d1727); }
+.scene-director-form .panel-heading { margin-bottom: 8px; }
+.field-label textarea { width: 100%; resize: vertical; background: #0a111e; color: #e8eef8; border: 1px solid #28354a; border-radius: 8px; padding: 9px 10px; outline: none; font: inherit; font-size: 11px; line-height: 1.55; }
+.field-label textarea:focus { border-color: #80b4ed; box-shadow: 0 0 0 2px #80b4ed20; }
+.scene-script-meta { display: flex; justify-content: space-between; color: #788ca9; font-size: 9px; margin-top: -6px; }
+.scene-plan-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 9px; }
+.scene-plan-card { min-width: 0; padding: 11px; border: 1px solid #ffffff18; border-radius: 10px; background: #091321; }
+.scene-plan-heading { display: flex; justify-content: space-between; gap: 8px; color: #dce9f9; font-size: 10px; }
+.scene-plan-heading span { color: #8db9e8; white-space: nowrap; }
+.scene-plan-card .field-label { margin: 9px 0; }
+.scene-plan-card .field-label input,.scene-plan-card .field-label textarea { font-size: 10px; }
+.scene-plan-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.scene-plan-actions .primary-button,.scene-plan-actions .secondary-button { flex: 0 1 auto; }
+@media (max-width: 760px) { .scene-plan-list { grid-template-columns: 1fr; } .scene-plan-actions { display: grid; grid-template-columns: 1fr; } }

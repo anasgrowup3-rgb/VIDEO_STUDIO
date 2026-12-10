@@ -6,6 +6,7 @@ import { ProjectShowcase, type ProjectShowcaseProps } from "../remotion/ProjectS
 import { STYLE_LIBRARY } from "../styles/library";
 import { HOOK_RECIPES } from "../styles/hooks";
 import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, trimTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
+import { createScenePlan, scenePlanToTimeline, updatePlannedScene, type ScenePlan } from "../production/scene-plan";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string; verificationStatus?: string };
@@ -94,6 +95,9 @@ export const App: React.FC = () => {
   const [trimStart, setTrimStart] = useState(0);
   const [trimEnd, setTrimEnd] = useState(30);
   const [brief, setBrief] = useState(defaults);
+  const [scriptInput, setScriptInput] = useState("");
+  const [sceneTargetDuration, setSceneTargetDuration] = useState(30);
+  const [scenePlan, setScenePlan] = useState<ScenePlan | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [jobId, setJobId] = useState("");
   const [job, setJob] = useState<RenderJob | null>(null);
@@ -147,6 +151,7 @@ export const App: React.FC = () => {
   }, [jobId]);
 
   const selectedStyle = useMemo(() => STYLE_LIBRARY.find((s) => s.id === styleId), [styleId]);
+  const scenePlanIsCurrent = Boolean(scenePlan && scenePlan.sourceScript === scriptInput.trim() && scenePlan.targetDurationSeconds === sceneTargetDuration && scenePlan.styleId === styleId && scenePlan.hookId === selectedHookId && scenePlan.fps === timeline.fps);
   const outputSize = useMemo(() => OUTPUT_SIZES[brief.aspectRatio] ?? [1920, 1080], [brief.aspectRatio]);
   const timelineSeconds = Math.max(1, timelineDurationFrames(timeline) / timeline.fps);
   const previewProps = useMemo<EditorVideoProps>(() => ({
@@ -157,6 +162,65 @@ export const App: React.FC = () => {
   }), [asset, timeline, timelineSeconds, outputSize, title, subtitle, styleId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId, captionText, captionCues, opusPreviewPath, opusMode]);
   type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
   const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
+
+  const generateScriptScenePlan = () => {
+    setError("");
+    try {
+      const fps = timeline.fps;
+      const generated = createScenePlan({
+        script: scriptInput,
+        targetDurationSeconds: sceneTargetDuration,
+        styleId,
+        hookId: selectedHookId,
+        fps
+      });
+      setScenePlan(generated);
+      setCaptionCues([]);
+      setSelectedResourceInfo(`Scene Plan generated locally: ${generated.scenes.length} scenes · rules-based, not an LLM.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Не удалось создать план сцен.");
+    }
+  };
+
+  const editScene = (sceneId: string, patch: Partial<Pick<ScenePlan["scenes"][number], "onScreenText" | "narration" | "visualDirection">>) => {
+    setScenePlan((current) => current ? {
+      ...current,
+      scenes: current.scenes.map((scene) => scene.id === sceneId ? { ...scene, ...patch } : scene)
+    } : current);
+  };
+
+  const resizeScene = (sceneId: string, durationSeconds: number) => {
+    setScenePlan((current) => current ? updatePlannedScene(current, sceneId, { durationSeconds }) : current);
+  };
+
+  const applyScenePlan = () => {
+    if (!scenePlan) return;
+    if (!asset || asset.kind !== "video") {
+      setError("Сначала импортируйте исходное видео. Scene Plan не создаёт фиктивный assetId и не обходит обязательное видео для рендера.");
+      return;
+    }
+    try {
+      const nextTimeline = scenePlanToTimeline(scenePlan, timeline, asset);
+      setTimeline(nextTimeline);
+      const cues: EditorVideoProps["captions"] = [];
+      let cursor = 0;
+      for (const scene of scenePlan.scenes) {
+        cues.push({ text: scene.onScreenText, startFrame: cursor, endFrame: cursor + scene.durationFrames });
+        cursor += scene.durationFrames;
+      }
+      setCaptionCues(cues);
+      setCaptionText("");
+      setTitle("");
+      setSubtitle("");
+      setTrimStart(0);
+      setTrimEnd(scenePlan.targetDurationSeconds);
+      setBrief((current) => ({ ...current, targetDurationSeconds: scenePlan.targetDurationSeconds, language: "ru" }));
+      setSelectedTimelineClipId("");
+      setSelectedResourceInfo(`Applied ${scenePlan.scenes.length} scenes to existing V1 video track. Existing audio tracks were preserved.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Не удалось применить Scene Plan к Timeline.");
+    }
+  };
 
   const showcaseFeatures = showcaseFeaturesText.split("\\n").map((value) => value.trim()).filter(Boolean).slice(0, 5);
   const showcaseSize = OUTPUT_SIZES[showcaseAspectRatio] ?? [1080, 1920];
@@ -217,7 +281,8 @@ export const App: React.FC = () => {
       mode, showcaseUrl, showcaseResearch, showcaseBeats, showcaseName, showcaseTagline, showcaseDescription, showcaseFeaturesText, showcaseScreenshotIds, showcaseAccent, showcaseDuration, showcaseAspectRatio, showcaseAudioPath,
       asset, assets, timeline, analysis, transcript, captionCues, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
       selectedAudioId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId,
-      selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode, selectedHookId, selectedLutId
+      selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode, selectedHookId, selectedLutId,
+      scriptInput, sceneTargetDuration, scenePlan
     };
     try {
       const response = await fetch(activeProjectId ? `/api/projects/${activeProjectId}` : "/api/projects", {
@@ -297,6 +362,9 @@ export const App: React.FC = () => {
       setSelectedOpusMotion((data.selectedOpusMotion as OpusMotion | null) ?? null);
       setOpusPropsText(typeof data.opusPropsText === "string" ? data.opusPropsText : "{}");
       setOpusMode(data.opusMode === "replace" ? "replace" : "overlay");
+      setScriptInput(typeof data.scriptInput === "string" ? data.scriptInput : "");
+      setSceneTargetDuration(typeof data.sceneTargetDuration === "number" ? data.sceneTargetDuration : 30);
+      setScenePlan(data.scenePlan && typeof data.scenePlan === "object" ? data.scenePlan as ScenePlan : null);
       setPlan(null);
       setJob(null);
       setJobId("");
@@ -628,6 +696,14 @@ export const App: React.FC = () => {
         <p className="style-description">LUT is applied to the exported MP4 after Remotion rendering; the live preview remains ungraded.</p>
         <label className="field-label">Opening hook & story recipe<select value={selectedHookId} onChange={(e) => applyHookRecipe(e.target.value)}>{HOOK_RECIPES.map((recipe) => <option key={recipe.id} value={recipe.id}>{recipe.name} · {recipe.category}</option>)}</select></label>
         {HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId) && <p className="style-description">{HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId)!.retentionBeat}<br />Ending: {HOOK_RECIPES.find((recipe) => recipe.id === selectedHookId)!.ending}</p>}
+        <section className="scene-director-form">
+          <div className="panel-heading"><div><span className="eyebrow">SCRIPT DIRECTOR · STAGE 1</span><h2>Script → Scenes</h2></div><span className="count-pill">RU / local</span></div>
+          <label className="field-label">Сценарий на русском<textarea rows={7} maxLength={12000} value={scriptInput} onChange={(event) => setScriptInput(event.target.value)} placeholder="Вставьте сценарий целиком. Разделяйте смысловые фразы точками или абзацами…" /></label>
+          <div className="scene-script-meta"><span>{scriptInput.length.toLocaleString("ru-RU")} / 12 000</span><span>5–600 сек.</span></div>
+          <label className="field-label">Целевая длительность, секунд<input type="number" min={5} max={600} step={1} value={sceneTargetDuration} onChange={(event) => setSceneTargetDuration(Number(event.target.value))} /></label>
+          <button className="secondary-button full" disabled={!scriptInput.trim() || scriptInput.length > 12000 || !Number.isInteger(sceneTargetDuration) || sceneTargetDuration < 5 || sceneTargetDuration > 600} onClick={generateScriptScenePlan}>Generate Scene Plan</button>
+          <small className="engine-hint">План создаётся детерминированными правилами с использованием выбранного стиля и Hook Recipe — это не LLM. Текст диктора сохраняется в проекте; синтез голоса в Stage 1 не входит.</small>
+        </section>
         <div className="field-grid">
           <label className="field-label">Tone<select value={brief.tone} onChange={(e) => updateBrief("tone", e.target.value)}><option value="cinematic">Cinematic</option><option value="energetic">Energetic</option><option value="calm">Calm</option><option value="emotional">Emotional</option><option value="premium">Premium</option><option value="playful">Playful</option><option value="documentary">Documentary</option><option value="minimal">Minimal</option></select></label>
           <label className="field-label">Pacing<select value={brief.pacing} onChange={(e) => updateBrief("pacing", e.target.value)}><option value="slow">Slow</option><option value="balanced">Balanced</option><option value="fast">Fast</option><option value="dynamic">Dynamic</option></select></label>
@@ -640,6 +716,31 @@ export const App: React.FC = () => {
         <div className="preview-frame" style={{ aspectRatio: `${outputSize[0]} / ${outputSize[1]}` }}>
           <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, timelineDurationFrames(timeline))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />
         </div>
+        {scenePlan && <section className="scene-plan-panel">
+          <div className="timeline-title"><div><span className="eyebrow">SCENE PLAN · {scenePlan.providerLabel}</span><strong>{scenePlan.scenes.length} сцен · {scenePlan.targetDurationSeconds}s · {scenePlan.fps} FPS</strong></div><span className="count-pill">{scenePlan.styleId}</span></div>
+          <div className="scene-plan-list">
+            {scenePlan.scenes.map((scene) => <article className="scene-plan-card" key={scene.id}>
+              <div className="scene-plan-heading"><strong>Сцена {scene.index} · {scene.purpose}</strong><span>{scene.durationSeconds.toFixed(2)}s</span></div>
+              {scene.hook && <small className="engine-hint">Hook: {scene.hook}</small>}
+              <label className="field-label">Текст на экране<input value={scene.onScreenText} maxLength={90} onChange={(event) => editScene(scene.id, { onScreenText: event.target.value })} /></label>
+              <label className="field-label">Текст дикторской речи<textarea rows={2} maxLength={2000} value={scene.narration} onChange={(event) => editScene(scene.id, { narration: event.target.value })} /></label>
+              <label className="field-label">Визуальное направление<textarea rows={2} value={scene.visualDirection} onChange={(event) => editScene(scene.id, { visualDirection: event.target.value })} /></label>
+              <label className="field-label">Длительность, секунд<input type="number" min={1 / scenePlan.fps} max={scenePlan.targetDurationSeconds} step={0.1} value={scene.durationSeconds} onChange={(event) => {
+                const value = Number(event.target.value);
+                if (Number.isFinite(value) && value > 0) {
+                  try { resizeScene(scene.id, value); } catch (e) { setError(e instanceof Error ? e.message : "Не удалось изменить длительность сцены."); }
+                }
+              }} /></label>
+            </article>)}
+          </div>
+          <div className="scene-plan-actions">
+            <button className="secondary-button" onClick={generateScriptScenePlan}>Regenerate plan</button>
+            <button className="primary-button" disabled={!scenePlanIsCurrent || !asset || asset.kind !== "video" || scenePlan.scenes.some((scene) => !scene.onScreenText.trim() || !scene.narration.trim() || !scene.visualDirection.trim())} onClick={applyScenePlan}>Apply to existing Timeline</button>
+          </div>
+          {!scenePlanIsCurrent && <small className="engine-hint">Сценарий, длительность, стиль или Hook Recipe изменились. Пересоздайте Scene Plan перед применением.</small>}
+          {!asset && <small className="engine-hint">Чтобы применить план и экспортировать видео, сначала импортируйте реальный исходный видеоматериал. Поле assetId обязательно в текущем Render API.</small>}
+          {asset && asset.durationSeconds !== undefined && asset.durationSeconds + 0.05 < scenePlan.targetDurationSeconds && <small className="engine-hint">Исходный файл короче целевой длительности. Загрузите видео не короче {scenePlan.targetDurationSeconds} секунд.</small>}
+        </section>}
         <div className="title-controls">
           <label className="field-label">Main title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
           <label className="field-label">Subtitle<input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} /></label>

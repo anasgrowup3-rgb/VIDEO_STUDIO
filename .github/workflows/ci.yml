@@ -26,6 +26,17 @@ jobs:
       - run: npm run build
       - run: npm run ui:build
       - run: npm test
+      - name: Script to Scene Plan to Timeline end-to-end render
+        run: npm run test:scene-plan-e2e
+      - name: Upload Scene Plan proof-of-concept render
+        uses: actions/upload-artifact@v4
+        with:
+          name: scene-plan-russian-e2e-mp4
+          path: |
+            out/scene-plan-russian-e2e.mp4
+            out/scene-plan-russian-e2e.mp4.ffprobe.json
+          if-no-files-found: error
+          retention-days: 14
       - run: npm run assets:audit
       - run: npm run assets:copy-cc0-audio
       - run: npm run assets:copy-cc0-music
