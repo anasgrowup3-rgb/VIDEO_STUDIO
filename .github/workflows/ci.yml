@@ -31,6 +31,10 @@ jobs:
       - run: npm run assets:copy-cc0-music
       - name: Render first cinematic TikTok
         run: npm run render:first-cinematic-tiktok
+      - name: Normalize audio for social playback
+        run: |
+          ffmpeg -hide_banner -y -i out/first-cinematic-tiktok.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af 'loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=-28.20:measured_TP=-9.77:measured_LRA=12.10:measured_thresh=-39.38:offset=3.37:linear=false:print_format=summary' -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/first-cinematic-tiktok-normalized.mp4
+          mv out/first-cinematic-tiktok-normalized.mp4 out/first-cinematic-tiktok.mp4
       - name: Verify MP4 streams and decode
         run: |
           ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate -show_entries format=duration -of json out/first-cinematic-tiktok.mp4 > out/first-cinematic-tiktok.ffprobe.json
