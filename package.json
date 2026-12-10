@@ -43,7 +43,8 @@
     "assets:audit": "tsx scripts/audit-resource-registry.ts",
     "render:resource-pack-smoke": "tsx scripts/render-resource-pack-smoke.ts",
     "render:lut-smoke": "tsx scripts/render-lut-smoke.ts",
-    "render:real-footage-smoke": "tsx scripts/render-real-footage-smoke.ts"
+    "render:real-footage-smoke": "tsx scripts/render-real-footage-smoke.ts",
+    "render:first-cinematic-tiktok": "remotion render src/index.ts FirstCinematicTikTok out/first-cinematic-tiktok.mp4 --codec=h264 --crf=18 --audio-codec=aac --pixel-format=yuv420p --concurrency=2"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

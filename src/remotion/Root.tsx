@@ -6,6 +6,7 @@ import { ResourceShowcase } from "./ResourceShowcase";
 import { MainVideo, type MainVideoProps } from "./Video";
 import { EditorVideo, type EditorVideoProps } from "./EditorVideo";
 import { ProjectShowcase, type ProjectShowcaseProps } from "./ProjectShowcase";
+import { FirstCinematicTikTok } from "./FirstCinematicTikTok";
 
 const defaultProps: MainVideoProps = {
   title: "Your story starts here",
@@ -16,6 +17,7 @@ const defaultProps: MainVideoProps = {
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="FirstCinematicTikTok" component={FirstCinematicTikTok} durationInFrames={960} fps={30} width={1080} height={1920} />
     <Composition
       id="EditorVideo"
       component={EditorVideo}
