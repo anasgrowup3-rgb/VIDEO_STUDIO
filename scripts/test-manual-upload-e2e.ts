@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, mkdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, stat, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createTimeline } from "../src/timeline/model";
@@ -24,7 +24,7 @@ function run(command: string, args: string[]): Promise<void> {
 }
 
 async function upload(path: string, name: string, type: string) {
-  const bytes = await import("node:fs/promises").then(({ readFile }) => readFile(path));
+  const bytes = await readFile(path);
   const form = new FormData();
   form.append("file", new Blob([bytes], { type }), name);
   const response = await fetch(`${baseUrl}/api/assets`, { method: "POST", body: form });
@@ -66,7 +66,9 @@ try {
   const reopenedResponse = await fetch(`${baseUrl}/api/projects/${saved.project.id}`);
   if (!reopenedResponse.ok) throw new Error("Manual project could not be reopened.");
   const reopened = await reopenedResponse.json() as { project: { data: { timeline: typeof timeline } } };
-  if (reopened.project.data.timeline.tracks[0]!.clips.length !== 2 || reopened.project.data.timeline.tracks[1]!.clips.length !== 1) throw new Error("Saved manual multi-track timeline did not survive project reopen.");
+  const reopenedVideoTrack = reopened.project.data.timeline.tracks.find((track) => track.kind === "video");
+  const reopenedAudioTrack = reopened.project.data.timeline.tracks.find((track) => track.kind === "audio");
+  if (reopenedVideoTrack?.clips.length !== 2 || reopenedAudioTrack?.clips.length !== 1) throw new Error("Saved manual multi-track timeline did not survive project reopen.");
   const renderResponse = await fetch(`${baseUrl}/api/render`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
     assetId: video.id, timeline, title: "Manual Editor", subtitle: "USER UPLOAD · MULTI-TRACK EDIT",
     styleId: "cinematic-documentary", aspectRatio: "16:9", captions: [{ text: "Manual editing from uploaded footage.", startFrame: 30, endFrame: 150 }],
@@ -98,11 +100,12 @@ try {
   });
   const metadata = JSON.parse(probe) as { streams: Array<{ codec_name: string; codec_type: string; width?: number; height?: number; r_frame_rate?: string }>; format: { duration: string } };
   const stream = metadata.streams.find((item) => item.codec_type === "video");
-  if (stream?.codec_name !== "h264" || stream.width !== 1920 || stream.height !== 1080 || Math.abs(Number(metadata.format.duration) - 6) > 0.2) throw new Error(`Manual Editor FFprobe acceptance failed: ${probe}`);
+  const audioStream = metadata.streams.find((item) => item.codec_type === "audio");
+  if (stream?.codec_name !== "h264" || stream.width !== 1920 || stream.height !== 1080 || stream.r_frame_rate !== "30/1" || audioStream?.codec_name !== "aac" || Math.abs(Number(metadata.format.duration) - 6) > 0.2) throw new Error(`Manual Editor FFprobe acceptance failed: ${probe}`);
+  await writeFile(`${outputPath}.ffprobe.json`, probe, "utf8");
   await run("ffmpeg", ["-v", "error", "-i", outputPath, "-f", "null", "-"]);
-  process.stdout.write(`MANUAL EDITOR UPLOAD E2E PASSED: upload video + independent WAV → server asset registration → two video cuts + separate audio track → save/reopen → /api/render → downloadable H.264 1920x1080 MP4, 6s, ${size} bytes; FFprobe and full decode passed.\n`);
+  process.stdout.write(`MANUAL EDITOR UPLOAD E2E PASSED: upload video + independent WAV → server asset registration → two video cuts + separate audio track → save/reopen → /api/render → downloadable H.264 1920x1080 MP4 + AAC, 6s, ${size} bytes; FFprobe and full decode passed. Artifact retained at ${outputPath}.\\n`);
 } finally {
   if (server && server.exitCode === null) { server.kill("SIGTERM"); await new Promise((resolvePromise) => server!.once("exit", resolvePromise)); }
-  await rm(outputPath, { force: true });
   await rm(tempDir, { recursive: true, force: true });
 }

@@ -14,12 +14,13 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Install FFmpeg and ffprobe
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm install
@@ -29,7 +30,7 @@ jobs:
       - name: One-prompt 3D Explainer to existing Timeline end-to-end render
         run: npm run test:scene-plan-e2e
       - name: Upload Scene Plan proof-of-concept render
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: one-prompt-3d-explainer-e2e-mp4
           path: |
@@ -51,13 +52,16 @@ jobs:
           ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate -show_entries format=duration -of json out/first-cinematic-tiktok.mp4 > out/first-cinematic-tiktok.ffprobe.json
           node -e 'const p=JSON.parse(require("fs").readFileSync("out/first-cinematic-tiktok.ffprobe.json","utf8"));const v=p.streams.find(s=>s.codec_type==="video");const a=p.streams.find(s=>s.codec_type==="audio");const d=+p.format.duration;if(v?.codec_name!=="h264"||v.width!==1080||v.height!==1920||v.r_frame_rate!=="30/1"||a?.codec_name!=="aac"||d<31.9||d>32.1)throw Error(JSON.stringify(p));'
           ffmpeg -v error -i out/first-cinematic-tiktok.mp4 -f null -
-      - name: Upload finished TikTok MP4
-        uses: actions/upload-artifact@v4
+      - name: Create first-video contact sheet
+        run: ffmpeg -hide_banner -y -i out/first-cinematic-tiktok.mp4 -vf "select='eq(n,60)+eq(n,240)+eq(n,420)+eq(n,600)+eq(n,780)+eq(n,930)',scale=360:640,tile=3x2" -frames:v 1 out/first-cinematic-tiktok-contact-sheet.png
+      - name: Upload finished TikTok MP4 and contact sheet
+        uses: actions/upload-artifact@v7
         with:
           name: first-cinematic-tiktok-mp4
           path: |
             out/first-cinematic-tiktok.mp4
             out/first-cinematic-tiktok.ffprobe.json
+            out/first-cinematic-tiktok-contact-sheet.png
           if-no-files-found: error
           retention-days: 30
       - run: npm run render:lut-smoke
@@ -66,6 +70,15 @@ jobs:
       - run: npm run render:smoke
       - name: Manual Editor upload, multi-track timeline and export end-to-end
         run: npm run test:manual-upload-e2e
+      - name: Upload Manual Editor E2E MP4
+        uses: actions/upload-artifact@v7
+        with:
+          name: manual-editor-upload-e2e-mp4
+          path: |
+            out/manual-editor-upload-e2e.mp4
+            out/manual-editor-upload-e2e.mp4.ffprobe.json
+          if-no-files-found: error
+          retention-days: 14
       - run: npm run render:editor-smoke
       - run: npm run render:resource-pack-smoke
       - run: npm run render:timeline-smoke
