@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { createTransitionPresentation, type TransitionId } from "../library/transitions";
-import { FONT_CATALOG } from "./fonts";
+import { FONT_CATALOG } from "./font-catalog";
 import { RESOURCE_REGISTRY } from "./registry";
 import { OndaBlurReveal } from "../remotion/effects/OndaBlurReveal";
 import { OndaCameraShake } from "../remotion/effects/OndaCameraShake";
