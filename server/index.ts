@@ -459,6 +459,7 @@ app.post("/api/render", async (req, res) => {
     trimStartFrame: Math.floor(trimStart * fps),
     trimEndFrame: Math.floor(trimEnd * fps),
     captions: input.captions,
+    timeline: input.timeline,
     templateAssetPath: "",
     templateDurationFrames: 0
   };
