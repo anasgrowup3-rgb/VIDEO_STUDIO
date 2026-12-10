@@ -20,7 +20,7 @@ export const KineticTitle: React.FC<TextEffectProps> = ({ text, accent = "#9cc4f
 
 export const WordReveal: React.FC<TextEffectProps> = ({ text, accent = "#f7c66b", color = "#ffffff", fontFamily = "Inter" }) => {
   const frame = useCurrentFrame();
-  const words = text.split(/\\s+/).filter(Boolean);
+  const words = text.split(/\s+/).filter(Boolean);
   return <AbsoluteFill style={{ backgroundColor: "#111318", justifyContent: "center", alignItems: "center", padding: 90, fontFamily }}>
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0.22em", maxWidth: 1500 }}>
       {words.map((word, index) => {

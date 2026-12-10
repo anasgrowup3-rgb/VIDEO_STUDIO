@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { getCaptionLayout } from "../src/remotion/effects/text-layout";
 
+const layouts: Array<[number, number, string]> = [
+  [1080, 1920, "Длинная русская подпись не должна выходить за левый или правый край кадра"],
+  [1920, 1080, "A long English subtitle should wrap inside the horizontal safe area"],
+  [1080, 1080, "Квадратный формат также должен сохранять безопасные поля"],
+  [1080, 1920, "СверхдлинноеСловоБезПробеловИлиПереносовДляПроверки"]
+];
+
 describe("caption safe layout", () => {
-  it.each([
-    [1080, 1920, "Длинная русская подпись не должна выходить за левый или правый край кадра"],
-    [1920, 1080, "A long English subtitle should wrap inside the horizontal safe area"],
-    [1080, 1080, "Квадратный формат также должен сохранять безопасные поля"],
-    [1080, 1920, "СверхдлинноеСловоБезПробеловИлиПереносовДляПроверки"]
-  ])("keeps captions inside safe bounds at %ix%i", (width, height, caption) => {
+  it.each(layouts)("keeps captions inside safe bounds at %ix%i", (width, height, caption) => {
     const layout = getCaptionLayout(caption, width, height);
     expect(Number.parseInt(layout.maxWidth, 10)).toBeLessThanOrEqual(width * 0.84);
     expect(layout.bottom).toBeGreaterThanOrEqual(height * 0.15);

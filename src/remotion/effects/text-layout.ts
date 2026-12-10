@@ -22,7 +22,7 @@ export function getCaptionLayout(text: string, width: number, height: number): C
   const paddingY = Math.max(10, Math.round(height * 0.012));
   const availableWidth = Math.max(80, safeWidth - paddingX * 2);
   const baseFontSize = Math.min(52, Math.max(22, Math.round(height * 0.027)));
-  const words = text.trim().split(/\\s+/).filter(Boolean);
+  const words = text.trim().split(/\s+/).filter(Boolean);
   const charsPerLine = Math.max(8, availableWidth / (baseFontSize * 0.56));
   let estimatedLines = 1;
   let lineLength = 0;
