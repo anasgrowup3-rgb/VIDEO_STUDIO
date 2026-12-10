@@ -2,16 +2,15 @@ import { spawn } from "node:child_process";
 import { mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createScenePlan, scenePlanToTimeline } from "../src/production/scene-plan";
+import { createScenePlan, createScriptFromPrompt, scenePlanToTimeline } from "../src/production/scene-plan";
 import { createTimeline } from "../src/timeline/model";
 
 const port = 3197;
 const baseUrl = `http://127.0.0.1:${port}`;
-const uploadName = "scene-plan-e2e-source.mp4";
 const audioName = "scene-plan-e2e-audio.wav";
-const uploadPath = resolve("public/uploads", uploadName);
 const audioPath = resolve("public/uploads", audioName);
 let renderedFilePath = "";
+let generatedAssetPath = "";
 const projectsDir = await import("node:fs/promises").then(({ mkdtemp }) => mkdtemp(join(tmpdir(), "video-studio-scene-e2e-")));
 let server: ReturnType<typeof spawn> | undefined;
 
@@ -27,24 +26,12 @@ function run(command: string, args: string[]): Promise<void> {
 
 try {
   await mkdir(resolve("public/uploads"), { recursive: true });
-  await run("ffmpeg", ["-hide_banner", "-y", "-f", "lavfi", "-i", "testsrc2=size=360x640:rate=30:duration=8", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", uploadPath]);
   await run("ffmpeg", ["-hide_banner", "-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=8", "-c:a", "pcm_s16le", audioPath]);
-  const info = await new Promise<{ stdout: string }>((resolvePromise, reject) => {
-    const child = spawn("ffprobe", ["-v", "error", "-show_entries", "stream=width,height,r_frame_rate", "-show_entries", "format=duration", "-of", "json", uploadPath], { stdio: ["ignore", "pipe", "pipe"] });
-    let stdout = "";
-    child.stdout.setEncoding("utf8").on("data", (chunk: string) => stdout += chunk);
-    child.on("error", reject);
-    child.on("close", (code) => code === 0 ? resolvePromise({ stdout }) : reject(new Error("Could not inspect generated test asset.")));
-  });
-  const sourceProbe = JSON.parse(info.stdout) as { streams: Array<{ r_frame_rate: string }>; format: { duration: string } };
-  const durationSeconds = Number(sourceProbe.format.duration);
-  const asset = { id: uploadName, kind: "video", durationSeconds, fps: 30 };
-  const script = "Ты не ленивый. Ты просто привык откладывать свою жизнь. Ты ждёшь идеального момента, потому что боишься ошибиться. Но время не останавливается, пока ты готовишься. Начни сегодня с одного маленького шага.";
-  const scenePlan = createScenePlan({ script, targetDurationSeconds: 8, styleId: "cinematic-documentary", hookId: "hook-story-moment", fps: 30 });
-  const initialTimeline = createTimeline(30);
-  initialTimeline.tracks.find((track) => track.kind === "audio")!.clips.push({ id: "e2e-music", assetId: audioName, kind: "audio", startFrame: 0, durationFrames: 240, sourceStartFrame: 0, volume: 0.2, playbackRate: 1, opacity: 1 });
-  const timeline = scenePlanToTimeline(scenePlan, initialTimeline, asset);
-  if (scenePlan.scenes.length < 4 || timeline.tracks[0]!.clips.length !== scenePlan.scenes.length) throw new Error("Scene Plan was not converted into the existing timeline.");
+  const prompt = "Explain what a productivity application does, who needs it, and where viewers can find more useful applications in our Telegram channel APP M.";
+  const draft = createScriptFromPrompt(prompt);
+  const script = draft.script;
+  const scenePlan = createScenePlan({ script, targetDurationSeconds: 8, styleId: "3d-explainer", hookId: "hook-open-loop", fps: 30 });
+  if (scenePlan.scenes.length < 4 || scenePlan.scenes.some((scene) => !scene.cameraDirection)) throw new Error("Prompt did not produce a structured 3D Explainer Scene Plan.");
 
   process.env.PORT = String(port);
   process.env.VIDEO_STUDIO_PROJECTS_DIR = projectsDir;
@@ -60,7 +47,26 @@ try {
   }
   if (!ready) throw new Error("Render API did not become ready.");
 
-  const saveResponse = await fetch(`${baseUrl}/api/projects`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "Russian Scene Plan E2E", data: { script, scenePlan, timeline, asset } }) });
+  const visualResponse = await fetch(`${baseUrl}/api/production/visual-assets`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenePlan, aspectRatio: "9:16" }) });
+  if (!visualResponse.ok) throw new Error(`3D visual asset generation failed: ${await visualResponse.text()}`);
+  const visualResult = await visualResponse.json() as { asset: { id: string; path: string; url: string; kind: string; durationSeconds: number; width: number; height: number; fps: number }; renderer: string };
+  const asset = visualResult.asset;
+  if (asset.kind !== "video" || asset.width !== 1080 || asset.height !== 1920 || asset.fps !== 30 || Math.abs(asset.durationSeconds - 8) > 0.15) throw new Error("Generated 3D source asset metadata is invalid.");
+  const uploadPath = resolve("public/uploads", asset.id);
+  generatedAssetPath = uploadPath;
+  const sourceProbeProcess = spawn("ffprobe", ["-v", "error", "-show_entries", "stream=codec_name,codec_type,width,height,r_frame_rate", "-show_entries", "format=duration", "-of", "json", uploadPath], { stdio: ["ignore", "pipe", "pipe"] });
+  let sourceProbeJson = "";
+  await new Promise<void>((resolvePromise, reject) => { sourceProbeProcess.stdout.setEncoding("utf8").on("data", (chunk: string) => sourceProbeJson += chunk); sourceProbeProcess.on("error", reject); sourceProbeProcess.on("close", (code) => code === 0 ? resolvePromise() : reject(new Error("FFprobe failed on generated 3D source asset."))); });
+  const sourceProbe = JSON.parse(sourceProbeJson) as { streams: Array<{ codec_type: string; codec_name: string; width?: number; height?: number; r_frame_rate?: string }>; format: { duration: string } };
+  const sourceVideo = sourceProbe.streams.find((stream) => stream.codec_type === "video");
+  if (sourceVideo?.codec_name !== "h264" || sourceVideo.width !== 1080 || sourceVideo.height !== 1920 || sourceVideo.r_frame_rate !== "30/1" || Math.abs(Number(sourceProbe.format.duration) - 8) > 0.15) throw new Error(`Generated 3D asset failed FFprobe: ${sourceProbeJson}`);
+
+  const initialTimeline = createTimeline(30);
+  initialTimeline.tracks.find((track) => track.kind === "audio")!.clips.push({ id: "e2e-music", assetId: audioName, kind: "audio", startFrame: 0, durationFrames: 240, sourceStartFrame: 0, volume: 0.2, playbackRate: 1, opacity: 1 });
+  const timeline = scenePlanToTimeline(scenePlan, initialTimeline, asset);
+  if (scenePlan.scenes.length < 4 || timeline.tracks[0]!.clips.length !== scenePlan.scenes.length) throw new Error("Scene Plan was not converted into the existing timeline.");
+
+  const saveResponse = await fetch(`${baseUrl}/api/projects`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "Russian Scene Plan E2E", data: { prompt, script, scenePlan, timeline, asset } }) });
   if (!saveResponse.ok) throw new Error(`Project save failed: ${await saveResponse.text()}`);
   const saved = await saveResponse.json() as { project: { id: string; data: { scenePlan: typeof scenePlan; timeline: typeof timeline } } };
   const openResponse = await fetch(`${baseUrl}/api/projects/${saved.project.id}`);
@@ -101,7 +107,7 @@ try {
   if (renderJob.status !== "completed" || !renderJob.url) throw new Error(`Render failed: ${renderJob.error ?? renderJob.status}`);
   const videoResponse = await fetch(new URL(renderJob.url, baseUrl));
   if (!videoResponse.ok) throw new Error("Rendered MP4 could not be downloaded from the existing render API.");
-  const outputPath = resolve("out/scene-plan-russian-e2e.mp4");
+  const outputPath = resolve("out/one-prompt-3d-explainer-e2e.mp4");
   renderedFilePath = resolve("renders", `${jobId}.mp4`);
   await mkdir(resolve("out"), { recursive: true });
   await writeFile(outputPath, Buffer.from(await videoResponse.arrayBuffer()));
@@ -119,11 +125,11 @@ try {
     throw new Error(`FFprobe validation failed: ${probeJson}`);
   }
   await run("ffmpeg", ["-v", "error", "-i", outputPath, "-f", "null", "-"]);
-  process.stdout.write(`Scene Plan E2E passed: ${scenePlan.scenes.length} scenes → existing multi-track timeline → saved/reopened project → existing /api/render with assetId → H.264 1080x1920 30fps ${Number(probe.format.duration).toFixed(2)}s (${outputStats.size} bytes). Technical test-pattern footage only; no professional visual-quality claim.\n`);
+  process.stdout.write(`One-prompt 3D Explainer E2E passed: Russian prompt → script → ${scenePlan.scenes.length} scenes → local voxel studio asset → existing multi-track timeline → save/reopen → /api/render with real assetId → H.264 1080x1920 30fps + AAC ${Number(probe.format.duration).toFixed(2)}s (${outputStats.size} bytes). Procedural scene is a working prototype, not a claim of reference-level professional quality.\n`);
 } finally {
   if (server && server.exitCode === null) { server.kill("SIGTERM"); await new Promise((resolvePromise) => server!.once("exit", resolvePromise)); }
-  await rm(uploadPath, { force: true });
   await rm(audioPath, { force: true });
+  if (generatedAssetPath) await rm(generatedAssetPath, { force: true });
   if (renderedFilePath) await rm(renderedFilePath, { force: true });
   await rm(projectsDir, { recursive: true, force: true });
 }

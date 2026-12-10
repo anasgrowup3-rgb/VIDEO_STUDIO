@@ -22,6 +22,8 @@ import { ShowcaseResearchRequestSchema, createShowcaseBeats, researchShowcasePro
 import { TimelineSchema, timelineDurationFrames } from "../src/timeline/model";
 import { getOpusMotionInfo, getOpusMotionStats, renderOpusMotion, searchOpusMotions } from "../src/assets/opus-motion";
 import { getProject, listProjects, saveProject } from "../src/projects/store";
+import { ScenePlanSchema } from "../src/production/scene-plan";
+import type { ThreeDExplainerProps } from "../src/remotion/ThreeDExplainer";
 
 const PORT = Number(process.env.PORT ?? 3001);
 const PUBLIC_DIR = resolve("public");
@@ -356,6 +358,47 @@ app.post("/api/plans", async (req, res) => {
     // Keep edit planning available when the optional upstream catalog cannot be reached.
   }
   res.json({ brief, plan, opusSuggestions, opusStats: getOpusMotionStats() });
+});
+
+app.post("/api/production/visual-assets", async (req, res) => {
+  const parsed = z.object({
+    scenePlan: ScenePlanSchema,
+    aspectRatio: z.enum(["9:16", "16:9", "1:1", "4:5"]).default("9:16")
+  }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid visual production request." });
+  const { scenePlan, aspectRatio } = parsed.data;
+  const style = getStyle(scenePlan.styleId);
+  if (style?.production?.sceneRenderer !== "three-d-explainer") {
+    return res.status(400).json({ error: "This visual renderer is available only for the 3D Explainer style. Other styles require footage or their own verified renderer." });
+  }
+  const [outputWidth, outputHeight] = dimensions[aspectRatio];
+  const filename = `generated-3d-${randomUUID()}.mp4`;
+  const outputLocation = join(UPLOAD_DIR, filename);
+  const props: ThreeDExplainerProps = {
+    scenes: scenePlan.scenes.map((scene) => ({
+      id: scene.id, index: scene.index, purpose: scene.purpose, onScreenText: scene.onScreenText,
+      narration: scene.narration, durationFrames: scene.durationFrames
+    })),
+    outputWidth, outputHeight, fps: scenePlan.fps, showTextOverlays: false
+  };
+  try {
+    const composition = await selectComposition({ serveUrl, id: "ThreeDExplainer", inputProps: props });
+    await renderMedia({
+      composition, serveUrl, codec: "h264", outputLocation, inputProps: props,
+      chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
+      timeoutInMilliseconds: 10 * 60 * 1000
+    });
+    const info = await probeMedia(outputLocation, filename);
+    const expectedDuration = scenePlan.scenes.reduce((sum, scene) => sum + scene.durationFrames, 0) / scenePlan.fps;
+    if (info.kind !== "video" || info.width !== outputWidth || info.height !== outputHeight || Math.abs((info.durationSeconds ?? 0) - expectedDuration) > 0.15) {
+      await unlink(outputLocation).catch(() => undefined);
+      throw new Error("Generated 3D visual asset failed FFprobe validation.");
+    }
+    res.status(201).json({ asset: { id: filename, path: `uploads/${filename}`, url: `/uploads/${filename}`, kind: "video", durationSeconds: info.durationSeconds, width: info.width, height: info.height, fps: info.fps ?? scenePlan.fps }, renderer: "local-remotion-threejs", provider: "procedural-3d-assets-not-generative-ai" });
+  } catch (error) {
+    await unlink(outputLocation).catch(() => undefined);
+    res.status(422).json({ error: error instanceof Error ? error.message : "3D visual asset generation failed." });
+  }
 });
 
 app.post("/api/render", async (req, res) => {

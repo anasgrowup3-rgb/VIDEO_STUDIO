@@ -7,6 +7,7 @@ import { MainVideo, type MainVideoProps } from "./Video";
 import { EditorVideo, type EditorVideoProps } from "./EditorVideo";
 import { ProjectShowcase, type ProjectShowcaseProps } from "./ProjectShowcase";
 import { FirstCinematicTikTok } from "./FirstCinematicTikTok";
+import { ThreeDExplainer, type ThreeDExplainerProps } from "./ThreeDExplainer";
 
 const defaultProps: MainVideoProps = {
   title: "Your story starts here",
@@ -33,6 +34,9 @@ export const RemotionRoot: React.FC = () => (
         fps: props.fps
       })}
     />
+    <Composition id="ThreeDExplainer" component={ThreeDExplainer} durationInFrames={900} fps={30} width={1080} height={1920}
+      defaultProps={{ scenes: [{ id: "scene-1", index: 1, purpose: "hook", onScreenText: "Тема ролика", narration: "Объясняем главное простыми словами.", durationFrames: 900 }], outputWidth: 1080, outputHeight: 1920, fps: 30, showTextOverlays: false } satisfies ThreeDExplainerProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, props.scenes.reduce((sum, scene) => sum + scene.durationFrames, 0)), width: props.outputWidth, height: props.outputHeight, fps: props.fps })} />
     <Composition id="ProjectShowcase" component={ProjectShowcase} durationInFrames={720} fps={30} width={1080} height={1920}
       defaultProps={{ projectName: "Your Project", tagline: "A product worth discovering.", description: "Showcase your digital product.", features: ["Designed to help teams", "Built for real workflows", "Ready to explore"], sourceUrl: "example.com", screenshotPaths: [], audioPath: "", accentColor: "#8bb8ff", durationSeconds: 24, outputWidth: 1080, outputHeight: 1920, fps: 30 } satisfies ProjectShowcaseProps}
       calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Math.round(props.durationSeconds * props.fps)), width: props.outputWidth, height: props.outputHeight, fps: props.fps })} />

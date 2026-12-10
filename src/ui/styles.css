@@ -166,3 +166,20 @@ button { cursor: pointer; }
 .scene-plan-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .scene-plan-actions .primary-button,.scene-plan-actions .secondary-button { flex: 0 1 auto; }
 @media (max-width: 760px) { .scene-plan-list { grid-template-columns: 1fr; } .scene-plan-actions { display: grid; grid-template-columns: 1fr; } }
+
+.prompt-creator-panel { background: linear-gradient(145deg,#13263a,#101a2a); border: 1px solid #80d8c233; border-radius: 15px; padding: 17px; margin: 0 0 14px; box-shadow: 0 12px 34px #0003; }
+.prompt-creator-panel .timeline-title { align-items: flex-start; }
+.prompt-creator-panel .timeline-title strong { font-size: 15px; }
+.prompt-creator-panel .field-label textarea { width: 100%; min-height: 78px; resize: vertical; background: #0a111e; color: #e8eef8; border: 1px solid #283d50; border-radius: 9px; padding: 11px; font: inherit; font-size: 12px; line-height: 1.5; }
+.prompt-creator-panel .field-label textarea:focus { outline: none; border-color: #80d8c2; box-shadow: 0 0 0 2px #80d8c220; }
+.prompt-creator-panel .primary-button.full { width: 100%; margin-top: 5px; }
+.prompt-creator-panel .engine-hint { display: block; margin-top: 10px; line-height: 1.5; }
+.mode-switch { display: flex; flex-wrap: wrap; gap: 5px; }
+.mode-switch button { background: #111b2a; color: #90a1b8; border: 1px solid #26354a; border-radius: 8px; padding: 8px 10px; font-size: 10px; font-weight: 700; }
+.mode-switch button.active { color: #dffcf3; border-color: #80d8c2aa; background: #24504466; }
+@media (max-width: 900px) {
+  .topbar { height: auto; min-height: 76px; flex-wrap: wrap; padding: 12px; }
+  .mode-switch { order: 5; width: 100%; }
+  .mode-switch button { flex: 1; }
+  .prompt-creator-panel { padding: 13px; }
+}

@@ -6,7 +6,8 @@ import { ProjectShowcase, type ProjectShowcaseProps } from "../remotion/ProjectS
 import { STYLE_LIBRARY } from "../styles/library";
 import { HOOK_RECIPES } from "../styles/hooks";
 import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, trimTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
-import { createScenePlan, scenePlanToTimeline, updatePlannedScene, type ScenePlan } from "../production/scene-plan";
+import { createScenePlan, createScriptFromPrompt, scenePlanToTimeline, updatePlannedScene, type ScenePlan } from "../production/scene-plan";
+import { ThreeDExplainer, type ThreeDExplainerProps } from "../remotion/ThreeDExplainer";
 
 type Asset = { id: string; path: string; kind: string; durationSeconds?: number; width?: number; height?: number; fps?: number; url: string };
 type Resource = { id: string; name: string; category: string; status: string; license: string; source: string; apply: string; testComposition?: string; verificationStatus?: string };
@@ -41,6 +42,10 @@ const defaults = {
 
 export const App: React.FC = () => {
   const [mode, setMode] = useState<"editor" | "showcase">("editor");
+  const [workflowMode, setWorkflowMode] = useState<"create" | "manual">("create");
+  const [promptInput, setPromptInput] = useState("Объясни, что делает приложение для продуктивности, кому оно нужно и где зрители могут найти больше полезных приложений в нашем Telegram-канале APP M.");
+  const [creatingFromPrompt, setCreatingFromPrompt] = useState(false);
+  const [visualAssetReady, setVisualAssetReady] = useState(false);
   const [showcaseUrl, setShowcaseUrl] = useState("");
   const [showcaseResearch, setShowcaseResearch] = useState<ShowcaseResearch | null>(null);
   const [showcaseBeats, setShowcaseBeats] = useState<ShowcaseBeat[]>([]);
@@ -86,7 +91,7 @@ export const App: React.FC = () => {
   const [opusPropsText, setOpusPropsText] = useState("{}");
   const [opusMode, setOpusMode] = useState<"overlay" | "replace">("overlay");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
-  const [styleId, setStyleId] = useState("creator-fast-cut");
+  const [styleId, setStyleId] = useState("3d-explainer");
   const [selectedHookId, setSelectedHookId] = useState("hook-open-loop");
   const [selectedLutId, setSelectedLutId] = useState("none");
   const [title, setTitle] = useState("A story worth watching");
@@ -163,6 +168,76 @@ export const App: React.FC = () => {
   type BriefTextKey = "projectTitle" | "platform" | "goal" | "audience" | "aspectRatio" | "language" | "tone" | "pacing";
   const updateBrief = (key: BriefTextKey, value: string) => setBrief((current) => ({ ...current, [key]: value }));
 
+  const renderScenePlanToTimeline = async (planToRender: ScenePlan) => {
+    const response = await fetch("/api/production/visual-assets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenePlan: planToRender, aspectRatio: "9:16" })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error ?? "Не удалось создать 3D-сцены.");
+    const generatedAsset = result.asset as Asset;
+    const nextTimeline = scenePlanToTimeline(planToRender, timeline, generatedAsset);
+    setAsset(generatedAsset);
+    setAssets((current) => [generatedAsset, ...current.filter((item) => item.id !== generatedAsset.id)]);
+    setTimeline(nextTimeline);
+    setCaptionCues(planToRender.scenes.reduce<EditorVideoProps["captions"]>((cues, scene) => {
+      const startFrame = cues.length ? cues[cues.length - 1]!.endFrame : 0;
+      cues.push({ text: scene.onScreenText, startFrame, endFrame: startFrame + scene.durationFrames });
+      return cues;
+    }, []));
+    setTrimStart(0);
+    setTrimEnd(planToRender.targetDurationSeconds);
+    setSelectedTimelineClipId("");
+    setVisualAssetReady(true);
+    setSelectedResourceInfo("Локальные 3D-сцены созданы Remotion/Three.js, FFprobe проверил источник, клипы добавлены в существующую V1 Timeline.");
+  };
+
+  const createFromPrompt = async () => {
+    setCreatingFromPrompt(true);
+    setError("");
+    try {
+      const draft = createScriptFromPrompt(promptInput);
+      const generated = createScenePlan({
+        script: draft.script,
+        targetDurationSeconds: sceneTargetDuration,
+        styleId: "3d-explainer",
+        hookId: selectedHookId,
+        fps: timeline.fps
+      });
+      setScriptInput(draft.script);
+      setScenePlan(generated);
+      setStyleId("3d-explainer");
+      setBrief((current) => ({ ...current, aspectRatio: "9:16", language: "ru", targetDurationSeconds: sceneTargetDuration, tone: "minimal", pacing: "balanced" }));
+      setCaptionText("");
+      setTitle("");
+      setSubtitle("");
+      await renderScenePlanToTimeline(generated);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Не удалось создать видео по запросу.");
+      setVisualAssetReady(false);
+    } finally {
+      setCreatingFromPrompt(false);
+    }
+  };
+
+  const regenerateSceneVisuals = async () => {
+    if (!scenePlan) return;
+    setCreatingFromPrompt(true);
+    setError("");
+    try {
+      let planToRender = scenePlan;
+      if (scenePlan.sourceScript !== scriptInput.trim() || scenePlan.targetDurationSeconds !== sceneTargetDuration || scenePlan.styleId !== "3d-explainer") {
+        planToRender = createScenePlan({ script: scriptInput, targetDurationSeconds: sceneTargetDuration, styleId: "3d-explainer", hookId: selectedHookId, fps: timeline.fps });
+        setScenePlan(planToRender);
+        setStyleId("3d-explainer");
+      }
+      await renderScenePlanToTimeline(planToRender);
+    }
+    catch (e) { setError(e instanceof Error ? e.message : "Не удалось обновить 3D-сцены."); setVisualAssetReady(false); }
+    finally { setCreatingFromPrompt(false); }
+  };
+
   const generateScriptScenePlan = () => {
     setError("");
     try {
@@ -183,13 +258,16 @@ export const App: React.FC = () => {
   };
 
   const editScene = (sceneId: string, patch: Partial<Pick<ScenePlan["scenes"][number], "onScreenText" | "narration" | "visualDirection">>) => {
+    setVisualAssetReady(false);
     setScenePlan((current) => current ? {
       ...current,
       scenes: current.scenes.map((scene) => scene.id === sceneId ? { ...scene, ...patch } : scene)
     } : current);
+    if (patch.onScreenText !== undefined) setCaptionCues((current) => current.map((cue, index) => scenePlan?.scenes[index]?.id === sceneId ? { ...cue, text: patch.onScreenText ?? cue.text } : cue));
   };
 
   const resizeScene = (sceneId: string, durationSeconds: number) => {
+    setVisualAssetReady(false);
     setScenePlan((current) => current ? updatePlannedScene(current, sceneId, { durationSeconds }) : current);
   };
 
@@ -278,7 +356,7 @@ export const App: React.FC = () => {
     setSavingProject(true);
     setError("");
     const data = {
-      mode, showcaseUrl, showcaseResearch, showcaseBeats, showcaseName, showcaseTagline, showcaseDescription, showcaseFeaturesText, showcaseScreenshotIds, showcaseAccent, showcaseDuration, showcaseAspectRatio, showcaseAudioPath,
+      mode, workflowMode, promptInput, visualAssetReady, showcaseUrl, showcaseResearch, showcaseBeats, showcaseName, showcaseTagline, showcaseDescription, showcaseFeaturesText, showcaseScreenshotIds, showcaseAccent, showcaseDuration, showcaseAspectRatio, showcaseAudioPath,
       asset, assets, timeline, analysis, transcript, captionCues, brief, styleId, title, subtitle, captionText, trimStart, trimEnd,
       selectedAudioId, selectedAudioPath, selectedFontId, selectedTransitionId, selectedEffectId,
       selectedTemplateId, selectedOpusMotion, opusPropsText, opusMode, selectedHookId, selectedLutId,
@@ -313,6 +391,8 @@ export const App: React.FC = () => {
       const data = result.project.data as Record<string, unknown>;
       setActiveProjectId(id);
       setMode(data.mode === "showcase" ? "showcase" : "editor");
+      setWorkflowMode(data.workflowMode === "manual" ? "manual" : "create");
+      setPromptInput(typeof data.promptInput === "string" ? data.promptInput : "");
       setShowcaseUrl(typeof data.showcaseUrl === "string" ? data.showcaseUrl : "");
       setShowcaseResearch((data.showcaseResearch as ShowcaseResearch | null) ?? null);
       setShowcaseBeats(Array.isArray(data.showcaseBeats) ? data.showcaseBeats as ShowcaseBeat[] : []);
@@ -365,6 +445,7 @@ export const App: React.FC = () => {
       setScriptInput(typeof data.scriptInput === "string" ? data.scriptInput : "");
       setSceneTargetDuration(typeof data.sceneTargetDuration === "number" ? data.sceneTargetDuration : 30);
       setScenePlan(data.scenePlan && typeof data.scenePlan === "object" ? data.scenePlan as ScenePlan : null);
+      setVisualAssetReady(Boolean(data.visualAssetReady && restoredAsset?.kind === "video"));
       setPlan(null);
       setJob(null);
       setJobId("");
@@ -542,6 +623,7 @@ export const App: React.FC = () => {
 
   const render = async () => {
     if (!asset || asset.kind !== "video") return;
+    if (workflowMode === "create" && !visualAssetReady) { setError("Сначала обновите 3D-сцены и Timeline после изменения Scene Plan."); return; }
     setError("");
     setJob(null);
     try {
@@ -650,7 +732,7 @@ export const App: React.FC = () => {
       <div className="brand-mark">VS</div>
       <div className="brand-copy"><strong>VIDEO_STUDIO</strong><span>AI editing workspace</span></div>
       <div className="topbar-spacer" />
-      <div className="mode-switch"><button className={mode === "editor" ? "active" : ""} onClick={() => setMode("editor")}>Video Editor</button><button className={mode === "showcase" ? "active" : ""} onClick={() => setMode("showcase")}>Project Showcase</button></div>
+      <div className="mode-switch"><button className={mode === "editor" && workflowMode === "create" ? "active" : ""} onClick={() => { setMode("editor"); setWorkflowMode("create"); setStyleId("3d-explainer"); }}>AI Video</button><button className={mode === "editor" && workflowMode === "manual" ? "active" : ""} onClick={() => { setMode("editor"); setWorkflowMode("manual"); setStyleId((current) => current === "3d-explainer" ? "creator-fast-cut" : current); }}>Manual Editor</button><button className={mode === "showcase" ? "active" : ""} onClick={() => setMode("showcase")}>Project Showcase</button></div>
       <select className="search-input" aria-label="Open saved project" value={activeProjectId} onChange={(event) => void openSavedProject(event.target.value)} style={{ maxWidth: 220 }}>
         <option value="">New / unsaved project</option>
         {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
@@ -690,8 +772,8 @@ export const App: React.FC = () => {
           <label className="field-label">Aspect ratio<select value={brief.aspectRatio} onChange={(e) => updateBrief("aspectRatio", e.target.value)}><option value="9:16">9:16 vertical</option><option value="16:9">16:9 landscape</option><option value="1:1">1:1 square</option><option value="4:5">4:5 portrait</option></select></label>
           <label className="field-label">Language<input value={brief.language} onChange={(e) => updateBrief("language", e.target.value)} /></label>
         </div>
-        <label className="field-label">Visual style<select value={styleId} onChange={(e) => applyStylePreset(e.target.value)}>{STYLE_LIBRARY.map((style) => <option key={style.id} value={style.id}>{style.name}</option>)}</select></label>
-        {selectedStyle && <p className="style-description">{selectedStyle.description}</p>}
+        <label className="field-label">Visual style<select value={styleId} disabled={workflowMode === "create"} onChange={(e) => applyStylePreset(e.target.value)}>{STYLE_LIBRARY.map((style) => <option key={style.id} value={style.id}>{style.name}</option>)}</select></label>
+        {selectedStyle && <p className="style-description">{selectedStyle.description}</p>}{workflowMode === "create" && <small className="engine-hint">Для автоматического визуального рендера в этом этапе доступен профиль 3D Explainer. Остальные стили работают в ручном монтаже с вашими материалами.</small>}
         <label className="field-label">Color grading LUT (final export)<select value={selectedLutId} onChange={(e) => setSelectedLutId(e.target.value)}><option value="none">No LUT</option><option value="cinematic-neutral">Cinematic Neutral</option><option value="warm-film">Warm Film</option><option value="teal-orange">Teal & Orange</option></select></label>
         <p className="style-description">LUT is applied to the exported MP4 after Remotion rendering; the live preview remains ungraded.</p>
         <label className="field-label">Opening hook & story recipe<select value={selectedHookId} onChange={(e) => applyHookRecipe(e.target.value)}>{HOOK_RECIPES.map((recipe) => <option key={recipe.id} value={recipe.id}>{recipe.name} · {recipe.category}</option>)}</select></label>
@@ -712,9 +794,20 @@ export const App: React.FC = () => {
       </aside>
 
       <section className="center-panel">
+        {workflowMode === "create" && <section className="prompt-creator-panel">
+          <div className="timeline-title"><div><span className="eyebrow">ONE PROMPT → VIDEO</span><strong>Опиши ролик одним запросом</strong></div><span className="count-pill">3D Explainer</span></div>
+          <label className="field-label">Что нужно создать?<textarea rows={3} maxLength={2000} value={promptInput} onChange={(event) => setPromptInput(event.target.value)} placeholder="Например: объясни, как работает приложение для продуктивности..." /></label>
+          <div className="field-grid">
+            <label className="field-label">Длительность, секунд<input type="number" min={8} max={120} value={sceneTargetDuration} onChange={(event) => setSceneTargetDuration(Math.max(8, Math.min(120, Number(event.target.value) || 8)))} /></label>
+            <label className="field-label">Формат<select value="9:16" disabled><option value="9:16">Vertical 9:16</option></select></label>
+          </div>
+          <button className="primary-button full" disabled={creatingFromPrompt || promptInput.trim().length < 8} onClick={() => void createFromPrompt()}>{creatingFromPrompt ? "Создаём сценарий и 3D-сцены…" : "Создать видео по запросу"}</button>
+          <small className="engine-hint">Сценарий формируется локальными правилами, не LLM. Персонаж и студия — процедурная 3D-сцена, рендерится локально; озвучка пока текстовая.</small>
+          {scriptInput && <label className="field-label">Сгенерированный сценарий — можно отредактировать<textarea rows={6} value={scriptInput} onChange={(event) => { setScriptInput(event.target.value); setVisualAssetReady(false); }} /></label>}
+        </section>}
         <div className="preview-header"><div><span className="eyebrow">LIVE COMPOSITION</span><h2>Editor preview</h2></div><span className="format-pill">{brief.aspectRatio}</span></div>
         <div className="preview-frame" style={{ aspectRatio: `${outputSize[0]} / ${outputSize[1]}` }}>
-          <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, timelineDurationFrames(timeline))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />
+          {workflowMode === "create" && scenePlan && !asset ? <Player component={ThreeDExplainer} inputProps={{ scenes: scenePlan.scenes.map((scene) => ({ id: scene.id, index: scene.index, purpose: scene.purpose, onScreenText: scene.onScreenText, narration: scene.narration, durationFrames: scene.durationFrames })), outputWidth: outputSize[0], outputHeight: outputSize[1], fps: scenePlan.fps, showTextOverlays: true } satisfies ThreeDExplainerProps} durationInFrames={Math.max(30, scenePlan.scenes.reduce((sum, scene) => sum + scene.durationFrames, 0))} fps={scenePlan.fps} compositionWidth={outputSize[0]} compositionHeight={outputSize[1]} controls style={{ width: "100%", height: "100%" }} /> : <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, timelineDurationFrames(timeline))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />}
         </div>
         {scenePlan && <section className="scene-plan-panel">
           <div className="timeline-title"><div><span className="eyebrow">SCENE PLAN · {scenePlan.providerLabel}</span><strong>{scenePlan.scenes.length} сцен · {scenePlan.targetDurationSeconds}s · {scenePlan.fps} FPS</strong></div><span className="count-pill">{scenePlan.styleId}</span></div>
@@ -734,11 +827,11 @@ export const App: React.FC = () => {
             </article>)}
           </div>
           <div className="scene-plan-actions">
-            <button className="secondary-button" onClick={generateScriptScenePlan}>Regenerate plan</button>
-            <button className="primary-button" disabled={!scenePlanIsCurrent || !asset || asset.kind !== "video" || scenePlan.scenes.some((scene) => !scene.onScreenText.trim() || !scene.narration.trim() || !scene.visualDirection.trim())} onClick={applyScenePlan}>Apply to existing Timeline</button>
+            <button className="secondary-button" onClick={workflowMode === "create" ? regenerateSceneVisuals : generateScriptScenePlan} disabled={creatingFromPrompt}>{workflowMode === "create" ? "Обновить 3D-сцены и Timeline" : "Regenerate plan"}</button>
+            <button className="primary-button" disabled={!scenePlanIsCurrent || !asset || asset.kind !== "video" || (workflowMode === "create" && !visualAssetReady) || scenePlan.scenes.some((scene) => !scene.onScreenText.trim() || !scene.narration.trim() || !scene.visualDirection.trim())} onClick={applyScenePlan}>Apply to existing Timeline</button>
           </div>
           {!scenePlanIsCurrent && <small className="engine-hint">Сценарий, длительность, стиль или Hook Recipe изменились. Пересоздайте Scene Plan перед применением.</small>}
-          {!asset && <small className="engine-hint">Чтобы применить план и экспортировать видео, сначала импортируйте реальный исходный видеоматериал. Поле assetId обязательно в текущем Render API.</small>}
+          {!asset && <small className="engine-hint">Для AI-режима создайте локальный 3D-видеофайл. Для ручного режима импортируйте своё видео. Оба режима используют реальный assetId в Render API.</small>}{workflowMode === "create" && !visualAssetReady && asset && <small className="engine-hint">Scene Plan изменён. Обновите 3D-сцены и Timeline перед экспортом.</small>}
           {asset && asset.durationSeconds !== undefined && asset.durationSeconds + 0.05 < scenePlan.targetDurationSeconds && <small className="engine-hint">Исходный файл короче целевой длительности. Загрузите видео не короче {scenePlan.targetDurationSeconds} секунд.</small>}
         </section>}
         <div className="title-controls">

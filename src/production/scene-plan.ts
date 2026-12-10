@@ -20,6 +20,7 @@ export const PlannedSceneSchema = z.object({
   index: z.number().int().positive(),
   purpose: z.string().min(1),
   visualDirection: z.string(),
+  cameraDirection: z.string().optional(),
   onScreenText: z.string().max(90),
   narration: z.string().max(2_000),
   durationFrames: z.number().int().positive(),
@@ -52,6 +53,29 @@ export const ScenePlanSchema = z.object({
 
 export type PlannedScene = z.infer<typeof PlannedSceneSchema>;
 export type ScenePlan = z.infer<typeof ScenePlanSchema>;
+
+export type PromptScriptDraft = { script: string; provider: "rules-based"; providerLabel: "Deterministic prompt expansion (not an LLM)" };
+
+export function createScriptFromPrompt(rawPrompt: string): PromptScriptDraft {
+  const prompt = z.string().trim().min(8, "Опиши ролик хотя бы одной понятной фразой.").max(2_000, "Запрос слишком длинный: максимум 2 000 символов.").parse(rawPrompt);
+  const normalized = prompt.toLocaleLowerCase("ru");
+  if (/(продуктив|productiv|приложен|app m)/iu.test(normalized)) {
+    return { provider: "rules-based", providerLabel: "Deterministic prompt expansion (not an LLM)", script: [
+      "Что делает приложение для продуктивности? Оно помогает собрать задачи, планы и полезные инструменты в одном месте.",
+      "Кому оно нужно? Тем, кто учится, работает, ведёт проекты или хочет меньше забывать.",
+      "Вместо десятка разрозненных заметок можно видеть приоритеты и следующий понятный шаг.",
+      "Выбирайте приложение под свою задачу: планирование, привычки, заметки или командная работа.",
+      "Больше полезных приложений ищите в нашем Telegram-канале APP M."
+    ].join("\n\n") };
+  }
+  const topic = prompt.replace(/[.!?]+$/u, "").trim();
+  return { provider: "rules-based", providerLabel: "Deterministic prompt expansion (not an LLM)", script: [
+    "Разберёмся в теме: " + topic + ".",
+    "Сначала определим главную идею и почему она важна зрителю.",
+    "Затем рассмотрим ключевые детали на конкретных примерах.",
+    "В конце соберём вывод и предложим следующий практический шаг."
+  ].join("\n\n") };
+}
 
 export interface SceneDirectorProvider {
   readonly id: string;
@@ -153,13 +177,16 @@ export class RulesBasedSceneDirector implements SceneDirectorProvider {
       const classification = classifyPurpose(narration, index, groups.length);
       const sceneHook = index === 0 && hook ? hook.visualDirection : undefined;
       const visualKeywords = extractVisualKeywords(narration);
-      const visualDirection = [classification.visual, sceneHook, visualKeywords.length ? `Опорные образы этой реплики: ${visualKeywords.join(", ")}.` : undefined].filter(Boolean).join(" ");
+      const explainerStyle = style.production?.sceneRenderer === "three-d-explainer";
+      const cameraDirection = explainerStyle ? ["Общий план студии с героем за рабочим столом.", "Средний план героя и монитора.", "Крупный план предмета или действия на столе.", "Боковой ракурс с плавным приближением."][index % 4] : undefined;
+      const visualDirection = [explainerStyle ? "Сохранить одного и того же voxel-персонажа, интерьер студии и палитру между сценами." : undefined, classification.visual, cameraDirection, sceneHook, visualKeywords.length ? `Опорные образы этой реплики: ${visualKeywords.join(", ")}.` : undefined].filter(Boolean).join(" ");
       const durationFrames = frameCounts[index]!;
       return {
         id: `scene-${index + 1}`,
         index: index + 1,
         purpose: classification.purpose,
         visualDirection,
+        ...(cameraDirection ? { cameraDirection } : {}),
         onScreenText: conciseText(narration),
         narration,
         durationFrames,
@@ -255,8 +282,8 @@ export function scenePlanToTimeline(planInput: ScenePlan, timelineInput: Timelin
   });
   const next = {
     ...timeline,
-    tracks: timeline.tracks.map((track) => track.kind === "video"
-      ? { ...track, clips: track.id === videoTrack.id ? clips : [] }
+    tracks: timeline.tracks.map((track) => track.id === videoTrack.id
+      ? { ...track, clips }
       : track)
   };
   return TimelineSchema.parse(next);
