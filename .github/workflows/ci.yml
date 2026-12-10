@@ -64,6 +64,8 @@ jobs:
       - run: npm run render:real-footage-smoke
       - run: npm run test:media-integration
       - run: npm run render:smoke
+      - name: Manual Editor upload, multi-track timeline and export end-to-end
+        run: npm run test:manual-upload-e2e
       - run: npm run render:editor-smoke
       - run: npm run render:resource-pack-smoke
       - run: npm run render:timeline-smoke
