@@ -27,6 +27,8 @@ jobs:
       - run: npm run ui:build
       - run: npm test
       - run: npm run assets:audit
+      - run: npm run assets:copy-cc0-audio
+      - run: npm run assets:copy-cc0-music
       - name: Render first cinematic TikTok
         run: npm run render:first-cinematic-tiktok
       - name: Verify MP4 streams and decode
@@ -53,8 +55,6 @@ jobs:
       - run: npm run render:showcase-smoke
       - run: npm run render:fonts-smoke
       - run: npm run assets:generate-audio
-      - run: npm run assets:copy-cc0-audio
-      - run: npm run assets:copy-cc0-music
       - run: npm run assets:copy-kenney-jingles
       - run: npm run assets:verify-audio
       - run: npm run render:audio-smoke
