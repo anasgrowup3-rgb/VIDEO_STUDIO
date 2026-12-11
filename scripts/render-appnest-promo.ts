@@ -130,7 +130,7 @@ async function main() {
   const raw = join(OUT, "appnest-promotional-raw.mp4"), final = join(OUT, "appnest-promotional-30s.mp4");
   await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: raw, inputProps: props, audioCodec: "aac", audioBitrate: "192k",
     pixelFormat: "yuv420p", chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } }, timeoutInMilliseconds: 600000, concurrency: 2 });
-  await run("ffmpeg", ["-hide_banner", "-y", "-i", raw, "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+  await run("ffmpeg", ["-hide_banner", "-y", "-i", raw, "-t", "30", "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
     "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", final]);
   const probe = JSON.parse((await run("ffprobe", ["-v", "error", "-show_entries", "stream=codec_name,codec_type,width,height,r_frame_rate,sample_rate,channels",
     "-show_entries", "format=duration,size", "-of", "json", final])).stdout);
