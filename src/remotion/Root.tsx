@@ -8,6 +8,7 @@ import { EditorVideo, type EditorVideoProps } from "./EditorVideo";
 import { ProjectShowcase, type ProjectShowcaseProps } from "./ProjectShowcase";
 import { FirstCinematicTikTok } from "./FirstCinematicTikTok";
 import { AppNestScene1, AppNestScene2, AppNestScene3, AppNestScene4, AppNestScene5 } from "./AppNestPromoScenes";
+import { AppNestPremium } from "./AppNestPremium";
 import { ThreeDExplainer, type ThreeDExplainerProps } from "./ThreeDExplainer";
 
 const defaultProps: MainVideoProps = {
