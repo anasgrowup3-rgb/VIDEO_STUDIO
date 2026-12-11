@@ -20,6 +20,7 @@ const defaultProps: MainVideoProps = {
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="AppNestPremium" component={AppNestPremium} durationInFrames={900} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene1" component={AppNestScene1} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene2" component={AppNestScene2} durationInFrames={228} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene3" component={AppNestScene3} durationInFrames={258} fps={30} width={1080} height={1920} />
