@@ -183,3 +183,7 @@ button { cursor: pointer; }
   .mode-switch button { flex: 1; }
   .prompt-creator-panel { padding: 13px; }
 }
+
+.history-actions { align-items: center; }
+.history-actions span { color: #7488a4; font-size: 9px; margin-left: auto; }
+.history-actions button:disabled { opacity: .35; cursor: not-allowed; }

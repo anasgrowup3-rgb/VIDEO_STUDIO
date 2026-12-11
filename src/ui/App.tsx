@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Player } from "@remotion/player";
 import { FONT_CATALOG } from "../assets/fonts";
 import { EditorVideo, type EditorVideoProps } from "../remotion/EditorVideo";
 import { ProjectShowcase, type ProjectShowcaseProps } from "../remotion/ProjectShowcase";
 import { STYLE_LIBRARY } from "../styles/library";
 import { HOOK_RECIPES } from "../styles/hooks";
-import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, trimTimelineClip, timelineDurationFrames, type Timeline } from "../timeline/model";
+import { createTimeline, deleteTimelineClip, duplicateTimelineClip, moveTimelineClip, splitTimelineClip, trimTimelineClip, timelineDurationFrames, TimelineHistory, type Timeline } from "../timeline/model";
 import { createScenePlan, createScriptFromPrompt, scenePlanToTimeline, updatePlannedScene, type ScenePlan } from "../production/scene-plan";
 import { ThreeDExplainer, type ThreeDExplainerProps } from "../remotion/ThreeDExplainer";
 
@@ -62,7 +62,30 @@ export const App: React.FC = () => {
   const [showcaseUploading, setShowcaseUploading] = useState(false);
   const [asset, setAsset] = useState<Asset | null>(null);
   const [assets, setAssets] = useState<Asset[]>([]);
-  const [timeline, setTimeline] = useState<Timeline>(() => createTimeline(30));
+  const [timeline, setTimelineState] = useState<Timeline>(() => createTimeline(30));
+  const timelineHistory = useRef<TimelineHistory | null>(null);
+  if (!timelineHistory.current) timelineHistory.current = new TimelineHistory(timeline);
+  const [timelineHistoryRevision, setTimelineHistoryRevision] = useState(0);
+  const setTimeline: React.Dispatch<React.SetStateAction<Timeline>> = (action) => {
+    const current = timelineHistory.current!.value;
+    const next = typeof action === "function" ? action(current) : action;
+    if (next === current) return;
+    timelineHistory.current!.commit(next);
+    setTimelineState(next);
+    setTimelineHistoryRevision((revision) => revision + 1);
+  };
+  const undoTimeline = () => {
+    const previous = timelineHistory.current!.undo();
+    if (!previous) return;
+    setTimelineState(previous);
+    setTimelineHistoryRevision((revision) => revision + 1);
+  };
+  const redoTimeline = () => {
+    const next = timelineHistory.current!.redo();
+    if (!next) return;
+    setTimelineState(next);
+    setTimelineHistoryRevision((revision) => revision + 1);
+  };
   const [selectedTimelineClipId, setSelectedTimelineClipId] = useState("");
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -841,6 +864,11 @@ export const App: React.FC = () => {
         <label className="field-label">Caption overlay<input value={captionText} onChange={(e) => setCaptionText(e.target.value)} placeholder="Add one caption line for the clip…" /></label>
         <div className="timeline-panel">
           <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Multi-track composition · {timeline.fps} FPS</strong></div><span className="count-pill">{timelineSeconds.toFixed(1)} sec</span></div>
+          <div className="timeline-edit-actions history-actions" data-history-revision={timelineHistoryRevision}>
+            <button className="secondary-button" disabled={!timelineHistory.current?.canUndo} onClick={undoTimeline}>↶ Undo</button>
+            <button className="secondary-button" disabled={!timelineHistory.current?.canRedo} onClick={redoTimeline}>↷ Redo</button>
+            <span>Up to 100 timeline edits</span>
+          </div>
           {timeline.tracks.filter((track) => track.kind !== "subtitle").map((track) => <div className="timeline-track" key={track.id}><div className="track-label">{track.id}</div><div className="timeline-clips">{track.clips.map((clip) => <button key={clip.id} className={`clip-block ${clip.kind === "audio" ? "audio-clip" : ""} ${selectedTimelineClipId === clip.id ? "selected" : ""}`} onClick={() => setSelectedTimelineClipId(clip.id)}><span>{assets.find((item) => item.id === clip.assetId)?.id ?? clip.assetId}</span><small>{(clip.durationFrames / timeline.fps).toFixed(1)}s · {clip.kind}</small></button>)}{!track.clips.length && <span className="empty-resources">Empty track</span>}</div></div>)}
           <div className="timeline-edit-actions">
             <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => { const clip = timeline.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); if (!clip) return; setTimeline(splitTimelineClip(timeline, clip.id, clip.startFrame + Math.floor(clip.durationFrames / 2))); setSelectedTimelineClipId(`${clip.id}-a`); }}>Split</button>

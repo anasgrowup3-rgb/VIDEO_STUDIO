@@ -41,3 +41,34 @@ describe("multi-track timeline model", () => {
     expect(() => moveTimelineClip(fixture(), "missing", 10)).toThrow();
   });
 });
+
+describe("timeline undo and redo history", () => {
+  it("undoes and redoes immutable edits in order", async () => {
+    const { TimelineHistory } = await import("../src/timeline/model");
+    const initial = fixture();
+    const history = new TimelineHistory(initial);
+    const edited = duplicateTimelineClip(initial, "clip-1", 300);
+    expect(history.commit(edited)).toBe(true);
+    expect(history.value.tracks[0]!.clips).toHaveLength(2);
+    expect(history.canUndo).toBe(true);
+    expect(history.canRedo).toBe(false);
+    expect(history.undo()).toEqual(initial);
+    expect(history.canRedo).toBe(true);
+    expect(history.redo()).toEqual(edited);
+  });
+
+  it("clears redo after a new edit and respects the history limit", async () => {
+    const { TimelineHistory } = await import("../src/timeline/model");
+    const initial = fixture();
+    const history = new TimelineHistory(initial, 1);
+    const first = moveTimelineClip(initial, "clip-1", 30);
+    const second = moveTimelineClip(first, "clip-1", 60);
+    history.commit(first);
+    history.undo();
+    history.commit(second);
+    expect(history.canRedo).toBe(false);
+    history.commit(moveTimelineClip(second, "clip-1", 90));
+    expect(history.undo()?.tracks[0]!.clips[0]!.startFrame).toBe(60);
+    expect(history.undo()).toBeNull();
+  });
+});
