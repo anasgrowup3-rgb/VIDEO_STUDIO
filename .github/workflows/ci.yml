@@ -57,6 +57,24 @@ jobs:
           PIPER_PYTHON: /tmp/piper-venv/bin/python
           PIPER_MODEL_PATH: /tmp/appnest-piper/ru_RU-denis-medium.onnx
           PIPER_MODEL_CARD: /tmp/appnest-piper/MODEL_CARD
+      - name: Render redesigned APPNEST premium kinetic typography video
+        run: npm run render:appnest-premium
+      - name: Verify redesigned APPNEST MP4, all frames and audio
+        run: |
+          ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate -show_entries format=duration -of json out/appnest-premium-30s.mp4 > out/appnest-premium-30s.ffprobe.json
+          node -e 'const p=JSON.parse(require("fs").readFileSync("out/appnest-premium-30s.ffprobe.json","utf8"));const v=p.streams.find(s=>s.codec_type==="video");const a=p.streams.find(s=>s.codec_type==="audio");const d=+p.format.duration;if(v?.codec_name!=="h264"||v.width!==1080||v.height!==1920||v.r_frame_rate!=="30/1"||a?.codec_name!=="aac"||Math.abs(d-30)>0.08)throw Error(JSON.stringify(p));'
+          ffmpeg -v error -i out/appnest-premium-30s.mp4 -f null -
+          ffmpeg -hide_banner -y -i out/appnest-premium-30s.mp4 -vf "select='eq(n,45)+eq(n,150)+eq(n,270)+eq(n,390)+eq(n,510)+eq(n,645)+eq(n,810)+eq(n,885)',scale=270:480,tile=4x2" -frames:v 1 out/appnest-premium-contact-sheet.png
+      - name: Upload redesigned APPNEST premium video
+        uses: actions/upload-artifact@v7
+        with:
+          name: appnest-premium-remotion-redesign
+          path: |
+            out/appnest-premium-30s.mp4
+            out/appnest-premium-30s.ffprobe.json
+            out/appnest-premium-contact-sheet.png
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload APPNEST promotional video and quality-control proof
         uses: actions/upload-artifact@v7
         with:
