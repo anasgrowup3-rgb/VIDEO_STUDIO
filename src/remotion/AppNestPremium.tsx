@@ -9,8 +9,10 @@ const Word: React.FC<{ text: string; color?: string; size?: number; delay?: numb
   const p = spring({ frame: t, fps, config: { damping: 19, stiffness: 105, mass: 0.72 } });
   const opacity = ease(f, delay, delay + 5);
   const transform = mode === "scale" ? `scale(${interpolate(p, [0, 1], [0.72, 1])})` : mode === "track" ? `translateY(${interpolate(p, [0, 1], [18, 0])}px)` : `translateY(${interpolate(p, [0, 1], [90, 0])}px)`;
+  const revealMask = mode === "wipe" ? `inset(0 ${interpolate(p, [0, 1], [100, 0])}% 0 0)` : undefined;
+  const motionBlur = interpolate(p, [0, 0.72, 1], [7, 1.5, 0]);
   const letterSpacing = mode === "track" ? interpolate(p, [0, 1], [18, -3]) : -3;
-  return <div style={{ color, fontSize: size, fontWeight: 850, letterSpacing, lineHeight: 0.98, opacity, transform, whiteSpace: "pre-line", textAlign: "center", textShadow: color === C.white ? "0 8px 50px #b9ffff16" : `0 0 42px ${color}55`, ...style }}>{text}</div>;
+  return <div style={{ color, fontSize: size, fontWeight: 850, letterSpacing, lineHeight: 0.98, opacity, transform, whiteSpace: "pre-line", textAlign: "center", textShadow: color === C.white ? "0 8px 50px #b9ffff16" : `0 0 42px ${color}55`, clipPath: revealMask, filter: `blur(${motionBlur}px)`, willChange: "transform, filter, clip-path", ...style }}>{text}</div>;
 };
 const Backdrop: React.FC<{ index: string; accent?: string }> = ({ index, accent = C.cyan }) => {
   const f = useCurrentFrame(); const drift = Math.sin(f / 46) * 18;
@@ -49,6 +51,6 @@ export const AppNestPremium: React.FC = () => {
     <Sequence from={330} durationInFrames={120}><Scene index="04 — ACTION" accent={C.lime}><Center top={610}><Word text="ИЩИ." size={132} delay={0}/><Word text="ВЫБИРАЙ." size={112} color={C.lime} delay={24} mode="scale"/><Word text="ОТКРЫВАЙ." size={112} delay={48} mode="track"/></Center></Scene>
     <Sequence from={450} durationInFrames={120}><Scene index="05 — YOUR NEXT"><Center top={600}><Word text="ТВОЙ СЛЕДУЮЩИЙ" size={64} delay={0}/><Word text="ФАВОРИТ" size={132} color={C.cyan} delay={15} mode="scale"/><Word text="БЛИЖЕ, ЧЕМ КАЖЕТСЯ." size={54} delay={36} mode="wipe"/></Center></Scene>
     <Sequence from={570} durationInFrames={150}><Scene index="06 — MORE"><Center top={650}><Word text="МЕНЬШЕ" size={96} delay={0}/><Word text="СЛУЧАЙНОСТЕЙ." size={72} color="#AAB6B9" delay={15} mode="wipe"/><div style={{ width: 230, height: 2, background: C.lime, margin: "18px 0", boxShadow:"0 0 25px #c8ff55" }}/><Word text="БОЛЬШЕ" size={96} delay={40}/><Word text="ОТКРЫТИЙ." size={112} color={C.lime} delay={56} mode="scale"/></Center></Scene>
-    <Sequence from={720} durationInFrames={180}><Scene index="07 — APPNEST" accent={C.lime}><Center top={690}><Brand final/><Word text="ОТКРЫВАЙ" size={74} delay={48} mode="track"/><Word text="НОВОЕ." size={116} color={C.lime} delay={66} mode="scale"/></Center><div style={{ position:"absolute", bottom:210, left:0, right:0, textAlign:"center", color:"#718083", fontSize:18, letterSpacing:7 }}>DISCOVER WHAT'S NEXT</div></Scene>
+    <Sequence from={720} durationInFrames={180}><Scene index="07 — APPNEST" accent={C.lime}><Center top={690}><Brand final/><Word text="ОТКРЫВАЙ" size={74} delay={48} mode="track"/><Word text="НОВОЕ." size={116} color={C.lime} delay={66} mode="scale"/></Center></Scene></Sequence>
   </AbsoluteFill>;
 };
