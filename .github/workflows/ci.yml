@@ -22,7 +22,17 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - name: Install FFmpeg and ffprobe
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-venv
+      - name: Install local Russian Piper TTS and CC0 voice model
+        run: |
+          python3 -m venv /tmp/piper-venv
+          /tmp/piper-venv/bin/pip install --disable-pip-version-check piper-tts==1.9.0
+          mkdir -p /tmp/appnest-piper
+          curl -fL --retry 3 https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx?download=true -o /tmp/appnest-piper/ru_RU-denis-medium.onnx
+          curl -fL --retry 3 https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx.json?download=true -o /tmp/appnest-piper/ru_RU-denis-medium.onnx.json
+          curl -fL --retry 3 https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/denis/medium/MODEL_CARD?download=true -o /tmp/appnest-piper/MODEL_CARD
+          grep -qi 'CC0' /tmp/appnest-piper/MODEL_CARD
+          grep -Eiq 'rdh base model' /tmp/appnest-piper/MODEL_CARD
       - run: npm install
       - run: npm run build
       - run: npm run ui:build
@@ -41,6 +51,25 @@ jobs:
       - run: npm run assets:audit
       - run: npm run assets:copy-cc0-audio
       - run: npm run assets:copy-cc0-music
+      - name: Render APPNEST 30-second promotional video
+        run: npm run render:appnest-promo
+        env:
+          PIPER_PYTHON: /tmp/piper-venv/bin/python
+          PIPER_MODEL_PATH: /tmp/appnest-piper/ru_RU-denis-medium.onnx
+          PIPER_MODEL_CARD: /tmp/appnest-piper/MODEL_CARD
+      - name: Upload APPNEST promotional video and quality-control proof
+        uses: actions/upload-artifact@v7
+        with:
+          name: appnest-promotional-video-30s
+          path: |
+            out/appnest-promotional-30s.mp4
+            out/appnest-contact-sheet.png
+            out/appnest-promotional-30s.ffprobe.json
+            out/appnest-promotional-report.json
+            out/appnest-promotional-captions.srt
+            out/appnest-promotional-timeline.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Render first cinematic TikTok
         run: npm run render:first-cinematic-tiktok
       - name: Normalize audio for social playback
