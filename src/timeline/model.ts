@@ -47,49 +47,6 @@ export type TimelineClip = z.infer<typeof TimelineClipSchema>;
 export type TimelineTrack = z.infer<typeof TimelineTrackSchema>;
 export type Timeline = z.infer<typeof TimelineSchema>;
 
-/** Bounded immutable history for timeline edits. */
-export class TimelineHistory {
-  private past: Timeline[] = [];
-  private future: Timeline[] = [];
-  private current: Timeline;
-
-  constructor(initial: Timeline, private readonly limit = 100) {
-    if (!Number.isInteger(limit) || limit < 1) throw new Error("Timeline history limit must be a positive integer.");
-    this.current = TimelineSchema.parse(initial);
-  }
-
-  get value(): Timeline { return this.current; }
-  get canUndo(): boolean { return this.past.length > 0; }
-  get canRedo(): boolean { return this.future.length > 0; }
-
-  commit(next: Timeline): boolean {
-    const parsed = TimelineSchema.parse(next);
-    if (parsed === this.current) return false;
-    this.past.push(this.current);
-    if (this.past.length > this.limit) this.past.shift();
-    this.current = parsed;
-    this.future = [];
-    return true;
-  }
-
-  undo(): Timeline | null {
-    const previous = this.past.pop();
-    if (!previous) return null;
-    this.future.push(this.current);
-    this.current = previous;
-    return this.current;
-  }
-
-  redo(): Timeline | null {
-    const next = this.future.pop();
-    if (!next) return null;
-    this.past.push(this.current);
-    if (this.past.length > this.limit) this.past.shift();
-    this.current = next;
-    return this.current;
-  }
-}
-
 export function createTimeline(fps = 30): Timeline {
   return TimelineSchema.parse({ version: 1, fps, tracks: [
     { id: "V1", kind: "video", name: "Video 1", muted: false, locked: false, clips: [] },
