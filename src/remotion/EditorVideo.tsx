@@ -38,9 +38,11 @@ export type EditorVideoProps = {
 
 const TimelineAudioClip: React.FC<{ clip: TimelineClip }> = ({ clip }) => {
   const frame = useCurrentFrame();
-  const fadeIn = clip.fadeInFrames > 0 ? interpolate(frame, [0, clip.fadeInFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
-  const fadeOut = clip.fadeOutFrames > 0 ? interpolate(frame, [Math.max(0, clip.durationFrames - clip.fadeOutFrames), clip.durationFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
-  return <Audio src={staticFile("uploads/" + clip.assetId)} startFrom={clip.sourceStartFrame} playbackRate={clip.playbackRate} volume={clip.volume * Math.min(fadeIn, fadeOut)} loop={clip.loop} />;
+  const fadeInFrames = clip.fadeInFrames ?? 0;
+  const fadeOutFrames = clip.fadeOutFrames ?? 0;
+  const fadeIn = fadeInFrames > 0 ? interpolate(frame, [0, fadeInFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
+  const fadeOut = fadeOutFrames > 0 ? interpolate(frame, [Math.max(0, clip.durationFrames - fadeOutFrames), clip.durationFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
+  return <Audio src={staticFile("uploads/" + clip.assetId)} startFrom={clip.sourceStartFrame} playbackRate={clip.playbackRate} volume={clip.volume * Math.min(fadeIn, fadeOut)} loop={clip.loop ?? false} />;
 };
 
 const TimelineVideoClip: React.FC<{ clip: TimelineClip; transitionId: string; footageFilter: string }> = ({ clip, transitionId, footageFilter }) => {
