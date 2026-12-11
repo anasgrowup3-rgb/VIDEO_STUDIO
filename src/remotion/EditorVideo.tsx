@@ -36,6 +36,13 @@ export type EditorVideoProps = {
   templateDurationFrames?: number;
 };
 
+const TimelineAudioClip: React.FC<{ clip: TimelineClip }> = ({ clip }) => {
+  const frame = useCurrentFrame();
+  const fadeIn = clip.fadeInFrames > 0 ? interpolate(frame, [0, clip.fadeInFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
+  const fadeOut = clip.fadeOutFrames > 0 ? interpolate(frame, [Math.max(0, clip.durationFrames - clip.fadeOutFrames), clip.durationFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
+  return <Audio src={staticFile("uploads/" + clip.assetId)} startFrom={clip.sourceStartFrame} playbackRate={clip.playbackRate} volume={clip.volume * Math.min(fadeIn, fadeOut)} loop={clip.loop} />;
+};
+
 const TimelineVideoClip: React.FC<{ clip: TimelineClip; transitionId: string; footageFilter: string }> = ({ clip, transitionId, footageFilter }) => {
   const frame = useCurrentFrame();
   const transitionFrames = Math.min(18, Math.max(4, Math.floor(clip.durationFrames / 4)));
@@ -168,7 +175,7 @@ export const EditorVideo: React.FC<EditorVideoProps> = ({
     {captions.map((cue, index) => <Sequence key={index} from={Math.max(0, cue.startFrame)} durationInFrames={Math.max(1, cue.endFrame - cue.startFrame)}>
       <CaptionPop text={cue.text} />
     </Sequence>)}
-    {timeline && timelineAudioClips.length > 0 ? timelineAudioClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames}><Audio src={staticFile(`uploads/${clip.assetId}`)} startFrom={clip.sourceStartFrame} playbackRate={clip.playbackRate} volume={clip.volume} /></Sequence>) : audioPath && <Audio src={staticFile(audioPath)} volume={0.32} />}
+    {timeline && timelineAudioClips.length > 0 ? timelineAudioClips.map((clip) => <Sequence key={clip.id} from={clip.startFrame} durationInFrames={clip.durationFrames}><TimelineAudioClip clip={clip} /></Sequence>) : audioPath && <Audio src={staticFile(audioPath)} volume={0.32} />}
     </OndaCameraShake>
   </AbsoluteFill>;
 };

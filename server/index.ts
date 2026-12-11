@@ -635,6 +635,10 @@ app.post("/api/render", async (req, res) => {
       if (outputInfo.kind !== "video" || outputInfo.width !== outputWidth || outputInfo.height !== outputHeight) {
         throw new Error("Rendered output failed media validation.");
       }
+      const audioExpected = input.timeline
+        ? input.timeline.tracks.some((track) => track.kind === "audio" && !track.muted && track.clips.some((clip) => clip.volume > 0))
+        : Boolean(audioPath);
+      if (audioExpected && !outputInfo.hasAudio) throw new Error("Rendered output is missing the requested audio stream.");
       job.status = "completed";
       job.progress = 1;
       job.url = `/renders/${jobId}.mp4`;

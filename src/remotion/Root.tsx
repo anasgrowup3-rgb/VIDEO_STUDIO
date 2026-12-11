@@ -7,6 +7,7 @@ import { MainVideo, type MainVideoProps } from "./Video";
 import { EditorVideo, type EditorVideoProps } from "./EditorVideo";
 import { ProjectShowcase, type ProjectShowcaseProps } from "./ProjectShowcase";
 import { FirstCinematicTikTok } from "./FirstCinematicTikTok";
+import { AppNestScene1, AppNestScene2, AppNestScene3, AppNestScene4, AppNestScene5 } from "./AppNestPromoScenes";
 import { ThreeDExplainer, type ThreeDExplainerProps } from "./ThreeDExplainer";
 
 const defaultProps: MainVideoProps = {
@@ -18,6 +19,11 @@ const defaultProps: MainVideoProps = {
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="AppNestScene1" component={AppNestScene1} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="AppNestScene2" component={AppNestScene2} durationInFrames={228} fps={30} width={1080} height={1920} />
+    <Composition id="AppNestScene3" component={AppNestScene3} durationInFrames={258} fps={30} width={1080} height={1920} />
+    <Composition id="AppNestScene4" component={AppNestScene4} durationInFrames={198} fps={30} width={1080} height={1920} />
+    <Composition id="AppNestScene5" component={AppNestScene5} durationInFrames={138} fps={30} width={1080} height={1920} />
     <Composition id="FirstCinematicTikTok" component={FirstCinematicTikTok} durationInFrames={960} fps={30} width={1080} height={1920} />
     <Composition
       id="EditorVideo"

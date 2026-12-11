@@ -9,7 +9,10 @@ export const TimelineClipSchema = z.object({
   sourceStartFrame: z.number().int().min(0).max(10_000_000).default(0),
   volume: z.number().min(0).max(2).default(1),
   playbackRate: z.number().min(0.25).max(4).default(1),
-  opacity: z.number().min(0).max(1).default(1)
+  opacity: z.number().min(0).max(1).default(1),
+  fadeInFrames: z.number().int().min(0).max(10_000_000).default(0),
+  fadeOutFrames: z.number().int().min(0).max(10_000_000).default(0),
+  loop: z.boolean().default(false)
 }).strict();
 
 export const TimelineTrackSchema = z.object({

@@ -36,6 +36,11 @@ describe("multi-track timeline model", () => {
     expect(duplicated.tracks[0]!.clips[1]!.startFrame).toBe(300);
     expect(deleteTimelineClip(duplicated, "clip-1").tracks[0]!.clips).toHaveLength(1);
   });
+  it("preserves audio fades and looping on timeline clips", () => {
+    const timeline = createTimeline(30);
+    timeline.tracks[1]!.clips.push({ id: "music", assetId: "music.ogg", kind: "audio", startFrame: 0, durationFrames: 900, sourceStartFrame: 0, volume: 0.16, playbackRate: 1, opacity: 1, fadeInFrames: 45, fadeOutFrames: 75, loop: true });
+    expect(timeline.tracks[1]!.clips[0]).toMatchObject({ fadeInFrames: 45, fadeOutFrames: 75, loop: true, volume: 0.16 });
+  });
   it("rejects invalid split positions and unknown clip IDs", () => {
     expect(() => splitTimelineClip(fixture(), "clip-1", 0)).toThrow();
     expect(() => moveTimelineClip(fixture(), "missing", 10)).toThrow();
