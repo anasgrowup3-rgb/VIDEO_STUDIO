@@ -32,7 +32,7 @@ try {
     tracks: [
       { id: "V1", kind: "video" as const, name: "Video 1", muted: false, locked: false, clips: [
         { id: "red", assetId: files[0]!, kind: "video" as const, startFrame: 0, durationFrames: 45, sourceStartFrame: 0, volume: 1, playbackRate: 1, opacity: 1 },
-        { id: "blue", assetId: files[1]!, kind: "video" as const, startFrame: 45, durationFrames: 45, sourceStartFrame: 0, volume: 1, playbackRate: 1, opacity: 1 }
+        { id: "blue", assetId: files[1]!, kind: "video" as const, startFrame: 36, durationFrames: 54, sourceStartFrame: 0, volume: 1, playbackRate: 1, opacity: 1 }
       ] },
       { id: "A1", kind: "audio" as const, name: "Audio 1", muted: false, locked: false, clips: [
         { id: "music", assetId: files[2]!, kind: "audio" as const, startFrame: 0, durationFrames: 90, sourceStartFrame: 0, volume: 0.25, playbackRate: 1, opacity: 1 }
@@ -56,7 +56,7 @@ try {
   if (info.kind !== "video" || info.width !== 640 || info.height !== 360 || Math.abs((info.durationSeconds ?? 0) - 3) > 0.15 || !info.hasAudio || file.size < 10_000) {
     throw new Error(`Multi-track render failed validation: ${JSON.stringify(info)}, ${file.size} bytes`);
   }
-  process.stdout.write(`Multi-track render passed: two sequential video clips + audio track, ${info.durationSeconds?.toFixed(2)}s, ${file.size} bytes.\n`);
+  process.stdout.write(`Multi-track render passed: two overlapping video clips with a 0.3s crossfade + audio track, ${info.durationSeconds?.toFixed(2)}s, ${file.size} bytes.\n`);
 } finally {
   await Promise.all(files.map((file) => rm(resolve(uploadDir, file), { force: true })));
 }
