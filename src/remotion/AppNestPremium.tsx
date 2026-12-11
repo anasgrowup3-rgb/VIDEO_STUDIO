@@ -43,8 +43,13 @@ export const AppNestPremium: React.FC = () => {
     <Sequence from={0}><Audio src={staticFile("assets/audio/cc0/impact/fs-177242-cinematic-impact.ogg")} volume={0.24} /></Sequence>
     <Sequence from={90}><Audio src={staticFile("assets/audio/cc0/transition/fs-702773-swipe-wav.ogg")} volume={0.16} /></Sequence>
     <Sequence from={240}><Audio src={staticFile("assets/audio/cc0/impact/fs-177242-cinematic-impact.ogg")} volume={0.14} /></Sequence>
-    <Sequence from={330}><Audio src={staticFile("assets/audio/cc0/transition/fs-683101-quick-woosh.ogg")} volume={0.15} /></Sequence>
+    <Sequence from={330}><Audio src={staticFile("assets/audio/cc0/whoosh/fs-683101-quick-woosh.ogg")} volume={0.15} /></Sequence>
     <Sequence from={720}><Audio src={staticFile("assets/audio/cc0/impact/fs-177242-cinematic-impact.ogg")} volume={0.18} /></Sequence>
+    <Sequence from={330}><Audio src={staticFile("assets/audio/cc0/ding/fs-634690-lil-pip.ogg")} volume={0.12} /></Sequence>
+    <Sequence from={354}><Audio src={staticFile("assets/audio/cc0/ding/fs-634690-lil-pip.ogg")} volume={0.12} /></Sequence>
+    <Sequence from={378}><Audio src={staticFile("assets/audio/cc0/ding/fs-634690-lil-pip.ogg")} volume={0.13} /></Sequence>
+    <Sequence from={450}><Audio src={staticFile("assets/audio/cc0/transition/fs-786514-swoosh-v2.ogg")} volume={0.12} /></Sequence>
+    <Sequence from={570}><Audio src={staticFile("assets/audio/cc0/transition/fs-816262-broomstick-whoosh-3-quiet-okm1.ogg")} volume={0.1} /></Sequence>
     <Sequence from={0} durationInFrames={90}><Scene index="01 — BRAND"><Center top={790}><Brand/><div style={{ width: 160, height: 3, background: C.cyan, transform: `scaleX(${ease(f, 28, 55)})`, boxShadow: "0 0 24px #45e7e1" }}/></Center></Scene></Sequence>
     <Sequence from={90} durationInFrames={150}><Scene index="02 — BEGIN"><Center top={660}><Word text="НОВОЕ" size={128} mode="track" delay={0}/><Word text="НАЧИНАЕТСЯ" size={88} color={C.cyan} delay={22} mode="wipe"/></Center><div style={{ position:"absolute", left:100, right:100, top:1190, height:2, background:"linear-gradient(90deg,transparent,#45e7e188,transparent)", transform:`scaleX(${ease(f, 120, 165)})` }}/></Scene></Sequence>
     <Sequence from={240} durationInFrames={90}><Scene index="03 — DISCOVER"><Center top={680}><Word text="С ОДНОГО" size={86} delay={0}/><Word text="ОТКРЫТИЯ." size={116} color={C.cyan} delay={14} mode="scale"/></Center><div style={{ position:"absolute", top:560, left:"50%", width:360, height:360, border:"1px solid #45e7e144", borderRadius:"50%", transform:`translate(-50%,-50%) scale(${interpolate(f,[240,300],[0.55,1.3],clamp)})`, opacity:0.65 }}/></Scene></Sequence>
