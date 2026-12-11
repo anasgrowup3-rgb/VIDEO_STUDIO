@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { copyFile, mkdir, readdir, rename, stat, unlink } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
@@ -65,7 +65,48 @@ const showcaseImageUpload = multer({
 
 type Job = { status: "queued" | "rendering" | "completed" | "failed"; progress: number; url?: string; error?: string; plan?: unknown };
 const jobs = new Map<string, Job>();
+const JOBS_FILE = join(OUTPUT_DIR, "jobs.json");
+let persistenceQueue: Promise<void> = Promise.resolve();
 let serveUrl = "";
+
+function persistJobs(): Promise<void> {
+  persistenceQueue = persistenceQueue.then(async () => {
+    const temporaryPath = JOBS_FILE + ".tmp";
+    await writeFile(temporaryPath, JSON.stringify([...jobs.entries()], null, 2), "utf8");
+    await rename(temporaryPath, JOBS_FILE);
+  }).catch((error: unknown) => {
+    process.stderr.write(`Could not persist render jobs: ${error instanceof Error ? error.message : String(error)}\\n`);
+  });
+  return persistenceQueue;
+}
+
+async function restoreJobs(): Promise<void> {
+  let entries: unknown;
+  try {
+    entries = JSON.parse(await readFile(JOBS_FILE, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    throw error;
+  }
+  if (!Array.isArray(entries)) return;
+  for (const entry of entries) {
+    if (!Array.isArray(entry) || typeof entry[0] !== "string" || !/^[a-f0-9-]{36}$/i.test(entry[0])) continue;
+    const [id, candidate] = entry as [string, Job];
+    if (!candidate || !["queued", "rendering", "completed", "failed"].includes(candidate.status)) continue;
+    const restored: Job = { ...candidate };
+    if (restored.status === "queued" || restored.status === "rendering") {
+      restored.status = "failed";
+      restored.error = "Render was interrupted by a server restart. Start a new render to continue.";
+    } else if (restored.status === "completed") {
+      try { await stat(join(OUTPUT_DIR, `${id}.mp4`)); }
+      catch { restored.status = "failed"; restored.progress = 0; restored.error = "The rendered MP4 is no longer available. Start a new render."; delete restored.url; }
+    }
+    jobs.set(id, restored);
+  }
+  await persistJobs();
+}
+
+await restoreJobs();
 
 const RenderSchema = z.object({
   assetId: z.string().min(1),
@@ -304,12 +345,13 @@ app.post("/api/showcase/render", async (req, res) => {
     const job = jobs.get(jobId)!;
     try {
       job.status = "rendering";
+      await persistJobs();
       const composition = await selectComposition({ serveUrl, id: "ProjectShowcase", inputProps: props });
       await renderMedia({
         composition, serveUrl, codec: "h264", outputLocation, inputProps: props,
         chromiumOptions: { gl: "swangle", features: { CanvasDrawElement: true } },
         timeoutInMilliseconds: 10 * 60 * 1000,
-        onProgress: ({ progress }) => { job.progress = progress; }
+        onProgress: ({ progress }) => { const previous = Math.floor(job.progress * 20); job.progress = progress; if (Math.floor(progress * 20) > previous) void persistJobs(); }
       });
       const rendered = await probeMedia(outputLocation, `${jobId}.mp4`);
       if (rendered.kind !== "video" || rendered.width !== outputWidth || rendered.height !== outputHeight || (rendered.durationSeconds ?? 0) < input.durationSeconds - 0.2) throw new Error("Showcase export failed ffprobe validation.");
@@ -516,6 +558,7 @@ app.post("/api/render", async (req, res) => {
     templateDurationFrames: 0
   };
   jobs.set(jobId, { status: "queued", progress: 0, plan });
+  await persistJobs();
   res.status(202).json({ jobId, plan });
 
   void (async () => {
@@ -595,9 +638,11 @@ app.post("/api/render", async (req, res) => {
       job.status = "completed";
       job.progress = 1;
       job.url = `/renders/${jobId}.mp4`;
+      await persistJobs();
     } catch (error) {
       job.status = "failed";
       job.error = error instanceof Error ? error.message : "Render failed.";
+      await persistJobs();
     } finally {
       if (templateOutputLocation) await unlink(templateOutputLocation).catch(() => undefined);
       if (templateBundleOutputLocation) await unlink(templateBundleOutputLocation).catch(() => undefined);
