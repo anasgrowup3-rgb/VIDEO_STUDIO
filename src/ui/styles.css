@@ -191,8 +191,8 @@ button { cursor: pointer; }
 .timeline-toolbar input { width: 100%; min-width: 0; accent-color: #80d8c2; }
 .timeline-scroll { overflow-x: auto; padding-bottom: 5px; }
 .timeline-scroll .timeline-track { min-width: 100%; }
-.timeline-scroll .timeline-clips { display: flex; flex-wrap: nowrap; align-items: stretch; min-height: 52px; gap: 4px; }
-.timeline-scroll .clip-block { flex: 0 0 auto; min-width: 72px; max-width: none; overflow: hidden; }
+.timeline-scroll .timeline-clips { position: relative; display: block; height: 54px; flex: 1 0 auto; }
+.timeline-scroll .clip-block { position: absolute; top: 0; bottom: 0; min-width: 72px; max-width: none; overflow: hidden; }
 .subtitle-lane { display: grid; gap: 7px; margin-top: 12px; padding: 10px; border: 1px solid #365b74; border-radius: 10px; background: #0a1724; }
 .subtitle-lane-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #c9e7f3; font-size: 10px; }
 .subtitle-lane-heading button { flex: 0 0 auto; }
