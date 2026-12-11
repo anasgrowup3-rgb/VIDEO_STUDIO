@@ -37,7 +37,7 @@ const Brand: React.FC<{ final?: boolean }> = ({ final = false }) => {
 
 export const AppNestPremium: React.FC = () => {
   const f = useCurrentFrame();
-  const musicVolume = interpolate(f, [0, 24, 840, 899], [0, 0.24, 0.24, 0], clamp);
+  const musicVolume = interpolate(f, [0, 24, 840, 899], [0, 0.55, 0.55, 0], clamp);
   return <AbsoluteFill style={{ background: C.bg, fontFamily: "Inter, Arial, sans-serif", overflow: "hidden" }}>
     <Audio src={staticFile("assets/music/cc0/menu-loop.ogg")} volume={musicVolume} loop />
     <Sequence from={0}><Audio src={staticFile("assets/audio/cc0/impact/fs-177242-cinematic-impact.ogg")} volume={0.24} /></Sequence>
