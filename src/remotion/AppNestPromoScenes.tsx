@@ -45,6 +45,7 @@ const Title: React.FC<{ small: string; large: string }> = ({ small, large }) => 
 );
 
 export const AppNestScene1: React.FC = () => {
+  const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const reveal = spring({ frame, fps, config: { damping: 20, stiffness: 85 } });
   return <SceneFrame kicker="01 / DISCOVER">
@@ -73,6 +74,7 @@ export const AppNestScene1: React.FC = () => {
 };
 
 export const AppNestScene2: React.FC = () => {
+  const frame = useCurrentFrame();
   const reveal = spring({ frame, fps: 30, config: { damping: 18, stiffness: 95 } });
   return <SceneFrame kicker="02 / EXPLORE">
     <Title small="БИБЛИОТЕКА В ТВОЁМ КАРМАНЕ" large="Открывай полезные приложения" />
@@ -102,6 +104,7 @@ export const AppNestScene2: React.FC = () => {
 };
 
 export const AppNestScene3: React.FC = () => {
+  const frame = useCurrentFrame();
   const progress = spring({ frame, fps: 30, config: { damping: 20, stiffness: 90 } });
   return <SceneFrame kicker="03 / CREATE">
     <Title small="ТВОЯ ИДЕЯ МОЖЕТ СТАТЬ ПРИЛОЖЕНИЕМ" large="Создаёшь что-то своё?" />
@@ -145,6 +148,7 @@ export const AppNestScene4: React.FC = () => {
 };
 
 export const AppNestScene5: React.FC = () => {
+  const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const reveal = spring({ frame, fps, config: { damping: 18, stiffness: 85 } });
   return <SceneFrame kicker="05 / APPNEST">
