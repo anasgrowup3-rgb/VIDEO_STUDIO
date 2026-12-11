@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Player } from "@remotion/player";
 import { FONT_CATALOG } from "../assets/fonts";
 import { EditorVideo, type EditorVideoProps } from "../remotion/EditorVideo";
@@ -64,6 +64,9 @@ export const App: React.FC = () => {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [timeline, setTimeline] = useState<Timeline>(() => createTimeline(30));
   const [selectedTimelineClipId, setSelectedTimelineClipId] = useState("");
+  const [timelineZoom, setTimelineZoom] = useState(1);
+  const [playheadFrame, setPlayheadFrame] = useState(0);
+  const playerRef = useRef<React.ElementRef<typeof Player>>(null);
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<MediaAnalysis | null>(null);
@@ -807,7 +810,7 @@ export const App: React.FC = () => {
         </section>}
         <div className="preview-header"><div><span className="eyebrow">LIVE COMPOSITION</span><h2>Editor preview</h2></div><span className="format-pill">{brief.aspectRatio}</span></div>
         <div className="preview-frame" style={{ aspectRatio: `${outputSize[0]} / ${outputSize[1]}` }}>
-          {workflowMode === "create" && scenePlan && !asset ? <Player component={ThreeDExplainer} inputProps={{ scenes: scenePlan.scenes.map((scene) => ({ id: scene.id, index: scene.index, purpose: scene.purpose, onScreenText: scene.onScreenText, narration: scene.narration, durationFrames: scene.durationFrames })), outputWidth: outputSize[0], outputHeight: outputSize[1], fps: scenePlan.fps, showTextOverlays: true } satisfies ThreeDExplainerProps} durationInFrames={Math.max(30, scenePlan.scenes.reduce((sum, scene) => sum + scene.durationFrames, 0))} fps={scenePlan.fps} compositionWidth={outputSize[0]} compositionHeight={outputSize[1]} controls style={{ width: "100%", height: "100%" }} /> : <Player component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, timelineDurationFrames(timeline))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />}
+          {workflowMode === "create" && scenePlan && !asset ? <Player component={ThreeDExplainer} inputProps={{ scenes: scenePlan.scenes.map((scene) => ({ id: scene.id, index: scene.index, purpose: scene.purpose, onScreenText: scene.onScreenText, narration: scene.narration, durationFrames: scene.durationFrames })), outputWidth: outputSize[0], outputHeight: outputSize[1], fps: scenePlan.fps, showTextOverlays: true } satisfies ThreeDExplainerProps} durationInFrames={Math.max(30, scenePlan.scenes.reduce((sum, scene) => sum + scene.durationFrames, 0))} fps={scenePlan.fps} compositionWidth={outputSize[0]} compositionHeight={outputSize[1]} controls style={{ width: "100%", height: "100%" }} /> : <Player ref={playerRef} component={EditorVideo} inputProps={previewProps} durationInFrames={Math.max(30, timelineDurationFrames(timeline))} initialFrame={Math.min(playheadFrame, Math.max(0, timelineDurationFrames(timeline) - 1))} fps={previewProps.fps} compositionWidth={previewProps.outputWidth} compositionHeight={previewProps.outputHeight} controls style={{ width: "100%", height: "100%" }} />}
         </div>
         {scenePlan && <section className="scene-plan-panel">
           <div className="timeline-title"><div><span className="eyebrow">SCENE PLAN · {scenePlan.providerLabel}</span><strong>{scenePlan.scenes.length} сцен · {scenePlan.targetDurationSeconds}s · {scenePlan.fps} FPS</strong></div><span className="count-pill">{scenePlan.styleId}</span></div>
@@ -841,7 +844,24 @@ export const App: React.FC = () => {
         <label className="field-label">Caption overlay<input value={captionText} onChange={(e) => setCaptionText(e.target.value)} placeholder="Add one caption line for the clip…" /></label>
         <div className="timeline-panel">
           <div className="timeline-title"><div><span className="eyebrow">TIMELINE</span><strong>Multi-track composition · {timeline.fps} FPS</strong></div><span className="count-pill">{timelineSeconds.toFixed(1)} sec</span></div>
-          {timeline.tracks.filter((track) => track.kind !== "subtitle").map((track) => <div className="timeline-track" key={track.id}><div className="track-label">{track.id}</div><div className="timeline-clips">{track.clips.map((clip) => <button key={clip.id} className={`clip-block ${clip.kind === "audio" ? "audio-clip" : ""} ${selectedTimelineClipId === clip.id ? "selected" : ""}`} onClick={() => setSelectedTimelineClipId(clip.id)}><span>{assets.find((item) => item.id === clip.assetId)?.id ?? clip.assetId}</span><small>{(clip.durationFrames / timeline.fps).toFixed(1)}s · {clip.kind}</small></button>)}{!track.clips.length && <span className="empty-resources">Empty track</span>}</div></div>)}
+          <div className="timeline-toolbar">
+            <label>Zoom <input aria-label="Timeline zoom" type="range" min="1" max="4" step="0.25" value={timelineZoom} onChange={(event) => setTimelineZoom(Number(event.target.value))} /></label>
+            <label>Playhead <input aria-label="Timeline playhead" type="range" min="0" max={Math.max(1, timelineDurationFrames(timeline) - 1)} value={Math.min(playheadFrame, Math.max(0, timelineDurationFrames(timeline) - 1))} onChange={(event) => { const frame = Number(event.target.value); setPlayheadFrame(frame); playerRef.current?.seekTo(frame); }} /></label>
+            <span>{(playheadFrame / timeline.fps).toFixed(2)}s</span>
+          </div>
+          <div className="timeline-scroll">
+            {timeline.tracks.filter((track) => track.kind !== "subtitle").map((track) => <div className="timeline-track" key={track.id}><div className="track-label">{track.id}</div><div className="timeline-clips" style={{ minWidth: `${timelineZoom * 100}%` }}>{track.clips.map((clip) => <button key={clip.id} style={{ marginLeft: `${clip.startFrame / Math.max(1, timelineDurationFrames(timeline)) * 100}%`, width: `${Math.max(4, clip.durationFrames / Math.max(1, timelineDurationFrames(timeline)) * 100)}%` }} className={`clip-block ${clip.kind === "audio" ? "audio-clip" : ""} ${selectedTimelineClipId === clip.id ? "selected" : ""}`} onClick={() => { setSelectedTimelineClipId(clip.id); setPlayheadFrame(clip.startFrame); playerRef.current?.seekTo(clip.startFrame); }}><span>{assets.find((item) => item.id === clip.assetId)?.id ?? clip.assetId}</span><small>{(clip.durationFrames / timeline.fps).toFixed(1)}s · {clip.kind}</small></button>)}{!track.clips.length && <span className="empty-resources">Empty track</span>}</div></div>)}
+          </div>
+          <div className="subtitle-lane">
+            <div className="subtitle-lane-heading"><strong>Subtitle lane · {captionCues.length} cues</strong><button className="secondary-button" onClick={() => setCaptionCues((current) => [...current, { text: "Новый титр", startFrame: current.length ? current[current.length - 1]!.endFrame : 0, endFrame: Math.min(timelineDurationFrames(timeline), (current.length ? current[current.length - 1]!.endFrame : 0) + timeline.fps * 2) }])}>+ Add subtitle</button></div>
+            {captionCues.length === 0 && <span className="empty-resources">No subtitle cues yet. Add one or generate captions from a transcript.</span>}
+            {captionCues.map((cue, index) => <div className="subtitle-cue" key={index}>
+              <input aria-label={`Subtitle ${index + 1} text`} value={cue.text} onChange={(event) => setCaptionCues((current) => current.map((item, cueIndex) => cueIndex === index ? { ...item, text: event.target.value } : item))} />
+              <label>In <input aria-label={`Subtitle ${index + 1} start`} type="number" min="0" step="0.1" value={(cue.startFrame / timeline.fps).toFixed(1)} onChange={(event) => setCaptionCues((current) => current.map((item, cueIndex) => cueIndex === index ? { ...item, startFrame: Math.max(0, Math.round(Number(event.target.value) * timeline.fps)) } : item))} /></label>
+              <label>Out <input aria-label={`Subtitle ${index + 1} end`} type="number" min="0.1" step="0.1" value={(cue.endFrame / timeline.fps).toFixed(1)} onChange={(event) => setCaptionCues((current) => current.map((item, cueIndex) => cueIndex === index ? { ...item, endFrame: Math.max(item.startFrame + 1, Math.round(Number(event.target.value) * timeline.fps)) } : item))} /></label>
+              <button className="icon-button" aria-label={`Delete subtitle ${index + 1}`} onClick={() => setCaptionCues((current) => current.filter((_, cueIndex) => cueIndex !== index))}>×</button>
+            </div>)}
+          </div>
           <div className="timeline-edit-actions">
             <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => { const clip = timeline.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); if (!clip) return; setTimeline(splitTimelineClip(timeline, clip.id, clip.startFrame + Math.floor(clip.durationFrames / 2))); setSelectedTimelineClipId(`${clip.id}-a`); }}>Split</button>
             <button className="secondary-button" disabled={!selectedTimelineClipId} onClick={() => setTimeline((current) => { const clip = current.tracks.flatMap((track) => track.clips).find((item) => item.id === selectedTimelineClipId); return clip ? duplicateTimelineClip(current, clip.id, clip.durationFrames) : current; })}>Duplicate</button>
