@@ -1,7 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { APP_M_TOKENS } from "./app-m-design-tokens";
 
-const palette = { bg: "#05090F", white: "#F5F8FA", muted: "#9BAAB5", cyan: "#45E5EF", lime: "#C8FF5A", panel: "#101C27" };
+const palette = { bg: APP_M_TOKENS.background, white: APP_M_TOKENS.white, muted: APP_M_TOKENS.muted, cyan: APP_M_TOKENS.cyan, lime: APP_M_TOKENS.lime, panel: APP_M_TOKENS.panel };
 const clamp = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
 const progress = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], clamp);
 
