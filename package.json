@@ -93,5 +93,8 @@
     "vite": "6.4.1",
     "@vitejs/plugin-react": "4.7.0",
     "wait-on": "8.0.3"
+  },
+  "overrides": {
+    "@babel/helpers": "7.29.19"
   }
 }
