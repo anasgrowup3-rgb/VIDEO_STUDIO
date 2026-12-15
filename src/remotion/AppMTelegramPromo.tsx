@@ -70,7 +70,7 @@ export const AppMTelegramPromo: React.FC = () => {
         <Headline text="НЕ ПРОСТО\nРАССКАЗЫВАЕМ." size={76} /><Headline text="ПОКАЗЫВАЕМ," start={24} size={77} color={palette.lime} /><Headline text="КАК ИСПОЛЬЗОВАТЬ С ПОЛЬЗОЙ." start={48} size={80} />
       </div><div style={{ position: "absolute", top: 1240, left: 130, right: 130, display: "flex", justifyContent: "space-between", alignItems: "center" }}>{["ИДЕЯ", "ИНСТРУМЕНТ", "РЕЗУЛЬТАТ"].map((s, i) => <React.Fragment key={s}><div style={{ width: 165, height: 145, borderRadius: 28, border: "1px solid " + (i === 1 ? palette.lime : palette.cyan) + "77", background: "#FFFFFF09", display: "grid", placeItems: "center", color: palette.white, fontSize: 20, fontWeight: 800, boxShadow: "0 0 34px " + (i === 1 ? palette.lime : palette.cyan) + "22" }}>{s}</div>{i < 2 && <div style={{ width: 28, height: 2, background: palette.cyan }} />}</React.Fragment>)}</div></Scene>
     </Sequence>
-    <Sequence from={660} durationInFrames={120}>
+    <Sequence from={660} durationInFrames={240}>
       <Scene label="06 / JOIN APP M" scene={6} accent={palette.lime}><div style={{ position: "absolute", top: 650, left: 70, right: 70, display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
         <Headline text="APP M" size={165} /><Headline text="ОТКРОЙ БОЛЬШЕ" start={18} size={62} /><Headline text="ВОЗМОЖНОСТЕЙ." start={34} size={77} color={palette.lime} />
         <div style={{ marginTop: 38, padding: "28px 42px", borderRadius: 20, background: palette.cyan, color: "#061116", fontSize: 34, fontWeight: 950, letterSpacing: 1, boxShadow: "0 0 55px " + palette.cyan + "55", transform: "scale(" + interpolate(f, [45, 72], [0.9, 1], clamp) + ")" }}>ПОДПИСЫВАЙСЯ НА КАНАЛ</div>
