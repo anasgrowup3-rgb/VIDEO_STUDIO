@@ -47,6 +47,7 @@
     "render:first-cinematic-tiktok": "remotion render src/index.ts FirstCinematicTikTok out/first-cinematic-tiktok.mp4 --codec=h264 --crf=18 --audio-codec=aac --pixel-format=yuv420p --concurrency=2",
     "render:appnest-promo": "tsx scripts/render-appnest-promo.ts",
     "render:appnest-premium": "remotion render src/index.ts AppNestPremium out/appnest-premium-30s.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=192k --pixel-format=yuv420p --concurrency=2",
+    "render:app-m-telegram": "remotion render src/index.ts AppMTelegramPromo out/app-m-telegram-promo.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=192k --pixel-format=yuv420p --concurrency=2",
     "test:scene-plan-e2e": "tsx scripts/test-scene-plan-e2e.ts",
     "test:manual-upload-e2e": "tsx scripts/test-manual-upload-e2e.ts"
   },
