@@ -51,31 +51,23 @@
 - Audio: CC0 whoosh accents, music remains dominant.
 
 ### 05 — 00:16–00:22 (180 frames)
-- Exact text: «ТЕХНОЛОГИИ, КОТОРЫЕ МОЖНО ПРИМЕНЯТЬ С ПОЛЬЗОЙ.»
+- Exact text: «НЕ ПРОСТО РАССКАЗЫВАЕМ. ПОКАЗЫВАЕМ, КАК ИСПОЛЬЗОВАТЬ С ПОЛЬЗОЙ.»
 - Visual: the floating cards converge into one clear glowing pathway from discovery to practical use; simple symbolic outcome icons.
 - Motion: pathway draws itself; headline appears in two readable blocks; subtle light sweep.
 - Transition: film-burn or cross-zoom, chosen from integrated transition set.
 - Resources: integrated transitions; bundled font; kinetic-title.
 - Audio: music lifts, one restrained impact at the transition.
 
-### 06 — 00:22–00:26 (120 frames)
-- Exact text: «НЕ ПРОСТО ЧИТАЙ. ОТКРЫВАЙ НОВОЕ.»
-- Visual: camera pushes through a luminous portal into a field of connected app-like abstract cards and light.
-- Motion: strong forward movement, then controlled settle; text enters with scale and tracking.
-- Transition: zoom blur into end card.
-- Resources: integrated 3D/spatial effects; remotion-zoom-blur.
-- Audio: CC0 rising whoosh.
-
-### 07 — 00:26–00:30 (120 frames)
+### 06 — 00:22–00:30 (240 frames)
 - Exact text: «APP M» / «ОТКРОЙ БОЛЬШЕ ВОЗМОЖНОСТЕЙ.» / «ПОДПИСЫВАЙСЯ НА КАНАЛ»
-- Visual: clean premium end card with APP M typographic wordmark, animated orbit mark and strong CTA; no fabricated Telegram URL.
-- Motion: wordmark locks in; CTA rises and holds long enough to read.
+- Visual: clean premium end card with APP M typographic wordmark, orbital geometry and a prominent CTA; no fabricated Telegram URL.
+- Motion: wordmark locks in; headline and CTA rise with spring easing, then remain readable through the final hold.
 - Transition: clean resolved finish.
 - Resources: bundled Montserrat/Inter; kinetic-title; remotion-fade.
-- Audio: music resolves with a short CC0 impact and natural fade.
+- Audio: CC0 music resolves and fades naturally.
 
 ## QA acceptance
-- Check stills at start/middle/end of all seven scenes and a full contact sheet.
+- Check stills at start/middle/end of all six scenes and a full contact sheet.
 - Verify all Cyrillic copy is complete, legible and within safe zones (>=90px side margins; top 220px and bottom 420px kept clear).
 - Ensure every scene has text plus a non-text visual; visual change every 1.5–2 seconds; no static stretch >3 seconds.
 - Verify 1080×1920, 30 FPS, 900 frames, H.264/AAC and exact 30-second duration with ffprobe.
