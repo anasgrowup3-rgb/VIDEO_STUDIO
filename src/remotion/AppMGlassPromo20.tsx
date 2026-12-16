@@ -1,4 +1,4 @@
-import React from "react";
+import React,{useMemo} from "react";
 import {ThreeCanvas} from "@remotion/three";
 import {AbsoluteFill,interpolate,spring,useCurrentFrame} from "remotion";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -13,12 +13,12 @@ const SCENES=[
   {start:480,end:600,bg:"#081522",accent:"#83d5ff",title:"Подписывайся.",key:"Подписывайся",kind:"cta"}
 ] as const;
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
-const rounded=new RoundedBoxGeometry(1,1,.24,5,.12);
 
 const Material:React.FC<{color:string;metalness?:number;roughness?:number}>=({color,metalness=.28,roughness=.24})=>
   <meshPhysicalMaterial color={color} metalness={metalness} roughness={roughness} clearcoat={.85} clearcoatRoughness={.18}/>;
 
 const Hero:React.FC<{kind:string;accent:string;frame:number;duration:number}>=({kind,accent,frame,duration})=>{
+  const rounded=useMemo(()=>new RoundedBoxGeometry(1,1,.24,5,.12),[]);
   const enter=spring({frame:Math.max(0,frame-3),fps:30,config:{damping:16,stiffness:95}});
   const drift=interpolate(frame,[0,duration],[ -.12,.12],clamp);
   const pop=(at:number)=>spring({frame:Math.max(0,frame-at),fps:30,config:{damping:13,stiffness:150}});
@@ -27,7 +27,7 @@ const Hero:React.FC<{kind:string;accent:string;frame:number;duration:number}>=({
     <directionalLight position={[4,6,7]} intensity={2.1}/>
     <pointLight position={[-4,1,4]} intensity={1.8} color="#b9dfff"/>
     <pointLight position={[3,4,-3]} intensity={2.4} color={accent}/>
-    <group position={[0,-1.12,0]} rotation={[.08,drift,0]} scale={.78*enter}>
+    <group dispose={null} position={[0,-1.12,0]} rotation={[.08,drift,0]} scale={.78*enter}>
       {kind==="apps"&&[-2,-1,0,1,2].map((n)=><group key={n} position={[n*.78,Math.abs(n)*-.1,Math.abs(n)*-.18]} rotation={[.08,n*.12,(n-2)*-.07]} scale={.62+(.12*(2-Math.abs(n)))}><mesh geometry={rounded} castShadow><Material color={n%2?"#c9e4f4":"#e1fff5"}/></mesh><mesh position={[0,0,.135]} scale={[.45,.45,.04]}><boxGeometry args={[1,1,1]}/><meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={.3}/></mesh></group>)}
       {kind==="search"&&<group rotation={[.12,0,-.22]}><mesh rotation={[0,0,0]}><torusGeometry args={[1.05,.15,24,80]}/><Material color={accent}/></mesh><mesh position={[.82,-.82,0]} rotation={[0,0,-.65]}><cylinderGeometry args={[.12,.16,.95,32]}/><Material color="#e9f5ff"/></mesh><mesh position={[0,0,-.08]}><circleGeometry args={[.82,64]}/><meshPhysicalMaterial color="#d8f8ff" transparent opacity={.12} roughness={.08} metalness={.2}/></mesh></group>}
       {kind==="toggle"&&<group><mesh geometry={rounded} scale={[2.6,.94,.62]} castShadow><Material color={accent}/></mesh><mesh position={[interpolate(frame,[0,duration*.58],[ -.7,.7],clamp),0,.48]} scale={.43}><sphereGeometry args={[1,48,48]}/><Material color="#ffffff" metalness={.12} roughness={.16}/></mesh><mesh position={[0,0,.36]} scale={[2.4,.05,.04]}><boxGeometry args={[1,1,1]}/><meshBasicMaterial color="#ffffff" transparent opacity={.3}/></mesh></group>}
