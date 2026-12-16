@@ -29,7 +29,7 @@ const events = [
   ...[130,142,154].map(frame=>({t:frame/30,d:.11,kind:"click"})),
   {t:8.5,d:.16,kind:"pop"},{t:14.5,d:.18,kind:"click"},
   ...[52,112,202,292,382].map(frame=>({t:frame/30,d:.42,kind:"sweep"})),
-  ...[52,112,202,292,382,472].map(frame=>({t:frame/30,d:.18,kind:"impact"})),
+  ...[52,112,202,292,382,472,483].map(frame=>({t:frame/30,d:.18,kind:"impact"})),
   {t:15.0,d:1.05,kind:"rise"}
 ];
 let seed=0x12345678;
