@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { spawnSync } from "node:child_process";
 
 const input = process.argv[2];
@@ -49,11 +48,13 @@ const seconds = Math.max(1,Math.ceil(duration));
 for(let s=0;s<seconds;s++){
   run("ffmpeg",["-y","-hide_banner","-loglevel","error","-ss",String(s),"-i",video,"-frames:v","1","-q:v","2",path.join(stillsDir,`second-${String(s).padStart(3,"0")}.jpg`)],true);
 }
-const raw = run("ffmpeg",["-hide_banner","-loglevel","error","-i",video,"-vf","fps=1,scale=90:160:flags=area,format=gray","-f","rawvideo","-"],true).stdout;
+const rawResult = spawnSync("ffmpeg", ["-hide_banner","-loglevel","error","-i",video,"-vf","fps=1,scale=90:160:flags=area,format=gray","-f","rawvideo","-"], { encoding: null, maxBuffer: 32 * 1024 * 1024 });
+if (rawResult.error) throw rawResult.error;
+const raw = rawResult.stdout ?? Buffer.alloc(0);
 const frameBytes=90*160;
 const frames=[];
 for(let offset=0;offset+frameBytes<=raw.length;offset+=frameBytes){
-  const data=Buffer.from(raw.slice(offset,offset+frameBytes),"binary");
+  const data=raw.subarray(offset,offset+frameBytes);
   const regions=[];
   for(const [name,y0,y1] of [["top",0,53],["middle",53,106],["bottom",91,125]]){
     let sum=0,sum2=0,n=0;
