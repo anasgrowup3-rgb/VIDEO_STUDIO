@@ -44,11 +44,15 @@ for (const e of events) {
     const tone=e.kind==="sweep"||e.kind==="rise"?Math.sin(2*Math.PI*base*i/rate)*.35+rand()*.65:Math.sin(2*Math.PI*base*i/rate);
     const gain=e.kind==="word"?.126:e.kind==="click"?.16:e.kind==="impact"?.20:e.kind==="pop"?.14:.09;
     const v=Math.max(-1,Math.min(1,gain*env*tone));
-    const value=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
     mixed[start+i] += v;
   }
 }
-const pcm=Buffer.alloc(samples*2);\nfor(let i=0;i<samples;i++){\n  const limited=Math.tanh(mixed[i]*1.15)/1.15;\n  pcm.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(limited*32767))),i*2);\n}\nconst wav=Buffer.alloc(44+pcm.length);
+const pcm=Buffer.alloc(samples*2);
+for(let i=0;i<samples;i++){
+  const limited=Math.tanh(mixed[i]*1.15)/1.15;
+  pcm.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(limited*32767))),i*2);
+}
+const wav=Buffer.alloc(44+pcm.length);
 wav.write("RIFF",0); wav.writeUInt32LE(36+pcm.length,4); wav.write("WAVE",8);
 wav.write("fmt ",12); wav.writeUInt32LE(16,16); wav.writeUInt16LE(1,20);
 wav.writeUInt16LE(1,22); wav.writeUInt32LE(rate,24); wav.writeUInt32LE(rate*2,28);
