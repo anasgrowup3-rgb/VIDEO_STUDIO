@@ -2,7 +2,7 @@ import React,{useMemo} from "react";
 import {ThreeCanvas} from "@remotion/three";
 import {CameraMotionBlur} from "@remotion/motion-blur";
 import {AbsoluteFill,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
-import {AppStoreLogo,MagnifyingGlass,ToggleRight,ChatCircleDots,Gauge,CheckCircle,BellSimple} from "@phosphor-icons/react";
+import {AppStoreLogo,MagnifyingGlass,ToggleRight,ChatCircleDots,Gauge,CheckCircle,BellSimple,Brain,Robot,Camera,MusicNotes,Lightning} from "@phosphor-icons/react";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 import * as THREE from "three";
 const S=[
@@ -14,7 +14,7 @@ const S=[
 {start:390,end:480,bg:"#0b1e16",a:"#b4f36d",title:"И собственные проекты.",key:"проекты",kind:"progress"},
 {start:480,end:600,bg:"#07172c",a:"#75cfff",title:"Подписывайся.",key:"Подписывайся",kind:"cta"}] as const;
 const cl={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
-const Icon:React.FC<{kind:string;size?:number;color?:string}>=({kind,size=110,color="white"})=>{const C:any=({apps:AppStoreLogo,search:MagnifyingGlass,toggle:ToggleRight,chat:ChatCircleDots,gauge:Gauge,progress:CheckCircle,cta:BellSimple} as any)[kind]||AppStoreLogo;return <C size={size} weight="duotone" color={color}/>};
+const Icon:React.FC<{kind:string;size?:number;color?:string;variant?:number}>=({kind,size=110,color="white",variant=0})=>{const appIcons=[Brain,Robot,Camera,MusicNotes,Lightning];const C:any=kind==="apps"?appIcons[variant%appIcons.length]:({search:MagnifyingGlass,toggle:ToggleRight,chat:ChatCircleDots,gauge:Gauge,progress:CheckCircle,cta:BellSimple} as any)[kind]||AppStoreLogo;return <C size={size} weight="duotone" color={color}/>};
 const Tile:React.FC<{p:[number,number,number];r?:[number,number,number];c:string;s?:number}>=({p,r=[0,0,0],c,s=1})=>{const g=useMemo(()=>new RoundedBoxGeometry(1.12,1.12,.28,5,.14),[]);return <mesh position={p} rotation={r} scale={s} geometry={g} castShadow receiveShadow><meshPhysicalMaterial color={c} metalness={.3} roughness={.25} clearcoat={.8}/></mesh>};
 const Hero:React.FC<{kind:string;a:string;f:number;dur:number;angle:number}>=({kind,a,f,dur,angle})=>{
 const pop=(n:number)=>spring({frame:Math.max(0,f-n),fps:30,config:{damping:10,stiffness:170}});
@@ -29,7 +29,7 @@ return <><ambientLight intensity={.5}/><directionalLight position={[4,6,7]} inte
 </group></>};
 const UI:React.FC<{kind:string;a:string;f:number}>=({kind,a,f})=>{
 const t:any={fontSize:42,fontWeight:850,color:"#f8fbff",lineHeight:1.12};const row:any={height:112,borderRadius:26,background:"#ffffff13",border:"1px solid #ffffff30",display:"flex",alignItems:"center",padding:"0 26px",gap:24,boxSizing:"border-box"};
-if(kind==="apps")return <div style={{display:"flex",gap:18,transform:"rotate(-5deg)"}}>{[0,1,2,3,4].map(n=><div key={n} style={{width:140,height:170,borderRadius:34,display:"grid",placeItems:"center",background:"linear-gradient(145deg,#ffffff48,#ffffff0b)",border:"1px solid #ffffff66",boxShadow:"0 22px 50px #0008,inset 0 2px 3px #fff8",transform:"translateY("+Math.abs(n-2)*-18+"px) rotate("+(n-2)*4+"deg)"}}><Icon kind="apps" color={a}/></div>)}</div>;
+if(kind==="apps")return <div style={{display:"flex",gap:18,transform:"rotate(-5deg)"}}>{[0,1,2,3,4].map(n=><div key={n} style={{width:140,height:170,borderRadius:34,display:"grid",placeItems:"center",background:"linear-gradient(145deg,#ffffff48,#ffffff0b)",border:"1px solid #ffffff66",boxShadow:"0 22px 50px #0008,inset 0 2px 3px #fff8",transform:"translateY("+Math.abs(n-2)*-18+"px) rotate("+(n-2)*4+"deg)"}}><Icon kind="apps" variant={n} color={a}/></div>)}</div>;
 if(kind==="search")return <div style={{width:820,display:"flex",flexDirection:"column",gap:18}}><div style={{...row,height:112}}><Icon kind="search" size={76} color={a}/><span style={t}>лучшие ИИ-приложения</span></div>{["Подбор инструментов","Проверка возможностей","Результаты теста"].map((x,i)=><div key={x} style={{...row,opacity:interpolate(f,[7+i*5,15+i*5],[0,1],cl)}}><Icon kind={i===0?"apps":i===1?"toggle":"progress"} size={68} color={a}/><span style={t}>{x}</span></div>)}</div>;
 if(kind==="toggle")return <div style={{width:820,display:"flex",flexDirection:"column",gap:18}}>{["Польза","Скорость","Удобство"].map((x,i)=>{const on=f>10+i*12;return <div key={x} style={{...row,height:120}}><span style={{...t,flex:1}}>{x}</span><div style={{width:150,height:78,borderRadius:50,background:on?a:"#ffffff35",padding:8,boxSizing:"border-box",boxShadow:"inset 0 5px 12px #0005"}}><div style={{width:62,height:62,borderRadius:"50%",background:"linear-gradient(145deg,#fff,#bdc9d2)",boxShadow:"0 6px 14px #0007",transform:"translateX("+(on?72:0)+"px)"}}/></div></div>})}</div>;
 if(kind==="chat")return <div style={{width:820,display:"flex",flexDirection:"column",gap:22}}><div style={{...row,width:"85%",alignSelf:"flex-end",height:120,background:a+"35"}}><Icon kind="chat" size={72} color={a}/><span style={{...t,fontSize:40}}>Как найти полезный инструмент?</span></div><div style={{...row,width:"92%",height:210}}><span style={{...t,fontSize:40}}>Сравнивай возможности, проверяй на практике и выбирай то, что решает задачу.</span></div></div>;
