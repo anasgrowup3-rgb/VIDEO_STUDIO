@@ -17,3 +17,7 @@ Format: date | what went wrong -> what to do instead.
 
 - 2026-12 | A full 3D floor plane projected as a black slab across the glass card and hid UI copy -> do not use a camera-facing floor plane for small hero inserts; use a compact soft contact ellipse and keep the 3D insert above the card's text region.
 - 2026-12 | A long Cyrillic word clipped in a narrow side-caption column -> test the longest word in the actual font; widen the side column or move the complete line to a centered two-line layout, never crop it.
+
+- 2026-12 | A generic blur/fade transition vocabulary made all cuts feel interchangeable -> assign a named transition motif per cut (flip, fly-through, light sweep, match-cut, flash zoom, radial iris) and inspect all transition frames in a contact sheet.
+- 2026-12 | Word ticks were mixed too hot relative to the music bed -> synthesize caption ticks at approximately -18 dBFS and keep hero pops, switch clicks and transition impacts separately gain-staged before final loudnorm.
+- 2026-12 | A large floor-disc shadow read as a black slab behind a small 3D insert -> use a compact, low-opacity contact ellipse only; keep the 3D silhouette readable against the gradient environment.

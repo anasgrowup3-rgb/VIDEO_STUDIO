@@ -28,7 +28,7 @@ const events = [
   ...[3,63,123,213,303,393,483].map(frame=>({t:frame/30,d:.28,kind:"sweep"})),
   ...[130,142,154].map(frame=>({t:frame/30,d:.11,kind:"click"})),
   {t:8.5,d:.16,kind:"pop"},{t:14.5,d:.18,kind:"click"},
-  ...[52,112,202,292,382].map(frame=>({t:frame/30,d:.42,kind:"sweep"})),
+  ...[44,104,194,284,374,464].map(frame=>({t:frame/30,d:.42,kind:"sweep"})),
   ...[52,112,202,292,382,472,483].map(frame=>({t:frame/30,d:.18,kind:"impact"})),
   {t:15.0,d:1.05,kind:"rise"}
 ];
@@ -42,7 +42,7 @@ for (const e of events) {
     const base=e.kind==="word"?1450*Math.pow(2,pitch/12):e.kind==="click"?1850:e.kind==="impact"?95:e.kind==="pop"?760:420+950*x;
     const env=(e.kind==="word"||e.kind==="click")?Math.exp(-x*24):e.kind==="impact"?Math.exp(-x*15):Math.pow(Math.sin(Math.PI*x),e.kind==="rise"?.8:1.7);
     const tone=e.kind==="sweep"||e.kind==="rise"?Math.sin(2*Math.PI*base*i/rate)*.35+rand()*.65:Math.sin(2*Math.PI*base*i/rate);
-    const gain=e.kind==="word"?.175:e.kind==="click"?.19:e.kind==="impact"?.22:e.kind==="pop"?.14:.10;
+    const gain=e.kind==="word"?.126:e.kind==="click"?.16:e.kind==="impact"?.20:e.kind==="pop"?.14:.09;
     const v=Math.max(-1,Math.min(1,gain*env*tone));
     const value=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
     const pos=(start+i)*2; pcm.writeInt16LE(value,pos);
