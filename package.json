@@ -48,7 +48,7 @@
     "render:appnest-promo": "tsx scripts/render-appnest-promo.ts",
     "render:appnest-premium": "remotion render src/index.ts AppNestPremium out/appnest-premium-30s.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=192k --pixel-format=yuv420p --concurrency=2",
     "render:app-m-telegram": "remotion render src/index.ts AppMTelegramPromo out/app-m-telegram-promo.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=192k --pixel-format=yuv420p --concurrency=2",
-    "render:app-m-glass-silent": "remotion render src/index.ts AppMGlassPromo20 out/app-m-glass-20s-silent.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p --concurrency=2",
+    "render:app-m-glass-silent": "remotion render src/index.ts AppMGlassPromo20 out/app-m-glass-20s-silent.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p --concurrency=2 --gl=swangle",
     "finalize:app-m-glass": "node scripts/finalize-app-m-glass-promo.mjs",
     "test:scene-plan-e2e": "tsx scripts/test-scene-plan-e2e.ts",
     "test:manual-upload-e2e": "tsx scripts/test-manual-upload-e2e.ts"
