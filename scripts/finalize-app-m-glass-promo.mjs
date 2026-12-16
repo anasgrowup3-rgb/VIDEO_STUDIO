@@ -38,11 +38,11 @@ wav.writeUInt32LE(pcm.length,40); pcm.copy(wav,44); await writeFile(sfx,wav);
 
 const run = (args) => { const r = spawnSync("ffmpeg", args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }); if (r.status !== 0) throw new Error(r.stderr || "ffmpeg failed"); return r; };
 const mix = "[1:a]atrim=0:20,asetpts=PTS-STARTPTS,volume=0.48[m];[2:a]volume=0.72[s];[m][s]amix=inputs=2:duration=first:normalize=0";
-const analysis = run(["-hide_banner","-i",input,"-stream_loop","-1","-i",music,"-i",sfx,"-filter_complex",mix+",loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[a]","-map","0:v:0","-map","[a]","-t","20","-f","null","-"]);
+const analysis = run(["-hide_banner","-i",input,"-stream_loop","-1","-i",music,"-i",sfx,"-filter_complex",mix+",loudnorm=I=-14:TP=-2.5:LRA=11:print_format=json[a]","-map","0:v:0","-map","[a]","-t","20","-f","null","-"]);
 const measuredText = analysis.stderr.match(/\{[\s\S]*?\}/g)?.at(-1);
 if (!measuredText) throw new Error("Could not read first-pass loudnorm measurements.");
 const measured = JSON.parse(measuredText);
-const second = "loudnorm=I=-14:TP=-1.5:LRA=11:measured_I="+measured.input_i+":measured_TP="+measured.input_tp+":measured_LRA="+measured.input_lra+":measured_thresh="+measured.input_thresh+":offset="+measured.target_offset+":linear=true:print_format=json";
+const second = "loudnorm=I=-14:TP=-2.5:LRA=11:measured_I="+measured.input_i+":measured_TP="+measured.input_tp+":measured_LRA="+measured.input_lra+":measured_thresh="+measured.input_thresh+":offset="+measured.target_offset+":linear=true:print_format=json";
 const final = run(["-hide_banner","-y","-i",input,"-stream_loop","-1","-i",music,"-i",sfx,"-filter_complex",mix+","+second+"[a]","-map","0:v:0","-map","[a]","-t","20","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-movflags","+faststart",output]);
 const summary = final.stderr.match(/\{[\s\S]*?\}/g)?.at(-1);
 if (summary) writeFileSync("out/app-m-telegram-20s-loudnorm.json", summary);
