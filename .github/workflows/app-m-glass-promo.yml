@@ -37,6 +37,8 @@ jobs:
       - run: npm run build
       - name: Copy checksum-verified CC0 music
         run: npm run assets:copy-cc0-music
+      - name: Download CC0 mechanical keyboard recording
+        run: node scripts/download-appm-keyboard-sfx.mjs
       - name: Stage A — render seven static frames
         run: |
           mkdir -p out/app-m-glass-scenes
