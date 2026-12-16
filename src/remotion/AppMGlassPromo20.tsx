@@ -90,7 +90,7 @@ export const AppMHeroTurntable:React.FC=()=>{
   const scene=SCENES[index];
   const angle=(frame%4)*Math.PI/180*20;
   return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 52%,"+scene.accent+"32,#08111b 70%)"}}>
-    <ThreeCanvas width={1080} height={1920} camera={{position:[Math.sin(angle)*.7,0,9],fov:36}}>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[Math.sin(angle)*9,0,Math.cos(angle)*9],fov:36}}>
       <Hero kind={scene.kind} accent={scene.accent} frame={20} duration={60}/>
     </ThreeCanvas>
   </AbsoluteFill>;
