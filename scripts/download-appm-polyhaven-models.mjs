@@ -3,11 +3,11 @@ import { basename, join } from "node:path";
 
 const ids = [
   "Camera_01",
-  "Classic_Laptop",
-  "Vintage_Video_Camera",
-  "Television_02",
-  "Vintage_Spacecraft_Instrument",
-  "Portable_Cassette_Player"
+  "classic_laptop",
+  "vintage_video_camera",
+  "television_02",
+  "vintage_spacecraft_instrument",
+  "portable_cassette_player"
 ];
 const root = "public/assets/models/polyhaven";
 const headers = { "User-Agent": "VIDEO_STUDIO/1.0 (CC0 promotional video asset pipeline)" };
