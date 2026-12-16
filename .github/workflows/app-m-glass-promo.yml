@@ -46,34 +46,12 @@ jobs:
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-05.png --gl=swangle --frame=345
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-06.png --gl=swangle --frame=435
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-07.png --gl=swangle --frame=540
-      - name: Render four-angle turntable samples for each 3D hero
+      - name: Render four-angle turntable for all seven 3D heroes
         run: |
           mkdir -p out/app-m-glass-turntable
-          while read name start a b c d; do
-            for offset in $a $b $c $d; do
-              frame=$((start+offset))
-              npx remotion still src/index.ts AppMGlassPromo20 "out/app-m-glass-turntable/${name}-f${frame}.png" --gl=swangle --frame=$frame
-            done
-          done <<'EOF'
-          apps 0 0 15 30 45
-          search 60 0 15 30 45
-          toggle 120 0 22 45 67
-          chat 210 0 22 45 67
-          gauge 300 0 22 45 67
-          progress 390 0 22 45 67
-          cta 480 0 30 60 90
-          EOF
-      - name: Render transition frames at three-frame intervals
-        run: |
-          mkdir -p out/app-m-glass-transitions
-          for start in 44 104 194 284 374 464; do
-            for offset in 0 3 6 9 12 15; do
-              frame=$((start+offset))
-              npx remotion still src/index.ts AppMGlassPromo20 "out/app-m-glass-transitions/transition-${start}-f${frame}.png" --gl=swangle --frame=$frame
-            done
-          done
+          npx remotion render src/index.ts AppMHeroTurntable out/app-m-glass-turntable.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --gl=swangle --concurrency=2 --frames=0-27
+          ffmpeg -hide_banner -y -i out/app-m-glass-turntable.mp4 -vf "select='between(n,0,27)'" -vsync 0 out/app-m-glass-turntable/hero-%02d.png
           ffmpeg -hide_banner -y -pattern_type glob -i "out/app-m-glass-turntable/*.png" -vf "scale=180:320,tile=4x7" -frames:v 1 out/app-m-glass-turntable-contact-sheet.jpg
-          ffmpeg -hide_banner -y -pattern_type glob -i "out/app-m-glass-transitions/*.png" -vf "scale=180:320,tile=6x6" -frames:v 1 out/app-m-glass-transition-contact-sheet.jpg
       - uses: actions/upload-artifact@v7
         with:
           name: app-m-glass-stage-a-stills
@@ -85,6 +63,9 @@ jobs:
           npm run render:app-m-glass-silent
           ffmpeg -hide_banner -y -i out/app-m-glass-20s-silent.mp4 -vf "fps=2,scale=180:320:force_original_aspect_ratio=decrease,pad=180:320:(ow-iw)/2:(oh-ih)/2,tile=5x4" -frames:v 1 out/app-m-glass-silent-contact-sheet.jpg
           ffmpeg -v error -i out/app-m-glass-20s-silent.mp4 -f null -
+          mkdir -p out/app-m-glass-transitions
+          ffmpeg -hide_banner -y -i out/app-m-glass-20s-silent.mp4 -vf "select='eq(n,44)+eq(n,47)+eq(n,50)+eq(n,53)+eq(n,56)+eq(n,59)+eq(n,104)+eq(n,107)+eq(n,110)+eq(n,113)+eq(n,116)+eq(n,119)+eq(n,194)+eq(n,197)+eq(n,200)+eq(n,203)+eq(n,206)+eq(n,209)+eq(n,284)+eq(n,287)+eq(n,290)+eq(n,293)+eq(n,296)+eq(n,299)+eq(n,374)+eq(n,377)+eq(n,380)+eq(n,383)+eq(n,386)+eq(n,389)+eq(n,464)+eq(n,467)+eq(n,470)+eq(n,473)+eq(n,476)+eq(n,479)'" -vsync 0 out/app-m-glass-transitions/transition-%02d.png
+          ffmpeg -hide_banner -y -pattern_type glob -i "out/app-m-glass-transitions/*.png" -vf "scale=180:320,tile=6x6" -frames:v 1 out/app-m-glass-transition-contact-sheet.jpg
       - uses: actions/upload-artifact@v7
         with:
           name: app-m-glass-stage-b-silent
@@ -110,6 +91,7 @@ jobs:
             out/app-m-telegram-20s-loudnorm.json
             out/qa-report.md
             out/app-m-glass-scenes/
+            out/app-m-glass-turntable.mp4
             out/app-m-glass-turntable/
             out/app-m-glass-transitions/
             out/app-m-glass-turntable-contact-sheet.jpg
