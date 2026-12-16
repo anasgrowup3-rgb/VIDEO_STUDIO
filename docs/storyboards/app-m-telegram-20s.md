@@ -78,3 +78,33 @@
 ## Acceptance notes
 - The menu loop's true BPM must be measured from the bundled source before stating it as fact. If it is incompatible with scene cuts, select a verified CC0 loop whose measured beat grid supports the timing.
 - No render is complete until all three stages are actually executed and inspected.
+## Revision 2 — true 3D, transition language and frame-accurate sound map
+
+- Hero object per scene: five glossy fan tiles; magnifier; three extruded toggle pills; two chat bubbles at offset depths; 3D gauge torus; extruded progress bar + check; extruded CTA button + expanding rings.
+- 3D tier: 1 only. Use deterministic frame-driven transforms, MeshPhysicalMaterial clearcoat .8 / roughness .25, key/fill/rim lighting, ground contact shadow and gradient/dark environment. Camera angle changes per scene. Do not claim turntable acceptance until four-angle stills are rendered and visually inspected.
+- Cards: information labels are >=40px; list rows >=110px; icon glyphs are 96–140px, Phosphor duotone/fill in gradient tiles. Hero objects intentionally overlap card boundaries.
+- Headline layout changes: scene 3 bottom; scene 5 lower/right; scene 6 smaller and offset. Channel bar remains at y=1340.
+- Transitions (16 frames each, frames listed as transition start -> peak frame at +8): scene 1->2: light sweep/chromatic fringe (44->52); 2->3: circular reveal (104->112); 3->4: Y flip (194->202); 4->5: zoom flash (284->292); 5->6: diagonal light wipe (374->382); 6->7: radial button-origin reveal (464->472). Motion blur uses 8 samples. Distinct transitions, no adjacent repeats.
+- Scene 1 fan orbit 20° across its shot; magnifier/phone, toggles, bubbles, gauge, progress/check and CTA rings animate as deterministic functions of local frame.
+
+### Frame -> sound cue sheet (30fps)
+
+| Frame(s) | Visual event | Sound |
+|---:|---|---|
+| 0 | music bed begins | CC0 music, beat-aligned |
+| 0, 60, 120, 210, 300, 390, 480 | headline first word / scene starts | 40–80ms seeded pitch tick, ±2 semitones, approx -18 dBFS |
+| 0–12 | each headline word, every 3 frames from scene start | 40–80ms seeded pitch tick at the exact word reveal frame |
+| 3, 63, 123, 213, 303, 393, 483 | 3D hero enters | soft pop + low-level short whoosh |
+| 44–60 | light sweep transition | whoosh; low impact at frame 52 |
+| 104–120 | circular reveal | whoosh; low impact at frame 112 |
+| 194–210 | Y card flip | whoosh; low impact at frame 202 |
+| 284–300 | zoom flash | whoosh; low impact at frame 292 |
+| 374–390 | diagonal wipe | whoosh; low impact at frame 382 |
+| 464–480 | radial CTA-origin reveal | 1s rising sweep; low impact at frame 472 |
+| 130, 142, 154 | usefulness/speed/ease toggles | quiet mechanical click, synchronized to toggle on |
+| 255 | chat response appears | quiet pop |
+| 435 | completion/check stamp | short print/click impact |
+| 480 | CTA button appears | strong but music-safe impact |
+| 588–599 | end hold | music resolves, no new loud transient |
+
+Word-tick generator uses fixed seed and per-word frame table. Final mix must remain -15..-13 LUFS integrated and <= -1 dBTP. SFX peak target is 6–10 dB below music peaks. All transition impacts are ducked under the music.
