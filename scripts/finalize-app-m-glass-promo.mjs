@@ -13,18 +13,36 @@ await mkdir("out", { recursive: true });
 // This avoids FFmpeg's fragile aevalsrc expression parser entirely.
 const rate = 48000, seconds = 20, samples = rate * seconds;
 const pcm = Buffer.alloc(samples * 2);
+const scenes = [
+  {start:0,title:"Каждый день выходят сотни приложений."},
+  {start:60,title:"Какие из них реально нужны?"},
+  {start:120,title:"Я тестирую их за тебя."},
+  {start:210,title:"ИИ. Нейросети. Новые инструменты."},
+  {start:300,title:"Обзоры и эксперименты."},
+  {start:390,title:"И собственные проекты."},
+  {start:480,title:"Подписывайся."}
+];
 const events = [
-  ...[1.96,3.96,6.96,9.96,12.96,15.96].map(t=>({t,d:.12,kind:"tick"})),
-  ...[.12,2.08,4.08,7.08,10.08,13.08,16.08].map(t=>({t,d:.42,kind:"sweep"}))
+  ...scenes.flatMap(s=>s.title.split(" ").map((word,i)=>({t:(s.start+i*3)/30,d:.06,kind:"word"}))),
+  ...[.10,2.10,4.10,7.10,10.10,13.10,16.10].map(t=>({t,d:.28,kind:"pop"})),
+  ...[130,142,154].map(frame=>({t:frame/30,d:.11,kind:"click"})),
+  {t:8.5,d:.16,kind:"pop"},{t:14.5,d:.18,kind:"click"},
+  ...[52,112,202,292,382].map(frame=>({t:frame/30,d:.42,kind:"sweep"})),
+  ...[52,112,202,292,382,472].map(frame=>({t:frame/30,d:.18,kind:"impact"})),
+  {t:15.45,d:1.05,kind:"rise"}
 ];
 let seed=0x12345678;
 const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296*2-1;};
 for (const e of events) {
   const start=Math.floor(e.t*rate), count=Math.floor(e.d*rate);
   for(let i=0;i<count && start+i<samples;i++){
-    const x=i/count, env=e.kind==="tick"?Math.exp(-x*22):Math.pow(Math.sin(Math.PI*x),1.7);
-    const tone=e.kind==="tick"?Math.sin(2*Math.PI*(1450-400*x)*i/rate):Math.sin(2*Math.PI*(420+950*x)*i/rate)*.35+rand()*.65;
-    const v=Math.max(-1,Math.min(1,(e.kind==="tick"?.23:.11)*env*tone));
+    const x=i/count;
+    const pitch=(e.kind==="word"?(2*rand()):0);
+    const base=e.kind==="word"?1450*Math.pow(2,pitch/12):e.kind==="click"?1850:e.kind==="impact"?95:e.kind==="pop"?760:420+950*x;
+    const env=(e.kind==="word"||e.kind==="click")?Math.exp(-x*24):e.kind==="impact"?Math.exp(-x*15):Math.pow(Math.sin(Math.PI*x),e.kind==="rise"?.8:1.7);
+    const tone=e.kind==="sweep"||e.kind==="rise"?Math.sin(2*Math.PI*base*i/rate)*.35+rand()*.65:Math.sin(2*Math.PI*base*i/rate);
+    const gain=e.kind==="word"?.126:e.kind==="click"?.19:e.kind==="impact"?.22:e.kind==="pop"?.14:.10;
+    const v=Math.max(-1,Math.min(1,gain*env*tone));
     const value=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
     const pos=(start+i)*2; pcm.writeInt16LE(value,pos);
   }
