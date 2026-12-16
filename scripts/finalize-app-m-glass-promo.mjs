@@ -108,12 +108,12 @@ const graph=[
 ].join(";");
 const args=["-hide_banner","-i",input,"-stream_loop","-1","-i",music,"-i",sfx,"-i",keyboard,"-filter_complex",graph,"-map","0:v:0","-map","[out]","-t","20"];
 const analysis=run([...args,"-af","loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json","-f","null","-"]);
-const measuredText=analysis.stderr.match(/\\{[\\s\\S]*?\\}/g)?.at(-1);
+const measuredText=analysis.stderr.match(/\{[\s\S]*?\}/g)?.at(-1);
 if(!measuredText) throw new Error("Could not read first-pass loudnorm measurements.");
 const measured=JSON.parse(measuredText);
 const second="loudnorm=I=-14:TP=-1.2:LRA=11:measured_I="+measured.input_i+":measured_TP="+measured.input_tp+":measured_LRA="+measured.input_lra+":measured_thresh="+measured.input_thresh+":offset="+measured.target_offset+":linear=true:print_format=json";
 const final=run([...args,"-af",second,"-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-movflags","+faststart",output]);
-const summary=final.stderr.match(/\\{[\\s\\S]*?\\}/g)?.at(-1);
+const summary=final.stderr.match(/\{[\s\S]*?\}/g)?.at(-1);
 if(summary) writeFileSync("out/app-m-telegram-20s-loudnorm.json",summary);
 const size=(await stat(output)).size;
 if(size>50*1024*1024) throw new Error("Output exceeds 50 MB: "+size);
