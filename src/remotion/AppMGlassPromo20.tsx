@@ -24,9 +24,9 @@ const Icon: React.FC<{ type: number; accent: string }> = ({ type, accent }) => {
   return <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke={accent} strokeWidth="1.7" strokeLinecap="round"><path d={paths[type % paths.length]} /></svg>;
 };
 
-const Glass: React.FC<{ children: React.ReactNode; accent: string; tilt?: number }> = ({ children, accent, tilt = 0 }) => {
-  const f = useCurrentFrame(); const { fps } = useVideoConfig();
-  const enter = spring({ frame: f, fps, config: { damping: 18, stiffness: 110, mass: .75 } });
+const Glass: React.FC<{ children: React.ReactNode; accent: string; tilt?: number; frame: number }> = ({ children, accent, tilt = 0, frame }) => {
+  const { fps } = useVideoConfig();
+  const enter = spring({ frame: Math.max(0, frame), fps, config: { damping: 18, stiffness: 110, mass: .75 } });
   const blur = interpolate(enter, [0, 1], [24, 0]);
   return <div style={{ position: "relative", left: 0, top: 0, width: 860, height: 560, boxSizing: "border-box", borderRadius: 56, border: "1px solid rgba(255,255,255,.18)", background: "rgba(255,255,255,.08)", backdropFilter: "blur(40px)", WebkitBackdropFilter: "blur(40px)", boxShadow: "0 34px 100px rgba(0,0,0,.32), 0 0 70px "+accent+"22", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", transform: "perspective(1400px) translateY("+interpolate(enter,[0,1],[60,0])+"px) scale("+interpolate(enter,[0,1],[.92,1])+") rotateY("+tilt+"deg)", filter: "blur("+blur+"px)" }}>{children}</div>;
 };
@@ -63,14 +63,14 @@ export const AppMGlassPromo20: React.FC = () => {
   const cardScale=interpolate(out,[0,1],[1,1.06]);
   const zoom=index===0?interpolate(f,[0,59],[1,1.04],clamp):1;
   const grain=Array.from({length:90},(_,i)=><div key={i} style={{position:"absolute",left:((i*73)%100)+"%",top:((i*47)%100)+"%",width:2,height:2,borderRadius:"50%",background:"#FFFFFF",opacity:.10}}/>);
-  return <AbsoluteFill style={{background:scene.bg,overflow:"hidden",fontFamily:"Montserrat, sans-serif"}}>
+  return <AbsoluteFill style={{background:scene.bg,overflow:"hidden",fontFamily:"Montserrat Variable, sans-serif"}}>
     <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 48%,"+scene.accent+"55 0%,transparent 65%)"}}/>
     <div style={{position:"absolute",inset:-300,opacity:.12,backgroundImage:"repeating-linear-gradient(132deg,transparent 0px,transparent 82px,"+scene.accent+" 84px,transparent 86px)",transform:"translateX("+Math.sin(f/32)*30+"px)"}}/>
     {grain}
     <div style={{position:"absolute",inset:0,transform:"scale("+zoom+")"}}>
       <Headline text={scene.title} accent={scene.accent} keyWord={scene.key} frame={local}/>
       <div style={{position:"absolute",left:110,top:720,width:860,height:560,filter:"blur("+cardBlur+"px)",transform:"scale("+cardScale+")"}}>
-        <Glass accent={scene.accent} tilt={Math.sin(local/24)*3}><SceneCard kind={scene.kind} accent={scene.accent} frame={local}/></Glass>
+        <Glass accent={scene.accent} tilt={Math.sin(local/24)*3} frame={local}><SceneCard kind={scene.kind} accent={scene.accent} frame={local}/></Glass>
       </div>
     </div>
     <div style={{position:"absolute",left:110,top:1340,width:860,height:130,boxSizing:"border-box",borderRadius:34,background:"#FFFFFF12",border:"1px solid #FFFFFF28",backdropFilter:"blur(24px)",display:"flex",alignItems:"center",padding:"0 28px",gap:22,boxShadow:"0 18px 55px #0003"}}>
