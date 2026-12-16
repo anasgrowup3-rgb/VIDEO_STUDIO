@@ -32,14 +32,14 @@ for (const id of ids) {
   const files = await fetchJson(`https://api.polyhaven.com/files/${id}`);
   const variant = files.gltf?.["1k"];
   const main = variant?.gltf;
-  if (!main?.url || !variant.include) {
+  if (!main?.url || !main.include || Object.keys(main.include).length === 0) {
     throw new Error(`Poly Haven has no complete 1k glTF package for ${id}`);
   }
   const dir = join(root, id);
   await mkdir(dir, { recursive: true });
   const mainBytes = await download(main.url, join(dir, "scene.gltf"));
   const document = JSON.parse(mainBytes.toString("utf8"));
-  const included = Object.entries(variant.include);
+  const included = Object.entries(main.include);
   for (const [relative, info] of included) {
     if (!info?.url) throw new Error(`Missing include URL for ${id}/${relative}`);
     const fileName = basename(relative);
