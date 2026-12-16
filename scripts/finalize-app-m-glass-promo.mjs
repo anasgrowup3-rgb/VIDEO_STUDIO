@@ -12,7 +12,7 @@ await mkdir("out", { recursive: true });
 // Synthesize short transition ticks and soft noise swishes as PCM WAV.
 // This avoids FFmpeg's fragile aevalsrc expression parser entirely.
 const rate = 48000, seconds = 20, samples = rate * seconds;
-const pcm = Buffer.alloc(samples * 2);
+const mixed = new Float32Array(samples);
 const scenes = [
   {start:0,title:"Каждый день выходят сотни приложений."},
   {start:60,title:"Какие из них реально нужны?"},
@@ -45,10 +45,10 @@ for (const e of events) {
     const gain=e.kind==="word"?.126:e.kind==="click"?.16:e.kind==="impact"?.20:e.kind==="pop"?.14:.09;
     const v=Math.max(-1,Math.min(1,gain*env*tone));
     const value=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
-    const pos=(start+i)*2; pcm.writeInt16LE(value,pos);
+    mixed[start+i] += v;
   }
 }
-const wav=Buffer.alloc(44+pcm.length);
+const pcm=Buffer.alloc(samples*2);\nfor(let i=0;i<samples;i++){\n  const limited=Math.tanh(mixed[i]*1.15)/1.15;\n  pcm.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(limited*32767))),i*2);\n}\nconst wav=Buffer.alloc(44+pcm.length);
 wav.write("RIFF",0); wav.writeUInt32LE(36+pcm.length,4); wav.write("WAVE",8);
 wav.write("fmt ",12); wav.writeUInt32LE(16,16); wav.writeUInt16LE(1,20);
 wav.writeUInt16LE(1,22); wav.writeUInt32LE(rate,24); wav.writeUInt32LE(rate*2,28);
@@ -57,11 +57,11 @@ wav.writeUInt32LE(pcm.length,40); pcm.copy(wav,44); await writeFile(sfx,wav);
 
 const run = (args) => { const r = spawnSync("ffmpeg", args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }); if (r.status !== 0) throw new Error(r.stderr || "ffmpeg failed"); return r; };
 const mix = "[1:a]atrim=0:20,asetpts=PTS-STARTPTS,volume=0.48[m];[2:a]volume=0.72[s];[m][s]amix=inputs=2:duration=first:normalize=0";
-const analysis = run(["-hide_banner","-i",input,"-stream_loop","-1","-i",music,"-i",sfx,"-filter_complex",mix+",loudnorm=I=-14:TP=-2.5:LRA=11:print_format=json[a]","-map","0:v:0","-map","[a]","-t","20","-f","null","-"]);
+const analysis = run(["-hide_banner","-i",input,"-stream_loop","-1","-i",music,"-i",sfx,"-filter_complex",mix+",loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json[a]","-map","0:v:0","-map","[a]","-t","20","-f","null","-"]);
 const measuredText = analysis.stderr.match(/\{[\s\S]*?\}/g)?.at(-1);
 if (!measuredText) throw new Error("Could not read first-pass loudnorm measurements.");
 const measured = JSON.parse(measuredText);
-const second = "loudnorm=I=-14:TP=-2.5:LRA=11:measured_I="+measured.input_i+":measured_TP="+measured.input_tp+":measured_LRA="+measured.input_lra+":measured_thresh="+measured.input_thresh+":offset="+measured.target_offset+":linear=true:print_format=json";
+const second = "loudnorm=I=-14:TP=-1.2:LRA=11:measured_I="+measured.input_i+":measured_TP="+measured.input_tp+":measured_LRA="+measured.input_lra+":measured_thresh="+measured.input_thresh+":offset="+measured.target_offset+":linear=true:print_format=json";
 const final = run(["-hide_banner","-y","-i",input,"-stream_loop","-1","-i",music,"-i",sfx,"-filter_complex",mix+","+second+"[a]","-map","0:v:0","-map","[a]","-t","20","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-movflags","+faststart",output]);
 const summary = final.stderr.match(/\{[\s\S]*?\}/g)?.at(-1);
 if (summary) writeFileSync("out/app-m-telegram-20s-loudnorm.json", summary);
