@@ -40,6 +40,12 @@ const black = [...detect.matchAll(/black_start:([\d.]+) black_end:([\d.]+) black
 const frozen = [...detect.matchAll(/freeze_start:([\d.]+)|freeze_end:([\d.]+)/g)].map(m=>m[0]);
 add("Black frames", black.length, black.length===0, JSON.stringify(black));
 add("Frozen stretches >1s", frozen.length, frozen.length===0, frozen.join("; "));
+const luma = run("ffmpeg", ["-hide_banner","-i",video,"-vf","fps=10,signalstats,metadata=print","-an","-f","null","-"], true).stderr;
+const brightSamples = [...luma.matchAll(/lavfi\\.signalstats\\.YAVG=([\\d.]+)/g)].map((m,i)=>({frame:i,mean:+m[1]})).filter(x=>x.mean>190);
+const flashRuns=[];
+for(const sample of brightSamples){const last=flashRuns.at(-1);if(last&&sample.frame===last.end+1){last.end=sample.frame;last.max=Math.max(last.max,sample.mean);}else flashRuns.push({start:sample.frame,end:sample.frame,max:sample.mean});}
+const sustainedFlashes=flashRuns.filter(x=>x.end-x.start+1>=2);
+add("Full-frame bright flashes",sustainedFlashes.length,sustainedFlashes.length===0,JSON.stringify(sustainedFlashes));
 const contact = path.join(outDir,"contact-sheet.jpg");
 run("ffmpeg", ["-y","-hide_banner","-loglevel","error","-i",video,"-vf","fps=2,scale=180:320:force_original_aspect_ratio=decrease,pad=180:320:(ow-iw)/2:(oh-ih)/2,tile=5x6","-frames:v","1",contact], true);
 const stillsDir = path.join(outDir,"stills");
