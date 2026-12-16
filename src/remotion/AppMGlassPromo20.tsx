@@ -41,7 +41,7 @@ const PolyHavenHero:React.FC<{kind:string;frame:number}>=({kind,frame})=>{
   },[gltf]);
   const turn=Math.sin(frame/38)*.13;
   const float=Math.sin(frame/19)*.055;
-  return <group position={[0,-.95+float,0]} rotation={[.08,turn,0]} scale={prepared.scale}>
+  return <group position={[0,-.48+float,0]} rotation={[.08,turn,0]} scale={prepared.scale}>
     <primitive object={prepared.object} position={prepared.position}/>
   </group>;
 };
