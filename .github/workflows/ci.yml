@@ -85,11 +85,27 @@ jobs:
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-05.png --frame=345
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-06.png --frame=435
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-07.png --frame=540
+      - name: Upload Stage A static scene frames for visual review
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-m-glass-stage-a-stills
+          path: out/app-m-glass-scenes/
+          if-no-files-found: error
+          retention-days: 7
       - name: Stage B — render silent 600-frame video and contact sheet
         run: |
           npm run render:app-m-glass-silent
           ffmpeg -hide_banner -y -i out/app-m-glass-20s-silent.mp4 -vf "fps=2,scale=180:320:force_original_aspect_ratio=decrease,pad=180:320:(ow-iw)/2:(oh-ih)/2,tile=5x4" -frames:v 1 out/app-m-glass-silent-contact-sheet.jpg
           ffmpeg -v error -i out/app-m-glass-20s-silent.mp4 -f null -
+      - name: Upload Stage B silent render and contact sheet
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-m-glass-stage-b-silent
+          path: |
+            out/app-m-glass-20s-silent.mp4
+            out/app-m-glass-silent-contact-sheet.jpg
+          if-no-files-found: error
+          retention-days: 7
       - name: Stage C — add CC0 music and two-pass loudness normalization
         run: npm run finalize:app-m-glass
       - name: Verify 20-second APP M glass promo and run full QA
