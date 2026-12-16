@@ -35,9 +35,9 @@ let seed=0x12345678;
 const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296*2-1;};
 for (const e of events) {
   const start=Math.floor(e.t*rate), count=Math.floor(e.d*rate);
+  const pitch=e.kind==="word"?(2*rand()):0;
   for(let i=0;i<count && start+i<samples;i++){
     const x=i/count;
-    const pitch=(e.kind==="word"?(2*rand()):0);
     const base=e.kind==="word"?1450*Math.pow(2,pitch/12):e.kind==="click"?1850:e.kind==="impact"?95:e.kind==="pop"?760:420+950*x;
     const env=(e.kind==="word"||e.kind==="click")?Math.exp(-x*24):e.kind==="impact"?Math.exp(-x*15):Math.pow(Math.sin(Math.PI*x),e.kind==="rise"?.8:1.7);
     const tone=e.kind==="sweep"||e.kind==="rise"?Math.sin(2*Math.PI*base*i/rate)*.35+rand()*.65:Math.sin(2*Math.PI*base*i/rate);
