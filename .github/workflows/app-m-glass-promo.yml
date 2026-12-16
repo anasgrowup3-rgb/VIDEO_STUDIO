@@ -7,6 +7,7 @@ on:
       - "src/remotion/AppMGlassPromo20.tsx"
       - "src/remotion/Root.tsx"
       - "scripts/finalize-app-m-glass-promo.mjs"
+      - "scripts/qa-video.mjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/app-m-glass-promo.yml"
