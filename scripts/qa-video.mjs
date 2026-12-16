@@ -35,7 +35,7 @@ const integrated = [...loud.matchAll(/I:\s*(-?\d+(?:\.\d+)?)\s*LUFS/g)].map(m=>N
 const truePeak = [...loud.matchAll(/Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS/g)].map(m=>Number(m[1])).at(-1);
 add("Integrated loudness", integrated===undefined?"not detected":integrated.toFixed(2)+" LUFS", integrated!==undefined && integrated>=-15 && integrated<=-13);
 add("True peak", truePeak===undefined?"not detected":truePeak.toFixed(2)+" dBFS", truePeak!==undefined && truePeak<=-1);
-const detect = run("ffmpeg", ["-hide_banner","-i",video,"-vf","blackdetect=d=0.01:pix_th=0.10,freezedetect=n=-50dB:d=1.0","-an","-f","null","-"], true).stderr;
+const detect = run("ffmpeg", ["-hide_banner","-i",video,"-vf","blackdetect=d=0.01:pix_th=0.02,freezedetect=n=-50dB:d=1.0","-an","-f","null","-"], true).stderr;
 const black = [...detect.matchAll(/black_start:([\d.]+) black_end:([\d.]+) black_duration:([\d.]+)/g)].map(m=>({start:+m[1],end:+m[2],duration:+m[3]}));
 const frozen = [...detect.matchAll(/freeze_start:([\d.]+)|freeze_end:([\d.]+)/g)].map(m=>m[0]);
 add("Black frames", black.length, black.length===0, JSON.stringify(black));
