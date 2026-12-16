@@ -20,15 +20,20 @@ const Material:React.FC<{color:string;metalness?:number;roughness?:number}>=({co
 const Hero:React.FC<{kind:string;accent:string;frame:number;duration:number}>=({kind,accent,frame,duration})=>{
   const rounded=useMemo(()=>new RoundedBoxGeometry(1,1,.24,5,.12),[]);
   const enter=spring({frame:Math.max(0,frame-3),fps:30,config:{damping:16,stiffness:95}});
-  const drift=interpolate(frame,[0,duration],[ -.12,.12],clamp);
+  const drift=interpolate(frame,[0,duration],[ -.24,.24],clamp);
+  const travel=interpolate(frame,[0,12,duration-12,duration],[-.62,0,0,.62],clamp);
   const pop=(at:number)=>spring({frame:Math.max(0,frame-at),fps:30,config:{damping:13,stiffness:150}});
   return <>
     <ambientLight intensity={.72}/>
     <directionalLight position={[4,6,7]} intensity={2.1}/>
     <pointLight position={[-4,1,4]} intensity={1.8} color="#b9dfff"/>
     <pointLight position={[3,4,-3]} intensity={2.4} color={accent}/>
-    <group dispose={null} position={[0,-1.12,0]} rotation={[.08,drift,0]} scale={.78*enter}>
-      {kind==="apps"&&[-2,-1,0,1,2].map((n)=><group key={n} position={[n*.78,Math.abs(n)*-.1,Math.abs(n)*-.18]} rotation={[.08,n*.12,(n-2)*-.07]} scale={.62+(.12*(2-Math.abs(n)))}><mesh geometry={rounded} castShadow><Material color={n%2?"#c9e4f4":"#e1fff5"}/></mesh><mesh position={[0,0,.135]} scale={[.45,.45,.04]}><boxGeometry args={[1,1,1]}/><meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={.3}/></mesh></group>)}
+    <group dispose={null} position={[travel,-1.12,0]} rotation={[.08,drift,0]} scale={.78*enter}>
+      {kind==="apps"&&[-2,-1,0,1,2].map((n)=><group key={n} position={[n*.78,Math.abs(n)*-.1,Math.abs(n)*-.18]} rotation={[.08,n*.12,(n-2)*-.07]} scale={.62+(.12*(2-Math.abs(n)))}><mesh geometry={rounded} castShadow><Material color={n%2?"#c9e4f4":"#e1fff5"}/></mesh>{n===0&&<mesh position={[0,0,.18]}><sphereGeometry args={[.22,24,24]}/><meshPhysicalMaterial color={accent} emissive={accent} emissiveIntensity={.22}/></mesh>}
+      {n===1&&<mesh position={[0,0,.18]}><torusGeometry args={[.19,.055,12,32]}/><meshPhysicalMaterial color={accent} clearcoat={.9}/></mesh>}
+      {n===2&&<mesh position={[0,0,.18]}><cylinderGeometry args={[.16,.16,.24,24]}/><meshPhysicalMaterial color={accent} clearcoat={.9}/></mesh>}
+      {n===3&&<mesh position={[0,0,.18]}><coneGeometry args={[.2,.34,5]}/><meshPhysicalMaterial color={accent} clearcoat={.9}/></mesh>}
+      {n===4&&<mesh position={[0,0,.18]} rotation={[0,0,-.55]}><boxGeometry args={[.14,.4,.12]}/><meshPhysicalMaterial color={accent} emissive={accent} emissiveIntensity={.25}/></mesh>}</group>)}
       {kind==="search"&&<group rotation={[.12,0,-.22]}><mesh rotation={[0,0,0]}><torusGeometry args={[1.05,.15,24,80]}/><Material color={accent}/></mesh><mesh position={[.82,-.82,0]} rotation={[0,0,-.65]}><cylinderGeometry args={[.12,.16,.95,32]}/><Material color="#e9f5ff"/></mesh><mesh position={[0,0,-.08]}><circleGeometry args={[.82,64]}/><meshPhysicalMaterial color="#d8f8ff" transparent opacity={.12} roughness={.08} metalness={.2}/></mesh></group>}
       {kind==="toggle"&&<group><mesh geometry={rounded} scale={[2.6,.94,.62]} castShadow><Material color={accent}/></mesh><mesh position={[interpolate(frame,[0,duration*.58],[ -.7,.7],clamp),0,.48]} scale={.43}><sphereGeometry args={[1,48,48]}/><Material color="#ffffff" metalness={.12} roughness={.16}/></mesh><mesh position={[0,0,.36]} scale={[2.4,.05,.04]}><boxGeometry args={[1,1,1]}/><meshBasicMaterial color="#ffffff" transparent opacity={.3}/></mesh></group>}
       {kind==="chat"&&<group><group position={[-.7,.25,0]} rotation={[0,0,-.12]} scale={pop(4)}><mesh geometry={rounded} scale={[1.45,.9,.42]} castShadow><Material color="#c8fff3"/></mesh><mesh position={[-.42,-.5,.12]} rotation={[0,0,-.55]}><coneGeometry args={[.2,.42,3]}/><meshStandardMaterial color="#c8fff3"/></mesh><mesh position={[-.2,.08,.25]}><sphereGeometry args={[.07,20,20]}/><meshBasicMaterial color={accent}/></mesh><mesh position={[0,.08,.25]}><sphereGeometry args={[.07,20,20]}/><meshBasicMaterial color={accent}/></mesh><mesh position={[.2,.08,.25]}><sphereGeometry args={[.07,20,20]}/><meshBasicMaterial color={accent}/></mesh></group><group position={[.75,-.35,-.2]} rotation={[0,0,.12]} scale={pop(16)}><mesh geometry={rounded} scale={[1.4,.82,.4]} castShadow><Material color="#d8e8ff"/></mesh><mesh position={[.4,-.46,.1]} rotation={[0,0,.55]}><coneGeometry args={[.18,.38,3]}/><meshStandardMaterial color="#d8e8ff"/></mesh></group></group>}
