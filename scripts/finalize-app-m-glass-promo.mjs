@@ -42,7 +42,7 @@ for (const e of events) {
     const base=e.kind==="word"?1450*Math.pow(2,pitch/12):e.kind==="click"?1850:e.kind==="impact"?95:e.kind==="pop"?760:420+950*x;
     const env=(e.kind==="word"||e.kind==="click")?Math.exp(-x*24):e.kind==="impact"?Math.exp(-x*15):Math.pow(Math.sin(Math.PI*x),e.kind==="rise"?.8:1.7);
     const tone=e.kind==="sweep"||e.kind==="rise"?Math.sin(2*Math.PI*base*i/rate)*.35+rand()*.65:Math.sin(2*Math.PI*base*i/rate);
-    const gain=e.kind==="word"?.126:e.kind==="click"?.19:e.kind==="impact"?.22:e.kind==="pop"?.14:.10;
+    const gain=e.kind==="word"?.175:e.kind==="click"?.19:e.kind==="impact"?.22:e.kind==="pop"?.14:.10;
     const v=Math.max(-1,Math.min(1,gain*env*tone));
     const value=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
     const pos=(start+i)*2; pcm.writeInt16LE(value,pos);
