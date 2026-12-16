@@ -14,3 +14,6 @@ Format: date | what went wrong -> what to do instead.
 - 2026-12 | Glass UI cards used tiny 22–28px labels, thin generic glyphs and repeated blur exits -> keep every informational card label >=40px, use recognizable Phosphor duotone glyphs at 96px+, and design a distinct transition language rather than reusing one blur.
 - 2026-12 | A UI card was mistaken for a 3D hero -> every scene needs a real deterministic Three.js object with MeshPhysicalMaterial, three-point lighting, ground contact shadow and a four-angle turntable check before animation; if it reads flat, simplify and record the fallback.
 - 2026-12 | Audio was checked only for overall loudness while individual visual events were silent -> maintain a frame-indexed cue sheet; every caption word and hero entrance gets a quiet transient, toggles get clicks, transitions get whooshes/impacts, then remeasure the final mix.
+
+- 2026-12 | A full 3D floor plane projected as a black slab across the glass card and hid UI copy -> do not use a camera-facing floor plane for small hero inserts; use a compact soft contact ellipse and keep the 3D insert above the card's text region.
+- 2026-12 | A long Cyrillic word clipped in a narrow side-caption column -> test the longest word in the actual font; widen the side column or move the complete line to a centered two-line layout, never crop it.
