@@ -9,3 +9,4 @@ Format: date | what went wrong -> what to do instead.
 - 2026-12 | Audio measured -29 LUFS (far too quiet) because only CI "loudness present" was checked -> two-pass loudnorm to -14 LUFS / -1 dBTP and report the numbers.
 - 2026-12 | "CI green" was treated as the quality gate -> CI only proves decode; always view stills and the contact sheet.
 - 2026-12 | Two neighboring scenes nearly identical (long static hold) -> something must change every 1.5-2 s.
+- 2026-12 | Scene-local card entrance used the composition-global frame and skipped later scene entrances -> pass each scene's local frame into spring-driven components; verify all seven scene starts.
