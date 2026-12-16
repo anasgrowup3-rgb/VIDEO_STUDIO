@@ -10,3 +10,7 @@ Format: date | what went wrong -> what to do instead.
 - 2026-12 | "CI green" was treated as the quality gate -> CI only proves decode; always view stills and the contact sheet.
 - 2026-12 | Two neighboring scenes nearly identical (long static hold) -> something must change every 1.5-2 s.
 - 2026-12 | Scene-local card entrance used the composition-global frame and skipped later scene entrances -> pass each scene's local frame into spring-driven components; verify all seven scene starts.
+
+- 2026-12 | Glass UI cards used tiny 22–28px labels, thin generic glyphs and repeated blur exits -> keep every informational card label >=40px, use recognizable Phosphor duotone glyphs at 96px+, and design a distinct transition language rather than reusing one blur.
+- 2026-12 | A UI card was mistaken for a 3D hero -> every scene needs a real deterministic Three.js object with MeshPhysicalMaterial, three-point lighting, ground contact shadow and a four-angle turntable check before animation; if it reads flat, simplify and record the fallback.
+- 2026-12 | Audio was checked only for overall loudness while individual visual events were silent -> maintain a frame-indexed cue sheet; every caption word and hero entrance gets a quiet transient, toggles get clicks, transitions get whooshes/impacts, then remeasure the final mix.
