@@ -47,7 +47,9 @@ const Hero:React.FC<{kind:string;accent:string;frame:number;duration:number}>=({
 const Title:React.FC<{scene:typeof SCENES[number];frame:number;index:number;opacity:number}>=({scene,frame,index,opacity})=>{
   const words=scene.title.split(" ");
   const size=index===3?76:index===0?82:88;
-  return <div style={{position:"absolute",left:82,right:82,top:index===5?340:330,minHeight:300,display:"flex",alignContent:"center",alignItems:"center",justifyContent:"center",flexWrap:"wrap",columnGap:18,rowGap:4,textAlign:"center",fontFamily:"Montserrat Variable,Montserrat,sans-serif",fontSize:size,fontWeight:900,lineHeight:1.04,letterSpacing:"-.045em",color:"#f8fbff",textShadow:"0 5px 28px #000b",opacity}}>
+  const duration=scene.end-scene.start;
+  const slideY=frame<0?interpolate(frame,[-6,0],[150,0],clamp):frame>duration-6?interpolate(frame,[duration-6,duration],[0,-150],clamp):0;
+  return <div style={{position:"absolute",left:82,right:82,top:index===5?340:330,minHeight:300,display:"flex",alignContent:"center",alignItems:"center",justifyContent:"center",flexWrap:"wrap",columnGap:18,rowGap:4,textAlign:"center",fontFamily:"Montserrat Variable,Montserrat,sans-serif",fontSize:size,fontWeight:900,lineHeight:1.04,letterSpacing:"-.045em",color:"#f8fbff",textShadow:"0 5px 28px #000b",opacity,transform:"translateY("+slideY+"px)"}}>
     {words.map((word,i)=>{const v=spring({frame:Math.max(0,frame-i*3),fps:30,config:{damping:18,stiffness:125}});const key=word.replace(/[.,?!]/g,"").toLowerCase()===scene.key.toLowerCase();return <span key={i} style={{display:"inline-block",color:key?scene.accent:"#f8fbff",opacity:interpolate(v,[0,1],[.12,1]),filter:"blur("+interpolate(v,[0,1],[14,0])+"px)",transform:"translate3d("+interpolate(v,[0,1],[i%2===0?-34:34,Math.sin((frame+i*5)/28)*5])+"px,"+interpolate(v,[0,1],[24,0])+"px,0)"}}>{word}</span>})}
   </div>;
 };
@@ -63,7 +65,7 @@ export const AppMGlassPromo20:React.FC=()=>{
   const duration=scene.end-scene.start;
   const beat=interpolate(local,[0,duration],[0,1],clamp);
   const glow=interpolate(Math.sin(frame/72),[-1,1],[.2,.48]);
-  const transitionOpacity=(s:typeof SCENES[number])=>interpolate(frame,[s.start-12,s.start+5,s.end-6,s.end+12],[0,1,1,0],clamp);
+  const transitionOpacity=(s:typeof SCENES[number])=>interpolate(frame,[s.start-6,s.start+6,s.end-6,s.end+6],[0,1,1,0],clamp);
   const visible=SCENES.map((s,i)=>({s,i,opacity:transitionOpacity(s)})).filter(x=>x.opacity>.001);
   const particles=Array.from({length:34},(_,i)=>({x:(i*73+13)%100,y:(i*47+19)%100,size:i%5===0?4:2,delay:i%9}));
   return <AbsoluteFill style={{overflow:"hidden",background:"#071018",fontFamily:"Montserrat Variable,Montserrat,sans-serif"}}>
