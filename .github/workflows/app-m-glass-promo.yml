@@ -42,6 +42,32 @@ jobs:
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-05.png --frame=345
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-06.png --frame=435
           npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-07.png --frame=540
+      - name: Render four-angle turntable samples for each 3D hero
+        run: |
+          mkdir -p out/app-m-glass-turntable
+          while read name start a b c d; do
+            for offset in $a $b $c $d; do
+              frame=$((start+offset))
+              npx remotion still src/index.ts AppMGlassPromo20 "out/app-m-glass-turntable/${name}-f${frame}.png" --frame=$frame
+            done
+          done <<'EOF'
+          apps 0 0 15 30 45
+          search 60 0 15 30 45
+          toggle 120 0 22 45 67
+          chat 210 0 22 45 67
+          gauge 300 0 22 45 67
+          progress 390 0 22 45 67
+          cta 480 0 30 60 90
+          EOF
+      - name: Render transition frames at three-frame intervals
+        run: |
+          mkdir -p out/app-m-glass-transitions
+          for start in 44 104 194 284 374 464; do
+            for offset in 0 3 6 9 12 15; do
+              frame=$((start+offset))
+              npx remotion still src/index.ts AppMGlassPromo20 "out/app-m-glass-transitions/transition-${start}-f${frame}.png" --frame=$frame
+            done
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: app-m-glass-stage-a-stills
@@ -78,6 +104,8 @@ jobs:
             out/app-m-telegram-20s-loudnorm.json
             out/qa-report.md
             out/app-m-glass-scenes/
+            out/app-m-glass-turntable/
+            out/app-m-glass-transitions/
             out/app-m-glass-silent-contact-sheet.jpg
             out/app-m-telegram-20s-qa/
           if-no-files-found: error
