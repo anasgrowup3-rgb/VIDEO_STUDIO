@@ -43,7 +43,7 @@ const Title:React.FC<{scene:typeof SCENES[number];frame:number;index:number;opac
   const words=scene.title.split(" ");
   const size=index===3?76:index===0?82:88;
   return <div style={{position:"absolute",left:82,right:82,top:index===5?340:330,minHeight:300,display:"flex",alignContent:"center",alignItems:"center",justifyContent:"center",flexWrap:"wrap",columnGap:18,rowGap:4,textAlign:"center",fontFamily:"Montserrat Variable,Montserrat,sans-serif",fontSize:size,fontWeight:900,lineHeight:1.04,letterSpacing:"-.045em",color:"#f8fbff",textShadow:"0 5px 28px #000b",opacity}}>
-    {words.map((word,i)=>{const v=spring({frame:Math.max(0,frame-i*3),fps:30,config:{damping:18,stiffness:125}});const key=word.replace(/[.,?!]/g,"").toLowerCase()===scene.key.toLowerCase();return <span key={i} style={{display:"inline-block",color:key?scene.accent:"#f8fbff",opacity:interpolate(v,[0,1],[.12,1]),filter:"blur("+interpolate(v,[0,1],[14,0])+"px)",transform:"translate3d(0,"+interpolate(v,[0,1],[24,0])+"px,0)"}}>{word}</span>})}
+    {words.map((word,i)=>{const v=spring({frame:Math.max(0,frame-i*3),fps:30,config:{damping:18,stiffness:125}});const key=word.replace(/[.,?!]/g,"").toLowerCase()===scene.key.toLowerCase();return <span key={i} style={{display:"inline-block",color:key?scene.accent:"#f8fbff",opacity:interpolate(v,[0,1],[.12,1]),filter:"blur("+interpolate(v,[0,1],[14,0])+"px)",transform:"translate3d("+interpolate(v,[0,1],[i%2===0?-34:34,Math.sin((frame+i*5)/28)*5])+"px,"+interpolate(v,[0,1],[24,0])+"px,0)"}}>{word}</span>})}
   </div>;
 };
 
@@ -72,7 +72,7 @@ export const AppMGlassPromo20:React.FC=()=>{
       </ThreeCanvas>
     </div>
     {visible.map(({s,i,opacity})=><SceneCaption key={i} scene={s} frame={frame-s.start} index={i} opacity={opacity}/>)}
-    {scene.kind==="cta"&&<div style={{position:"absolute",left:80,right:80,top:1160,height:160,display:"grid",placeItems:"center",opacity:interpolate(local,[8,22],[0,1],clamp),transform:"translateY("+interpolate(local,[8,22],[30,0],clamp)+"px)"}}>
+    {scene.kind==="cta"&&<div style={{position:"absolute",left:80,right:80,top:980,height:160,display:"grid",placeItems:"center",opacity:interpolate(local,[8,22],[0,1],clamp),transform:"translateY("+interpolate(local,[8,22],[30,0],clamp)+"px)"}}>
       <div style={{padding:"34px 48px",borderRadius:32,border:"1px solid #e8f8ffbb",background:"linear-gradient(145deg,#eafaff,#8bcbe8 58%,#4d91b9)",color:"#071725",fontSize:48,fontWeight:950,letterSpacing:"-.025em",boxShadow:"0 18px 70px #4aa7d866,inset 0 2px 4px #fff"}}>Подписаться на @app_1m</div>
     </div>}
     <div style={{position:"absolute",left:92,right:92,top:1510,display:"flex",alignItems:"center",gap:16,opacity:.88}}>
