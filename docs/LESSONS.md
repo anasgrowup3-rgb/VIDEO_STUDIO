@@ -26,3 +26,6 @@ Format: date | what went wrong -> what to do instead.
 - 2026-12 | A toggle hero built from a square app tile read as a button rather than a switch -> use a wide extruded rounded capsule with a separate glossy knob for a clear 3D toggle silhouette.
 
 - 2026-12 | FFmpeg blackdetect at pix_th=0.10 misclassified legitimate near-black cinematic purple backgrounds as full black frames -> use pix_th=0.02 for actual near-zero black detection and still inspect flagged frames manually; do not brighten the grade just to satisfy an overly sensitive detector.
+- 2026-12 | A contact sheet passed CI while full-screen transition overlays, oversized 3D spheres and clipped turntable props visibly damaged the promo -> inspect the final MP4 and every transition frame by eye; keep geometry inside a measured camera-safe volume and never use opaque transition overlays.
+- 2026-12 | Repeated glass panels made a short promo feel like a product dashboard instead of a creator-grade edit -> use one continuous cinematic environment, open-space kinetic typography and 3D forms that support rather than compete with the copy.
+- 2026-12 | Overlapping SFX events overwrote each other's PCM samples -> sum events in a floating-point mix buffer, apply a soft limiter, then run two-pass loudness normalization.
