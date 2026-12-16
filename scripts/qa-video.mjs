@@ -41,7 +41,7 @@ const frozen = [...detect.matchAll(/freeze_start:([\d.]+)|freeze_end:([\d.]+)/g)
 add("Black frames", black.length, black.length===0, JSON.stringify(black));
 add("Frozen stretches >1s", frozen.length, frozen.length===0, frozen.join("; "));
 const contact = path.join(outDir,"contact-sheet.jpg");
-run("ffmpeg", ["-y","-hide_banner","-loglevel","error","-i",video,"-vf","fps=2,scale=180:320:force_original_aspect_ratio=decrease,pad=180:320:(ow-iw)/2:(oh-ih)/2,tile=5x","-frames:v","1",contact], true);
+run("ffmpeg", ["-y","-hide_banner","-loglevel","error","-i",video,"-vf","fps=2,scale=180:320:force_original_aspect_ratio=decrease,pad=180:320:(ow-iw)/2:(oh-ih)/2,tile=5x6","-frames:v","1",contact], true);
 const stillsDir = path.join(outDir,"stills");
 fs.mkdirSync(stillsDir,{recursive:true});
 const seconds = Math.max(1,Math.ceil(duration));
