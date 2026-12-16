@@ -39,20 +39,20 @@ jobs:
       - name: Stage A — render seven static frames
         run: |
           mkdir -p out/app-m-glass-scenes
-          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-01.png --frame=30
-          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-02.png --frame=90
-          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-03.png --frame=165
-          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-04.png --frame=255
-          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-05.png --frame=345
-          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-06.png --frame=435
-          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-07.png --frame=540
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-01.png --gl=swangle --frame=30
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-02.png --gl=swangle --frame=90
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-03.png --gl=swangle --frame=165
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-04.png --gl=swangle --frame=255
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-05.png --gl=swangle --frame=345
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-06.png --gl=swangle --frame=435
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-07.png --gl=swangle --frame=540
       - name: Render four-angle turntable samples for each 3D hero
         run: |
           mkdir -p out/app-m-glass-turntable
           while read name start a b c d; do
             for offset in $a $b $c $d; do
               frame=$((start+offset))
-              npx remotion still src/index.ts AppMGlassPromo20 "out/app-m-glass-turntable/${name}-f${frame}.png" --frame=$frame
+              npx remotion still src/index.ts AppMGlassPromo20 "out/app-m-glass-turntable/${name}-f${frame}.png" --gl=swangle --frame=$frame
             done
           done <<'EOF'
           apps 0 0 15 30 45
@@ -69,7 +69,7 @@ jobs:
           for start in 44 104 194 284 374 464; do
             for offset in 0 3 6 9 12 15; do
               frame=$((start+offset))
-              npx remotion still src/index.ts AppMGlassPromo20 "out/app-m-glass-transitions/transition-${start}-f${frame}.png" --frame=$frame
+              npx remotion still src/index.ts AppMGlassPromo20 "out/app-m-glass-transitions/transition-${start}-f${frame}.png" --gl=swangle --frame=$frame
             done
           done
           ffmpeg -hide_banner -y -pattern_type glob -i "out/app-m-glass-turntable/*.png" -vf "scale=180:320,tile=4x7" -frames:v 1 out/app-m-glass-turntable-contact-sheet.jpg
