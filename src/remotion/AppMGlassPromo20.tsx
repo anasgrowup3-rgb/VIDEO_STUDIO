@@ -1,62 +1,97 @@
-import React,{useMemo} from "react";
+import React from "react";
 import {ThreeCanvas} from "@remotion/three";
-import {CameraMotionBlur} from "@remotion/motion-blur";
-import {AbsoluteFill,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
-import {AppStoreLogo,MagnifyingGlass,ToggleRight,ChatCircleDots,Gauge,CheckCircle,BellSimple,Brain,Robot,Camera,MusicNotes,Lightning} from "@phosphor-icons/react";
+import {AbsoluteFill,interpolate,spring,useCurrentFrame} from "remotion";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
-import * as THREE from "three";
-const S=[
-{start:0,end:60,bg:"#07121d",a:"#65e6c1",title:"Каждый день выходят сотни приложений.",key:"приложений",kind:"apps"},
-{start:60,end:120,bg:"#190f22",a:"#ff6bb5",title:"Какие из них реально нужны?",key:"нужны",kind:"search"},
-{start:120,end:210,bg:"#21160c",a:"#ffc45b",title:"Я тестирую их за тебя.",key:"тестирую",kind:"toggle"},
-{start:210,end:300,bg:"#071e20",a:"#61e8d0",title:"ИИ. Нейросети. Новые инструменты.",key:"Нейросети",kind:"chat"},
-{start:300,end:390,bg:"#171026",a:"#c6a0ff",title:"Обзоры и эксперименты.",key:"эксперименты",kind:"gauge"},
-{start:390,end:480,bg:"#0b1e16",a:"#b4f36d",title:"И собственные проекты.",key:"проекты",kind:"progress"},
-{start:480,end:600,bg:"#07172c",a:"#75cfff",title:"Подписывайся.",key:"Подписывайся",kind:"cta"}] as const;
-const cl={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
-const Icon:React.FC<{kind:string;size?:number;color?:string;variant?:number}>=({kind,size=110,color="white",variant=0})=>{const appIcons=[Brain,Robot,Camera,MusicNotes,Lightning];const C:any=kind==="apps"?appIcons[variant%appIcons.length]:({search:MagnifyingGlass,toggle:ToggleRight,chat:ChatCircleDots,gauge:Gauge,progress:CheckCircle,cta:BellSimple} as any)[kind]||AppStoreLogo;return <C size={size} weight="duotone" color={color}/>};
-const Tile:React.FC<{p:[number,number,number];r?:[number,number,number];c:string;s?:number}>=({p,r=[0,0,0],c,s=1})=>{const g=useMemo(()=>new RoundedBoxGeometry(1.12,1.12,.28,5,.14),[]);return <mesh position={p} rotation={r} scale={s} geometry={g} castShadow receiveShadow><meshPhysicalMaterial color={c} metalness={.3} roughness={.25} clearcoat={.8}/></mesh>};
-const Hero:React.FC<{kind:string;a:string;f:number;dur:number;angle:number}>=({kind,a,f,dur,angle})=>{
-const pop=(n:number)=>spring({frame:Math.max(0,f-n),fps:30,config:{damping:10,stiffness:170}});const heroScale=kind==="search"?.82:1.25;
-return <><ambientLight intensity={.5}/><directionalLight position={[4,6,7]} intensity={2.6} castShadow/><pointLight position={[-4,2,3]} intensity={1.4} color="#8dcfff"/><pointLight position={[2,4,-4]} intensity={2} color={a}/><spotLight position={[0,5,4]} intensity={2} angle={.6} penumbra={.8} castShadow/><mesh position={[0,-1.08,-.12]} scale={[1.35,.52,1]}><circleGeometry args={[1,64]}/><meshBasicMaterial color="#000000" transparent opacity={.12} depthWrite={false}/></mesh><group rotation={[.08,angle+interpolate(f,[0,dur],[0,.349],cl),0]} scale={(spring({frame:Math.max(0,f),fps:30,config:{damping:13,stiffness:105}})*.65+.35)*heroScale}>
-{kind==="apps"&&[-2,-1,0,1,2].map(n=><Tile key={n} p={[n*.78,Math.abs(n)*-.17,Math.abs(n)*-.2]} r={[.05,n*.12,(n-2)*-.09]} c={n%2?"#b7d7ff":"#d9f7ee"}/>)}
-{kind==="search"&&<><mesh rotation={[0,0,-.22]}><torusGeometry args={[.92,.19,24,80]}/><meshPhysicalMaterial color={a} clearcoat={.8} roughness={.2}/></mesh><mesh position={[.72,-.72,.1]} rotation={[0,0,-.62]}><cylinderGeometry args={[.15,.15,.92,32]}/><meshPhysicalMaterial color="#e5f3ff" clearcoat={.8}/></mesh><Tile p={[0,-1.12,-.4]} c="#dce7f0" s={1.1}/></>}
-{kind==="toggle"&&[-1,0,1].map((n)=><group key={n} position={[n*1.15,0,0]} scale={pop(8+(n+1)*10)}><Tile p={[0,0,0]} c={a} s={[1.45,.72,.5] as any}/><mesh position={[.38,0,.28]}><sphereGeometry args={[.34,40,40]}/><meshPhysicalMaterial color="#fff" roughness={.18} clearcoat={.9}/></mesh></group>)}
-{kind==="chat"&&[-1,1].map(n=><group key={n} position={[n*.8,n*.42,0]} scale={pop(8+(n+1)*10)}><Tile p={[0,0,0]} c={n===1?"#b8fff1":"#d8e7f4"} s={[1.3,.82,.8] as any}/></group>)}
-{kind==="gauge"&&<><mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.2,.2,32,100,Math.PI*2*interpolate(f,[0,dur*.72],[.02,1],cl)]}/><meshPhysicalMaterial color={a} clearcoat={.8} roughness={.2}/></mesh><mesh><sphereGeometry args={[.72,48,48]}/><meshPhysicalMaterial color="#e8dfff" clearcoat={.9}/></mesh></>}
-{kind==="progress"&&<><Tile p={[0,0,0]} c="#c6ffd9" s={[2.8,.58,.75] as any}/><mesh position={[-1.35,0,.24]} scale={[interpolate(f,[0,dur*.7],[.02,1],cl)*2.65,.16,.16]}><boxGeometry args={[1,1,1]}/><meshPhysicalMaterial color={a} clearcoat={.9}/></mesh><group position={[1.75,.1,.25]} scale={pop(48)}><mesh position={[-.15,-.06,.2]} rotation={[0,0,-.65]}><boxGeometry args={[.18,.5,.18]}/><meshPhysicalMaterial color="#fff" clearcoat={.9}/></mesh><mesh position={[.13,.12,.2]} rotation={[0,0,.65]}><boxGeometry args={[.18,.85,.18]}/><meshPhysicalMaterial color="#fff" clearcoat={.9}/></mesh></group></>}
-{kind==="cta"&&<><mesh><cylinderGeometry args={[1.42,1.42,.28,96]}/><meshPhysicalMaterial color={a} metalness={.3} roughness={.2} clearcoat={.9}/></mesh>{[0,1,2].map(i=><mesh key={i} rotation={[Math.PI/2,0,0]} scale={1+i*.24+Math.sin(f/8-i)*.025}><torusGeometry args={[1.5,.035,12,100]}/><meshBasicMaterial color={a} transparent opacity={.6-i*.14}/></mesh>)}</>}
-</group></>};
-const UI:React.FC<{kind:string;a:string;f:number}>=({kind,a,f})=>{
-const t:any={fontSize:42,fontWeight:850,color:"#f8fbff",lineHeight:1.12};const row:any={height:112,borderRadius:26,background:"#ffffff13",border:"1px solid #ffffff30",display:"flex",alignItems:"center",padding:"0 26px",gap:24,boxSizing:"border-box"};
-if(kind==="apps")return <div style={{display:"flex",gap:18,transform:"rotate(-5deg)"}}>{[0,1,2,3,4].map(n=><div key={n} style={{width:140,height:170,borderRadius:34,display:"grid",placeItems:"center",background:"linear-gradient(145deg,#ffffff48,#ffffff0b)",border:"1px solid #ffffff66",boxShadow:"0 22px 50px #0008,inset 0 2px 3px #fff8",transform:"translateY("+Math.abs(n-2)*-18+"px) rotate("+(n-2)*4+"deg)"}}><Icon kind="apps" variant={n} color={a}/></div>)}</div>;
-if(kind==="search")return <div style={{width:820,display:"flex",flexDirection:"column",gap:18}}><div style={{...row,height:112}}><Icon kind="search" size={100} color={a}/><span style={t}>лучшие ИИ-приложения</span></div>{["Подбор инструментов","Проверка возможностей","Результаты теста"].map((x,i)=><div key={x} style={{...row,opacity:interpolate(f,[7+i*5,15+i*5],[0,1],cl)}}><Icon kind={i===0?"apps":i===1?"toggle":"progress"} size={96} color={a}/><span style={t}>{x}</span></div>)}</div>;
-if(kind==="toggle")return <div style={{width:820,display:"flex",flexDirection:"column",gap:18}}>{["Польза","Скорость","Удобство"].map((x,i)=>{const on=f>10+i*12;return <div key={x} style={{...row,height:120}}><span style={{...t,flex:1}}>{x}</span><div style={{width:150,height:78,borderRadius:50,background:on?a:"#ffffff35",padding:8,boxSizing:"border-box",boxShadow:"inset 0 5px 12px #0005"}}><div style={{width:62,height:62,borderRadius:"50%",background:"linear-gradient(145deg,#fff,#bdc9d2)",boxShadow:"0 6px 14px #0007",transform:"translateX("+(on?72:0)+"px)"}}/></div></div>})}</div>;
-if(kind==="chat")return <div style={{width:820,display:"flex",flexDirection:"column",gap:22}}><div style={{...row,width:"85%",alignSelf:"flex-end",height:120,background:a+"35"}}><Icon kind="chat" size={100} color={a}/><span style={{...t,fontSize:40}}>Как найти полезный инструмент?</span></div><div style={{...row,width:"92%",height:210}}><span style={{...t,fontSize:40}}>Сравнивай возможности, проверяй на практике и выбирай то, что решает задачу.</span></div></div>;
-if(kind==="gauge")return <div style={{width:820,display:"flex",alignItems:"center",gap:30}}><div style={{width:235,height:235,borderRadius:"50%",border:"22px solid "+a,display:"grid",placeItems:"center"}}><Icon kind="gauge" size={140} color={a}/></div><div style={{display:"flex",flexDirection:"column",gap:16,flex:1}}><div style={{...row,height:110}}><span style={t}>ВЕРДИКТ</span></div>{["ПЛЮСЫ","МИНУСЫ","ТЕСТ"].map(x=><div key={x} style={{...row,height:110}}><span style={{...t,fontSize:40}}>{x}</span></div>)}</div></div>;
-if(kind==="progress")return <div style={{width:820,display:"flex",flexDirection:"column",gap:26}}><div style={{...row,height:100,justifyContent:"space-between"}}><span style={{...t,fontSize:40}}>СБОРКА ПРОЕКТА</span><span style={{...t,fontSize:44}}>{Math.min(100,Math.floor(f/45*100))}%</span></div><div style={{height:42,borderRadius:30,background:"#ffffff28",overflow:"hidden"}}><div style={{height:"100%",width:Math.min(100,f/45*100)+"%",background:"linear-gradient(90deg,"+a+",#fff)"}}/></div><div style={{...row,height:120,justifyContent:"center",background:a+"35",opacity:f>42?1:0}}><Icon kind="progress" size={100} color={a}/><span style={{...t,fontSize:48}}>Готово</span></div></div>;
-return <div style={{width:850,height:320,display:"grid",placeItems:"center",position:"relative"}}><div style={{position:"absolute",width:330,height:330,borderRadius:"50%",border:"4px solid "+a,boxShadow:"0 0 70px "+a+"88",transform:"scale("+(1+Math.sin(f/5)*.06)+")"}}/><div style={{padding:"42px 52px",borderRadius:42,background:"linear-gradient(145deg,#eaffff,"+a+")",color:"#071827",fontSize:46,fontWeight:950,textAlign:"center",boxShadow:"0 24px 75px "+a+"77,inset 0 3px 5px #fff"}}>Подписаться на @app_1m</div></div>;
-};
-const Transition:React.FC<{type:number;p:number;a:string;next:string}>=({type,p,a,next})=>{const q=p*p*(3-2*p);const op=interpolate(q,[0,.08,.92,1],[0,1,1,0],cl);const base:any={position:"absolute",inset:0,pointerEvents:"none",opacity:op};
-// Six deliberately different 16-frame transition motifs: card flip, fly-through, light sweep, match-cut morph, flash zoom, radial iris.
-if(type===0)return <div style={{...base,inset:"8% 6%",borderRadius:52,background:"linear-gradient(145deg,#ffffff28,"+next+")",border:"2px solid #ffffff80",boxShadow:"0 30px 100px #000a",transform:"perspective(1100px) rotateY("+interpolate(q,[0,1],[-90,90])+"deg) scale("+interpolate(q,[0,.5,1],[.92,1.08,.92])+")",filter:"blur("+interpolate(q,[0,.5,1],[2,0,2])+"px)"}}/>;
-if(type===1)return <div style={{...base,background:"radial-gradient(circle at 50% 50%,#ffffff 0%,"+a+" 24%,"+next+" 72%)",transform:"scale("+interpolate(q,[0,.45,1],[.12,4.8,1])+")",filter:"blur("+interpolate(q,[0,.45,1],[22,0,8])+"px)"}}/>;
-if(type===2)return <div style={{...base,width:"34%",left:"33%",background:"linear-gradient(90deg,transparent,"+a+"99,#ffffff,"+next+"cc,transparent)",transform:"translateX("+interpolate(q,[0,1],[-1500,1500])+"px) skewX(-24deg)",filter:"drop-shadow(0 0 34px #ffffff)"}}/>;
-if(type===3)return <div style={{...base,left:"50%",top:"50%",inset:"auto",width:260,height:260,borderRadius:"50%",background:"radial-gradient(circle at 35% 30%,#fff,"+next+" 42%,#111827 100%)",boxShadow:"0 0 90px "+a,transform:"translate(-50%,-50%) scale("+interpolate(q,[0,.5,1],[.25,1.8,5.2])+") rotate("+interpolate(q,[0,1],[-25,40])+"deg)"}}/>;
-if(type===4)return <><div style={{...base,background:next,transform:"scale("+interpolate(q,[0,.5,1],[.65,1.5,1])+")",filter:"blur("+interpolate(q,[0,.5,1],[18,0,8])+"px)"}}/><div style={{...base,background:"#ffffff",opacity:q>.46&&q<.58?.9:0}}/></>;
-return <div style={{...base,background:"radial-gradient(circle at 50% 50%,"+next+" 0 22%,transparent 23%)",clipPath:"circle("+interpolate(q,[0,1],[0,150])+"% at 50% 50%)",transform:"scale(1.02)"}}/>};
-const Head:React.FC<{title:string;keyWord:string;a:string;f:number;index:number}>=({title,keyWord,a,f,index})=>{const words=title.split(" ");const place:any=index===2?{top:220,left:90,right:650}:index===3?{top:180,left:90,right:90}:index===4?{top:350,left:360,right:90}:index===5?{top:330,left:210,right:90,transform:"scale(.84)"}:{top:270,left:90,right:90};return <div style={{position:"absolute",...place,minHeight:210,display:"flex",flexWrap:"wrap",alignContent:"center",justifyContent:index===5||index===4?"flex-start":"center",columnGap:18,rowGap:4,textAlign:index===5||index===4?"left":"center",fontFamily:"Montserrat Variable,sans-serif",fontSize:index===5?78:(index===2||index===4?72:90),fontWeight:900,lineHeight:1.04,letterSpacing:"-.045em",color:"#f8fbff",textShadow:"0 8px 28px #0009"}}>{words.map((w,i)=>{const v=spring({frame:Math.max(0,f-i*3),fps:30,config:{damping:15,stiffness:145}});return <span key={i} style={{color:w.replace(/[.,?!]/g,"").toLowerCase()===keyWord.toLowerCase()?a:"#f8fbff",opacity:interpolate(v,[0,1],[.2,1]),filter:"blur("+interpolate(v,[0,1],[12,0])+"px)",transform:"translateY("+interpolate(v,[0,1],[18,0])+"px)"}}>{w}</span>})}</div>};
-export const AppMGlassPromo20:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const i=Math.max(0,S.findIndex(s=>f>=s.start&&f<s.end));const s=S[i]||S[6];const local=f-s.start;const d=s.end-s.start;const angles=[-.32,.18,.05,-.2,.35,-.12,.12];const distances=[5.8,5.2,5.7,5.0,6.0,5.5,4.8];const cameraHeights=[1.0,.7,1.15,.85,1.3,.8,1.0];const p=interpolate(local,[d-16,d],[0,1],cl);const noise=Array.from({length:100},(_,n)=><i key={n} style={{position:"absolute",left:n*47%100+"%",top:n*71%100+"%",width:2,height:2,background:"#fff",opacity:.12}}/>);const cardY=i===2?700:i===4?750:i===5?790:720;const heroTop=i===1?cardY-330:cardY-250;const heroLeft=i===2?360:90;const heroRight=i===2?80:90;const heroWidth=i===2?640:900;return <AbsoluteFill style={{background:s.bg,overflow:"hidden",fontFamily:"Montserrat Variable,sans-serif"}}><AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 50%,"+s.a+"55,transparent 65%)"}}/><div style={{position:"absolute",inset:-120,background:"repeating-linear-gradient(135deg,transparent 0 96px,"+s.a+"22 98px,transparent 100px)",transform:"translateX("+Math.sin(f/28)*28+"px)"}}/>{noise}<Head title={s.title} keyWord={s.key} a={s.a} f={local} index={i}/><div style={{position:"absolute",left:90,right:90,top:cardY,height:600,borderRadius:52,background:"linear-gradient(145deg,#ffffff20,#ffffff08)",border:"1px solid #ffffff55",boxShadow:"0 35px 100px #0009,inset 0 2px 3px #ffffff55",backdropFilter:"blur(30px)",display:"grid",placeItems:"center",overflow:"visible"}}><UI kind={s.kind} a={s.a} f={local}/></div><div style={{position:"absolute",left:heroLeft,right:heroRight,top:heroTop,height:360,filter:"drop-shadow(0 22px 40px #0008)"}}>{local>=d-16?<CameraMotionBlur shutterAngle={100} samples={8}><ThreeCanvas width={heroWidth} height={360} shadows camera={{position:[Math.sin(angles[i]!)*distances[i]!,cameraHeights[i]!,distances[i]!],fov:34}}><Hero kind={s.kind} a={s.a} f={local} dur={d} angle={angles[i]!}/></ThreeCanvas></CameraMotionBlur>:<ThreeCanvas width={900} height={360} shadows camera={{position:[Math.sin(angles[i]!)*5,1.0,5.5],fov:34}}><Hero kind={s.kind} a={s.a} f={local} dur={d} angle={angles[i]!}/></ThreeCanvas>}</div><div style={{position:"absolute",left:110,right:110,top:1340,height:130,borderRadius:34,background:"#07111dcc",border:"1px solid #ffffff50",boxShadow:"0 18px 60px #0008",display:"flex",alignItems:"center",padding:"0 28px",gap:22,backdropFilter:"blur(25px)"}}><div style={{width:76,height:76,borderRadius:24,display:"grid",placeItems:"center",background:"linear-gradient(145deg,"+s.a+",#ffffff55)"}}><Icon kind="cta" size={58} color="#071827"/></div><span style={{fontSize:42,fontWeight:900,color:"#fff"}}>@app_1m</span><div style={{position:"absolute",left:28,right:28,bottom:15,height:5,borderRadius:9,background:"#ffffff35",overflow:"hidden"}}><div style={{height:"100%",width:f/599*100+"%",background:s.a}}/></div></div>{local>=d-16&&i<6&&<Transition type={(i+1)%6} p={p} a={s.a} next={S[i+1]!.bg}/>}</AbsoluteFill>};
 
-/** Static, deterministic four-angle turntable: four camera positions per scene hero. */
+const SCENES=[
+  {start:0,end:60,bg:"#07131b",accent:"#78e6ce",title:"Каждый день выходят сотни приложений.",key:"приложений",kind:"apps"},
+  {start:60,end:120,bg:"#11101d",accent:"#ff86bd",title:"Какие из них реально нужны?",key:"нужны",kind:"search"},
+  {start:120,end:210,bg:"#17130e",accent:"#ffd078",title:"Я тестирую их за тебя.",key:"тестирую",kind:"toggle"},
+  {start:210,end:300,bg:"#071b1c",accent:"#72e5d7",title:"ИИ. Нейросети. Новые инструменты.",key:"Нейросети",kind:"chat"},
+  {start:300,end:390,bg:"#151020",accent:"#c8a8ff",title:"Обзоры и эксперименты.",key:"эксперименты",kind:"gauge"},
+  {start:390,end:480,bg:"#0d1915",accent:"#b9ed80",title:"И собственные проекты.",key:"проекты",kind:"progress"},
+  {start:480,end:600,bg:"#081522",accent:"#83d5ff",title:"Подписывайся.",key:"Подписывайся",kind:"cta"}
+] as const;
+const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
+const rounded=new RoundedBoxGeometry(1,1,.24,5,.12);
+
+const Material:React.FC<{color:string;metalness?:number;roughness?:number}>=({color,metalness=.28,roughness=.24})=>
+  <meshPhysicalMaterial color={color} metalness={metalness} roughness={roughness} clearcoat={.85} clearcoatRoughness={.18}/>;
+
+const Hero:React.FC<{kind:string;accent:string;frame:number;duration:number}>=({kind,accent,frame,duration})=>{
+  const enter=spring({frame:Math.max(0,frame-3),fps:30,config:{damping:16,stiffness:95}});
+  const drift=interpolate(frame,[0,duration],[ -.12,.12],clamp);
+  const pop=(at:number)=>spring({frame:Math.max(0,frame-at),fps:30,config:{damping:13,stiffness:150}});
+  return <>
+    <ambientLight intensity={.72}/>
+    <directionalLight position={[4,6,7]} intensity={2.1}/>
+    <pointLight position={[-4,1,4]} intensity={1.8} color="#b9dfff"/>
+    <pointLight position={[3,4,-3]} intensity={2.4} color={accent}/>
+    <group position={[0,-1.12,0]} rotation={[.08,drift,0]} scale={.78*enter}>
+      {kind==="apps"&&[-2,-1,0,1,2].map((n)=><group key={n} position={[n*.78,Math.abs(n)*-.1,Math.abs(n)*-.18]} rotation={[.08,n*.12,(n-2)*-.07]} scale={.62+(.12*(2-Math.abs(n)))}><mesh geometry={rounded} castShadow><Material color={n%2?"#c9e4f4":"#e1fff5"}/></mesh><mesh position={[0,0,.135]} scale={[.45,.45,.04]}><boxGeometry args={[1,1,1]}/><meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={.3}/></mesh></group>)}
+      {kind==="search"&&<group rotation={[.12,0,-.22]}><mesh rotation={[0,0,0]}><torusGeometry args={[1.05,.15,24,80]}/><Material color={accent}/></mesh><mesh position={[.82,-.82,0]} rotation={[0,0,-.65]}><cylinderGeometry args={[.12,.16,.95,32]}/><Material color="#e9f5ff"/></mesh><mesh position={[0,0,-.08]}><circleGeometry args={[.82,64]}/><meshPhysicalMaterial color="#d8f8ff" transparent opacity={.12} roughness={.08} metalness={.2}/></mesh></group>}
+      {kind==="toggle"&&<group><mesh geometry={rounded} scale={[2.6,.94,.62]} castShadow><Material color={accent}/></mesh><mesh position={[interpolate(frame,[0,duration*.58],[ -.7,.7],clamp),0,.48]} scale={.43}><sphereGeometry args={[1,48,48]}/><Material color="#ffffff" metalness={.12} roughness={.16}/></mesh><mesh position={[0,0,.36]} scale={[2.4,.05,.04]}><boxGeometry args={[1,1,1]}/><meshBasicMaterial color="#ffffff" transparent opacity={.3}/></mesh></group>}
+      {kind==="chat"&&<group><group position={[-.7,.25,0]} rotation={[0,0,-.12]} scale={pop(4)}><mesh geometry={rounded} scale={[1.45,.9,.42]} castShadow><Material color="#c8fff3"/></mesh><mesh position={[-.42,-.5,.12]} rotation={[0,0,-.55]}><coneGeometry args={[.2,.42,3]}/><meshStandardMaterial color="#c8fff3"/></mesh><mesh position={[-.2,.08,.25]}><sphereGeometry args={[.07,20,20]}/><meshBasicMaterial color={accent}/></mesh><mesh position={[0,.08,.25]}><sphereGeometry args={[.07,20,20]}/><meshBasicMaterial color={accent}/></mesh><mesh position={[.2,.08,.25]}><sphereGeometry args={[.07,20,20]}/><meshBasicMaterial color={accent}/></mesh></group><group position={[.75,-.35,-.2]} rotation={[0,0,.12]} scale={pop(16)}><mesh geometry={rounded} scale={[1.4,.82,.4]} castShadow><Material color="#d8e8ff"/></mesh><mesh position={[.4,-.46,.1]} rotation={[0,0,.55]}><coneGeometry args={[.18,.38,3]}/><meshStandardMaterial color="#d8e8ff"/></mesh></group></group>}
+      {kind==="gauge"&&<group rotation={[Math.PI/2,0,0]}><mesh><torusGeometry args={[1.12,.13,24,96]}/><Material color={accent}/></mesh><mesh rotation={[0,0,-.7]} position={[0,0,.12]}><boxGeometry args={[.1,1.05,.12]}/><Material color="#f4eaff"/></mesh><mesh position={[0,0,.2]}><sphereGeometry args={[.2,32,32]}/><Material color="#ffffff"/></mesh></group>}
+      {kind==="progress"&&<group><mesh geometry={rounded} scale={[3.1,.55,.48]} castShadow><Material color="#d9f3ce"/></mesh><mesh position={[-1.42,0,.29]} scale={[interpolate(frame,[0,duration*.72],[.02,2.82],clamp),.2,.12]}><boxGeometry args={[1,1,1]}/><meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={.5}/></mesh><group position={[1.8,.06,.35]} scale={pop(duration*.65)}><mesh rotation={[0,0,-.7]} position={[-.12,-.02,0]}><boxGeometry args={[.15,.52,.16]}/><Material color="#ffffff"/></mesh><mesh rotation={[0,0,.65]} position={[.15,.12,0]}><boxGeometry args={[.15,.82,.16]}/><Material color="#ffffff"/></mesh></group></group>}
+      {kind==="cta"&&<group><mesh><cylinderGeometry args={[1.12,1.12,.32,80]}/><Material color={accent} metalness={.38}/></mesh><mesh position={[0,0,.2]}><cylinderGeometry args={[.94,.94,.08,80]}/><meshStandardMaterial color="#f5fdff" metalness={.12} roughness={.25}/></mesh>{[0,1].map(i=><mesh key={i} rotation={[Math.PI/2,0,0]} scale={1+i*.22+Math.sin(frame/9-i)*.025}><torusGeometry args={[1.35,.025,10,80]}/><meshBasicMaterial color={accent} transparent opacity={.48-i*.14}/></mesh>)}</group>}
+    </group>
+  </>;
+};
+
+const Title:React.FC<{scene:typeof SCENES[number];frame:number;index:number;opacity:number}>=({scene,frame,index,opacity})=>{
+  const words=scene.title.split(" ");
+  const size=index===3?76:index===0?82:88;
+  return <div style={{position:"absolute",left:82,right:82,top:index===5?340:330,minHeight:300,display:"flex",alignContent:"center",alignItems:"center",justifyContent:"center",flexWrap:"wrap",columnGap:18,rowGap:4,textAlign:"center",fontFamily:"Montserrat Variable,Montserrat,sans-serif",fontSize:size,fontWeight:900,lineHeight:1.04,letterSpacing:"-.045em",color:"#f8fbff",textShadow:"0 5px 28px #000b",opacity}}>
+    {words.map((word,i)=>{const v=spring({frame:Math.max(0,frame-i*3),fps:30,config:{damping:18,stiffness:125}});const key=word.replace(/[.,?!]/g,"").toLowerCase()===scene.key.toLowerCase();return <span key={i} style={{display:"inline-block",color:key?scene.accent:"#f8fbff",opacity:interpolate(v,[0,1],[.12,1]),filter:"blur("+interpolate(v,[0,1],[14,0])+"px)",transform:"translate3d(0,"+interpolate(v,[0,1],[24,0])+"px,0)"}}>{word}</span>})}
+  </div>;
+};
+
+const SceneCaption:React.FC<{scene:typeof SCENES[number];frame:number;index:number;opacity:number}>=({scene,frame,index,opacity})=>
+  <Title scene={scene} frame={frame} index={index} opacity={opacity}/>;
+
+export const AppMGlassPromo20:React.FC=()=>{
+  const frame=useCurrentFrame();
+  const index=Math.max(0,SCENES.findIndex(s=>frame>=s.start&&frame<s.end));
+  const scene=SCENES[index]||SCENES[6];
+  const local=frame-scene.start;
+  const duration=scene.end-scene.start;
+  const beat=interpolate(local,[0,duration],[0,1],clamp);
+  const glow=interpolate(Math.sin(frame/72),[-1,1],[.2,.48]);
+  const transitionOpacity=(s:typeof SCENES[number])=>interpolate(frame,[s.start-12,s.start+5,s.end-6,s.end+12],[0,1,1,0],clamp);
+  const visible=SCENES.map((s,i)=>({s,i,opacity:transitionOpacity(s)})).filter(x=>x.opacity>.001);
+  const particles=Array.from({length:34},(_,i)=>({x:(i*73+13)%100,y:(i*47+19)%100,size:i%5===0?4:2,delay:i%9}));
+  return <AbsoluteFill style={{overflow:"hidden",background:"#071018",fontFamily:"Montserrat Variable,Montserrat,sans-serif"}}>
+    <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 70%, "+scene.accent+"35 0%, transparent 48%), radial-gradient(ellipse at 16% 28%, #314d67 0%, transparent 42%), radial-gradient(ellipse at 88% 18%, #263447 0%, transparent 38%), linear-gradient(145deg,#050b13 0%,#111a27 48%,#050b13 100%)"}}/>
+    <div style={{position:"absolute",inset:-160,opacity:.2,transform:"translate3d("+Math.sin(frame/90)*36+"px,"+Math.cos(frame/110)*24+"px,0) rotate(-18deg)",background:"repeating-linear-gradient(112deg,transparent 0 140px,#b7d9f018 142px,transparent 145px)"}}/>
+    <div style={{position:"absolute",left:"50%",top:"55%",width:1040,height:1040,marginLeft:-520,marginTop:-520,borderRadius:"50%",border:"1px solid "+scene.accent+"30",boxShadow:"0 0 120px "+scene.accent+"12",transform:"rotate("+frame*.08+"deg) scale("+(1+glow*.05)+")"}}/>
+    {particles.map((p,i)=><i key={i} style={{position:"absolute",left:p.x+"%",top:p.y+"%",width:p.size,height:p.size,borderRadius:"50%",background:"#dcecff",opacity:.12+Math.abs(Math.sin((frame+p.delay*11)/38))*.22,transform:"translateY("+Math.sin((frame+p.delay*17)/36)*22+"px)"}}/>)}
+    <div style={{position:"absolute",inset:0,pointerEvents:"none",opacity:.98}}>
+      <ThreeCanvas width={1080} height={1920} camera={{position:[0,0,9],fov:36}}>
+        <Hero kind={scene.kind} accent={scene.accent} frame={local} duration={duration}/>
+      </ThreeCanvas>
+    </div>
+    {visible.map(({s,i,opacity})=><SceneCaption key={i} scene={s} frame={frame-s.start} index={i} opacity={opacity}/>)}
+    {scene.kind==="cta"&&<div style={{position:"absolute",left:80,right:80,top:1160,height:160,display:"grid",placeItems:"center",opacity:interpolate(local,[8,22],[0,1],clamp),transform:"translateY("+interpolate(local,[8,22],[30,0],clamp)+"px)"}}>
+      <div style={{padding:"34px 48px",borderRadius:32,border:"1px solid #e8f8ffbb",background:"linear-gradient(145deg,#eafaff,#8bcbe8 58%,#4d91b9)",color:"#071725",fontSize:48,fontWeight:950,letterSpacing:"-.025em",boxShadow:"0 18px 70px #4aa7d866,inset 0 2px 4px #fff"}}>Подписаться на @app_1m</div>
+    </div>}
+    <div style={{position:"absolute",left:92,right:92,top:1510,display:"flex",alignItems:"center",gap:16,opacity:.88}}>
+      <div style={{width:52,height:52,borderRadius:17,background:"linear-gradient(145deg,"+scene.accent+",#ffffff88)",boxShadow:"0 8px 24px "+scene.accent+"55"}}/>
+      <span style={{fontSize:34,fontWeight:850,color:"#f4f8ff",letterSpacing:"-.02em"}}>@app_1m</span>
+      <div style={{marginLeft:"auto",width:160,height:4,borderRadius:8,background:"#ffffff30",overflow:"hidden"}}><div style={{height:"100%",width:frame/599*100+"%",background:scene.accent}}/></div>
+    </div>
+  </AbsoluteFill>;
+};
+
+/** Four deterministic camera angles per hero. The subject stays inside a conservative frame-safe volume. */
 export const AppMHeroTurntable:React.FC=()=>{
- const frame=useCurrentFrame();
- const index=Math.min(6,Math.floor(frame/4));
- const scene=S[index]!;
- const angle=(frame%4)*(Math.PI/180)*(20/3);
- return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 45%,"+scene.a+"55,#080d14 72%)"}}>
-  <ThreeCanvas width={1080} height={1920} shadows camera={{position:[Math.sin(angle)*5,1.2,7.2],fov:38}}>
-   <Hero kind={scene.kind} a={scene.a} f={30} dur={1} angle={0}/>
-  </ThreeCanvas>
- </AbsoluteFill>;
+  const frame=useCurrentFrame();
+  const index=Math.min(6,Math.floor(frame/4));
+  const scene=SCENES[index];
+  const angle=(frame%4)*Math.PI/180*20;
+  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 52%,"+scene.accent+"32,#08111b 70%)"}}>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[Math.sin(angle)*.7,0,9],fov:36}}>
+      <Hero kind={scene.kind} accent={scene.accent} frame={20} duration={60}/>
+    </ThreeCanvas>
+  </AbsoluteFill>;
 };
