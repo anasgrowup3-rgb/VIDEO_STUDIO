@@ -1,0 +1,108 @@
+name: APP M glass promo — 20s
+
+on:
+  push:
+    branches: [feat/appnest-premium-remotion-redesign]
+    paths:
+      - "src/remotion/AppMGlassPromo20.tsx"
+      - "src/remotion/Root.tsx"
+      - "scripts/download-appm-polyhaven-models.mjs"
+      - "scripts/finalize-app-m-glass-promo.mjs"
+      - "scripts/qa-video.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/app-m-glass-promo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-m-glass-promo-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm install
+      - run: npm run build
+      - name: Copy checksum-verified CC0 music
+        run: npm run assets:copy-cc0-music
+      - name: Download CC0 mechanical keyboard recording
+        run: node scripts/download-appm-keyboard-sfx.mjs
+      - name: Download real CC0 Poly Haven glTF hero models
+        run: node scripts/download-appm-polyhaven-models.mjs
+      - name: Stage A — render seven static frames
+        run: |
+          mkdir -p out/app-m-glass-scenes
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-01.png --gl=swangle --frame=30
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-02.png --gl=swangle --frame=90
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-03.png --gl=swangle --frame=165
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-04.png --gl=swangle --frame=255
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-05.png --gl=swangle --frame=345
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-06.png --gl=swangle --frame=435
+          npx remotion still src/index.ts AppMGlassPromo20 out/app-m-glass-scenes/scene-07.png --gl=swangle --frame=540
+      - name: Render four-angle turntable for all seven 3D heroes
+        run: |
+          mkdir -p out/app-m-glass-turntable
+          npx remotion render src/index.ts AppMHeroTurntable out/app-m-glass-turntable.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --gl=swangle --concurrency=2 --frames=0-27
+          ffmpeg -hide_banner -y -i out/app-m-glass-turntable.mp4 -vf "select='between(n,0,27)'" -vsync 0 out/app-m-glass-turntable/hero-%02d.png
+          ffmpeg -hide_banner -y -pattern_type glob -i "out/app-m-glass-turntable/*.png" -vf "scale=180:320,tile=4x7" -frames:v 1 out/app-m-glass-turntable-contact-sheet.jpg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-m-glass-stage-a-stills
+          path: out/app-m-glass-scenes/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Stage B — silent render and contact sheet
+        run: |
+          npm run render:app-m-glass-silent
+          ffmpeg -hide_banner -y -i out/app-m-glass-20s-silent.mp4 -vf "fps=2,scale=180:320:force_original_aspect_ratio=decrease,pad=180:320:(ow-iw)/2:(oh-ih)/2,tile=5x4" -frames:v 1 out/app-m-glass-silent-contact-sheet.jpg
+          ffmpeg -v error -i out/app-m-glass-20s-silent.mp4 -f null -
+          mkdir -p out/app-m-glass-transitions
+          ffmpeg -hide_banner -y -i out/app-m-glass-20s-silent.mp4 -vf "select='eq(n,44)+eq(n,47)+eq(n,50)+eq(n,53)+eq(n,56)+eq(n,59)+eq(n,104)+eq(n,107)+eq(n,110)+eq(n,113)+eq(n,116)+eq(n,119)+eq(n,194)+eq(n,197)+eq(n,200)+eq(n,203)+eq(n,206)+eq(n,209)+eq(n,284)+eq(n,287)+eq(n,290)+eq(n,293)+eq(n,296)+eq(n,299)+eq(n,374)+eq(n,377)+eq(n,380)+eq(n,383)+eq(n,386)+eq(n,389)+eq(n,464)+eq(n,467)+eq(n,470)+eq(n,473)+eq(n,476)+eq(n,479)'" -vsync 0 out/app-m-glass-transitions/transition-%02d.png
+          ffmpeg -hide_banner -y -pattern_type glob -i "out/app-m-glass-transitions/*.png" -vf "scale=180:320,tile=6x6" -frames:v 1 out/app-m-glass-transition-contact-sheet.jpg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-m-glass-stage-b-silent
+          path: |
+            out/app-m-glass-20s-silent.mp4
+            out/app-m-glass-silent-contact-sheet.jpg
+          if-no-files-found: error
+          retention-days: 7
+      - name: Stage C — mix CC0 music, clicks and normalize in two passes
+        run: npm run finalize:app-m-glass
+      - name: Full QA and strict delivery checks
+        run: |
+          ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,nb_frames -show_entries format=duration,size -of json out/app-m-telegram-20s.mp4 > out/app-m-telegram-20s.ffprobe.json
+          node -e 'const p=JSON.parse(require("fs").readFileSync("out/app-m-telegram-20s.ffprobe.json","utf8"));const v=p.streams.find(s=>s.codec_type==="video");const a=p.streams.find(s=>s.codec_type==="audio");const d=+p.format.duration;if(v?.codec_name!=="h264"||v.width!==1080||v.height!==1920||v.r_frame_rate!=="30/1"||+v.nb_frames!==600||a?.codec_name!=="aac"||Math.abs(d-20)>0.03||+p.format.size>50*1024*1024)throw Error(JSON.stringify(p));'
+          node scripts/qa-video.mjs out/app-m-telegram-20s.mp4 20
+          ffmpeg -v error -i out/app-m-telegram-20s.mp4 -f null -
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-m-telegram-glass-20s
+          path: |
+            out/app-m-telegram-20s.mp4
+            out/app-m-telegram-20s.ffprobe.json
+            out/app-m-telegram-20s-loudnorm.json
+            out/qa-report.md
+            out/app-m-glass-scenes/
+            out/app-m-glass-turntable.mp4
+            out/app-m-glass-turntable/
+            out/app-m-glass-transitions/
+            out/app-m-glass-turntable-contact-sheet.jpg
+            out/app-m-glass-transition-contact-sheet.jpg
+            out/app-m-glass-silent-contact-sheet.jpg
+            out/app-m-telegram-20s-qa/
+          if-no-files-found: error
+          retention-days: 30

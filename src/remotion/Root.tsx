@@ -8,6 +8,9 @@ import { EditorVideo, type EditorVideoProps } from "./EditorVideo";
 import { ProjectShowcase, type ProjectShowcaseProps } from "./ProjectShowcase";
 import { FirstCinematicTikTok } from "./FirstCinematicTikTok";
 import { AppNestScene1, AppNestScene2, AppNestScene3, AppNestScene4, AppNestScene5 } from "./AppNestPromoScenes";
+import { AppNestPremium } from "./AppNestPremium";
+import { AppMTelegramPromo } from "./AppMTelegramPromo";
+import { AppMGlassPromo20, AppMHeroTurntable } from "./AppMGlassPromo20";
 import { ThreeDExplainer, type ThreeDExplainerProps } from "./ThreeDExplainer";
 
 const defaultProps: MainVideoProps = {
@@ -19,6 +22,10 @@ const defaultProps: MainVideoProps = {
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="AppMTelegramPromo" component={AppMTelegramPromo} durationInFrames={900} fps={30} width={1080} height={1920} />
+    <Composition id="AppMGlassPromo20" component={AppMGlassPromo20} durationInFrames={600} fps={30} width={1080} height={1920} />
+    <Composition id="AppMHeroTurntable" component={AppMHeroTurntable} durationInFrames={28} fps={30} width={1080} height={1920} />
+    <Composition id="AppNestPremium" component={AppNestPremium} durationInFrames={900} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene1" component={AppNestScene1} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene2" component={AppNestScene2} durationInFrames={228} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene3" component={AppNestScene3} durationInFrames={258} fps={30} width={1080} height={1920} />
