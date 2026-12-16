@@ -49,7 +49,7 @@ export const AppMHeroTurntable:React.FC=()=>{
  const angle=(frame%4)*(Math.PI/180)*(20/3);
  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 45%,"+scene.a+"55,#080d14 72%)"}}>
   <ThreeCanvas width={1080} height={1920} shadows camera={{position:[Math.sin(angle)*5,1.2,7.2],fov:38}}>
-   <Hero kind={scene.kind} a={scene.a} f={0} dur={1} angle={0}/>
+   <Hero kind={scene.kind} a={scene.a} f={30} dur={1} angle={0}/>
   </ThreeCanvas>
  </AbsoluteFill>;
 };
