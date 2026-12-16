@@ -25,7 +25,7 @@ const scenes = [
 const events = [
   ...scenes.flatMap(s=>s.title.split(" ").map((word,i)=>({t:(s.start+i*3)/30,d:.06,kind:"word"}))),
   ...[.10,2.10,4.10,7.10,10.10,13.10,16.10].map(t=>({t,d:.28,kind:"pop"})),
-  ...[3,63,123,213,303,393,483,472].map(frame=>({t:frame/30,d:.28,kind:"sweep"})),
+  ...[3,63,123,213,303,393,483].map(frame=>({t:frame/30,d:.28,kind:"sweep"})),
   ...[130,142,154].map(frame=>({t:frame/30,d:.11,kind:"click"})),
   {t:8.5,d:.16,kind:"pop"},{t:14.5,d:.18,kind:"click"},
   ...[52,112,202,292,382].map(frame=>({t:frame/30,d:.42,kind:"sweep"})),
