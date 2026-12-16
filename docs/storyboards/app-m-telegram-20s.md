@@ -108,3 +108,19 @@
 | 588–599 | end hold | music resolves, no new loud transient |
 
 Word-tick generator uses fixed seed and per-word frame table. Final mix must remain -15..-13 LUFS integrated and <= -1 dBTP. SFX peak target is 6–10 dB below music peaks. All transition impacts are ducked under the music.
+
+## Revision 3 — final transition order and sound events
+
+Transition order in the implementation is:
+1. Frames 44–59: light stripe / brief color fringe.
+2. Frames 104–119: fly-through zoom into the next scene's color.
+3. Frames 194–209: perspective Y card flip.
+4. Frames 284–299: zoom blur with a short flash.
+5. Frames 374–389: match-cut style central object/radial shape morph.
+6. Frames 464–479: circular reveal expanding from the CTA hero.
+Each is eased with smoothstep ease-in-out and the hero render uses CameraMotionBlur (8 samples).
+
+Audio generator implementation:
+- Word ticks are scheduled from exact title word indices at 3-frame intervals; each tick is 60ms, fixed-seed pitch offset ±2 semitones, base amplitude 0.126 (-18dBFS).
+- Hero entrances add a soft pop and 280ms low-level whoosh; transition peaks add a 420ms whoosh and 180ms low impact; toggle clicks are at frames 130, 142, 154; CTA riser begins at frame 450 and runs for about one second, with impact at frame 472 and button pop at frame 483.
+- Verify the generated final mix with ebur128/true-peak; the old -13.9 LUFS figure applies to the previous render only and must not be reused as the new render's measurement.
