@@ -41,7 +41,7 @@ const frozen = [...detect.matchAll(/freeze_start:([\d.]+)|freeze_end:([\d.]+)/g)
 add("Black frames", black.length, black.length===0, JSON.stringify(black));
 add("Frozen stretches >1s", frozen.length, frozen.length===0, frozen.join("; "));
 const luma = run("ffmpeg", ["-hide_banner","-i",video,"-vf","fps=10,signalstats,metadata=print","-an","-f","null","-"], true).stderr;
-const brightSamples = [...luma.matchAll(/lavfi\\.signalstats\\.YAVG=([\\d.]+)/g)].map((m,i)=>({frame:i,mean:+m[1]})).filter(x=>x.mean>190);
+const brightSamples = [...luma.matchAll(/lavfi\.signalstats\.YAVG=([\d.]+)/g)].map((m,i)=>({frame:i,mean:+m[1]})).filter(x=>x.mean>190);
 const flashRuns=[];
 for(const sample of brightSamples){const last=flashRuns.at(-1);if(last&&sample.frame===last.end+1){last.end=sample.frame;last.max=Math.max(last.max,sample.mean);}else flashRuns.push({start:sample.frame,end:sample.frame,max:sample.mean});}
 const sustainedFlashes=flashRuns.filter(x=>x.end-x.start+1>=2);
@@ -92,6 +92,7 @@ ${frames.map((f,i)=>`- ${i}s: ${f.map(x=>`${x.name}=${x.variance}`).join(", ")}`
 
 ## Detection output
 - Black intervals: ${JSON.stringify(black)}
+- Bright flash runs: ${JSON.stringify(sustainedFlashes)}
 - Freeze events: ${frozen.join("; ")||"none"}
 - Bottom low-variance runs: ${JSON.stringify(emptyRuns)}
 
