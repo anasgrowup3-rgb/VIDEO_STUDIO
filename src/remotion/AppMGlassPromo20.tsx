@@ -1,4 +1,7 @@
-import React,{useMemo} from "react";
+import React,{Suspense,useMemo} from "react";
+import {useLoader} from "@react-three/fiber";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {Box3,Vector3} from "three";
 import {ThreeCanvas} from "@remotion/three";
 import {AbsoluteFill,interpolate,spring,useCurrentFrame} from "remotion";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -14,10 +17,50 @@ const SCENES=[
 ] as const;
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
 
+const MODEL_IDS:Record<string,string>={
+  apps:"Classic_Laptop",
+  search:"Camera_01",
+  toggle:"Vintage_Video_Camera",
+  chat:"Television_02",
+  gauge:"Vintage_Spacecraft_Instrument",
+  progress:"Portable_Cassette_Player",
+  cta:"Classic_Laptop"
+};
+
+const PolyHavenHero:React.FC<{kind:string;frame:number}>=({kind,frame})=>{
+  const id=MODEL_IDS[kind]||"Classic_Laptop";
+  const gltf=useLoader(GLTFLoader,`/assets/models/polyhaven/${id}/scene.gltf`);
+  const prepared=useMemo(()=>{
+    const object=gltf.scene.clone(true);
+    const bounds=new Box3().setFromObject(object);
+    const size=bounds.getSize(new Vector3());
+    const center=bounds.getCenter(new Vector3());
+    const scale=2.75/Math.max(size.x,size.y,size.z,0.001);
+    object.traverse((node:any)=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
+    return {object,scale,position:[-center.x*scale,-center.y*scale,-center.z*scale] as [number,number,number]};
+  },[gltf]);
+  const turn=Math.sin(frame/38)*.13;
+  const float=Math.sin(frame/19)*.055;
+  return <group position={[0,-.95+float,0]} rotation={[.08,turn,0]} scale={prepared.scale}>
+    <primitive object={prepared.object} position={prepared.position}/>
+  </group>;
+};
+
 const Material:React.FC<{color:string;metalness?:number;roughness?:number}>=({color,metalness=.28,roughness=.24})=>
   <meshPhysicalMaterial color={color} metalness={metalness} roughness={roughness} clearcoat={.85} clearcoatRoughness={.18}/>;
 
 const Hero:React.FC<{kind:string;accent:string;frame:number;duration:number}>=({kind,accent,frame,duration})=>{
+  const modelId=MODEL_IDS[kind];
+  if(modelId) return <>
+    <ambientLight intensity={.7}/>
+    <directionalLight position={[4,6,7]} intensity={2.2}/>
+    <pointLight position={[-4,1,4]} intensity={1.6} color="#b9dfff"/>
+    <pointLight position={[3,4,-3]} intensity={2.3} color={accent}/>
+    <group dispose={null} position={[0,0,0]} rotation={[0,interpolate(frame,[0,duration],[ -.22,.22],clamp),0]} scale={spring({frame:Math.max(0,frame-3),fps:30,config:{damping:16,stiffness:95}})}>
+      <Suspense fallback={null}><PolyHavenHero kind={kind} frame={frame}/></Suspense>
+    </group>
+  </>;
+
   const rounded=useMemo(()=>new RoundedBoxGeometry(1,1,.24,5,.12),[]);
   const enter=spring({frame:Math.max(0,frame-3),fps:30,config:{damping:16,stiffness:95}});
   const drift=interpolate(frame,[0,duration],[ -.24,.24],clamp);
