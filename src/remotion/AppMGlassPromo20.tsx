@@ -3,7 +3,7 @@ import {useLoader} from "@react-three/fiber";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {Box3,Vector3} from "three";
 import {ThreeCanvas} from "@remotion/three";
-import {AbsoluteFill,interpolate,spring,useCurrentFrame} from "remotion";
+import {AbsoluteFill,interpolate,spring,staticFile,useCurrentFrame} from "remotion";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 
 const SCENES=[
@@ -29,7 +29,7 @@ const MODEL_IDS:Record<string,string>={
 
 const PolyHavenHero:React.FC<{kind:string;frame:number}>=({kind,frame})=>{
   const id=MODEL_IDS[kind]||"Classic_Laptop";
-  const gltf=useLoader(GLTFLoader,`/assets/models/polyhaven/${id}/scene.gltf`);
+  const gltf=useLoader(GLTFLoader,staticFile(`assets/models/polyhaven/${id}/scene.gltf`));
   const prepared=useMemo(()=>{
     const object=gltf.scene.clone(true);
     const bounds=new Box3().setFromObject(object);
