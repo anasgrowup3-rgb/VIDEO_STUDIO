@@ -18,13 +18,13 @@ const SCENES=[
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
 
 const MODEL_IDS:Record<string,string>={
-  apps:"Classic_Laptop",
+  apps:"classic_laptop",
   search:"Camera_01",
-  toggle:"Vintage_Video_Camera",
-  chat:"Television_02",
-  gauge:"Vintage_Spacecraft_Instrument",
-  progress:"Portable_Cassette_Player",
-  cta:"Classic_Laptop"
+  toggle:"vintage_video_camera",
+  chat:"television_02",
+  gauge:"vintage_spacecraft_instrument",
+  progress:"portable_cassette_player",
+  cta:"classic_laptop"
 };
 
 const PolyHavenHero:React.FC<{kind:string;frame:number}>=({kind,frame})=>{
