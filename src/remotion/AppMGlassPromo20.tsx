@@ -128,6 +128,7 @@ export const AppMGlassPromo20:React.FC=()=>{
     <div style={{position:"absolute",left:92,right:92,top:1510,display:"flex",alignItems:"center",gap:16,opacity:.88}}>
       <div style={{width:52,height:52,borderRadius:17,background:"linear-gradient(145deg,"+scene.accent+",#ffffff88)",boxShadow:"0 8px 24px "+scene.accent+"55"}}/>
       <span style={{fontSize:34,fontWeight:850,color:"#f4f8ff",letterSpacing:"-.02em"}}>@app_1m</span>
+      <span style={{position:"absolute",right:0,top:52,fontSize:14,fontWeight:600,letterSpacing:".08em",color:"#d8e6f3aa"}}>3D ASSETS · POLY HAVEN</span>
       <div style={{marginLeft:"auto",width:160,height:4,borderRadius:8,background:"#ffffff30",overflow:"hidden"}}><div style={{height:"100%",width:frame/599*100+"%",background:scene.accent}}/></div>
     </div>
   </AbsoluteFill>;
