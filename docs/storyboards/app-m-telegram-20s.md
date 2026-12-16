@@ -124,3 +124,5 @@ Audio generator implementation:
 - Word ticks are scheduled from exact title word indices at 3-frame intervals; each tick is 60ms, fixed-seed pitch offset ±2 semitones, base amplitude 0.126 (-18dBFS).
 - Hero entrances add a soft pop and 280ms low-level whoosh; transition peaks add a 420ms whoosh and 180ms low impact; toggle clicks are at frames 130, 142, 154; CTA riser begins at frame 450 and runs for about one second, with impact at frame 472 and button pop at frame 483.
 - Verify the generated final mix with ebur128/true-peak; the old -13.9 LUFS figure applies to the previous render only and must not be reused as the new render's measurement.
+
+Implementation note: the match-cut transition (frames 374–389) is a square hero-tile morph that rotates and expands to fill the frame; it is deliberately distinct from the final circular CTA-origin reveal (frames 464–479). The zoom-blur transition includes a two-frame white peak flash. The light-sweep transition uses offset red/blue fringe bands for a restrained chromatic split.
