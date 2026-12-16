@@ -21,7 +21,7 @@ const Headline: React.FC<{ text: string; start?: number; size?: number; color?: 
   const p = spring({ frame: Math.max(0, f - start), fps, config: { damping: 17, stiffness: 105, mass: 0.72 } });
   const y = interpolate(p, [0, 1], [78, 0]);
   const blur = interpolate(p, [0, 0.78, 1], [9, 1, 0]);
-  return <div style={{ color, fontSize: size, fontWeight: 900, letterSpacing: "-0.045em", lineHeight: 0.99, textAlign: align, whiteSpace: "pre-line", opacity: progress(f, start, start + 7), transform: "translateY(" + y + "px) scale(" + interpolate(p, [0, 1], [0.96, 1]) + ")", filter: "blur(" + blur + "px)", textShadow: color === palette.cyan || color === palette.lime ? "0 0 42px " + color + "55" : "0 10px 45px #0009" }}>{text}</div>;
+  return <div style={{ color, fontSize: size, fontWeight: 900, letterSpacing: "-0.045em", lineHeight: 0.99, textAlign: align, whiteSpace: "pre-line", opacity: progress(f, start, start + 7), transform: "translateY(" + y + "px) scale(" + interpolate(p, [0, 1], [0.96, 1]) + ")", filter: "blur(" + blur + "px)", textShadow: color === palette.cyan || color === palette.lime ? "0 0 42px " + color + "55" : "0 10px 45px #0009" }}>{text.replace(/\\\\n/g, "\\n")}</div>;
 };
 
 const SceneHeader: React.FC<{ label: string }> = ({ label }) => <div style={{ position: "absolute", top: 250, left: 92, right: 92, display: "flex", justifyContent: "space-between", color: "#8A9AA5", fontFamily: "monospace", fontSize: 18, letterSpacing: 4 }}><span>APP M</span><span>{label}</span></div>;
