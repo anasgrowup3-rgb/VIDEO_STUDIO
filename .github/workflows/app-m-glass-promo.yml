@@ -6,6 +6,7 @@ on:
     paths:
       - "src/remotion/AppMGlassPromo20.tsx"
       - "src/remotion/Root.tsx"
+      - "scripts/download-appm-polyhaven-models.mjs"
       - "scripts/finalize-app-m-glass-promo.mjs"
       - "scripts/qa-video.mjs"
       - "package.json"
@@ -39,6 +40,8 @@ jobs:
         run: npm run assets:copy-cc0-music
       - name: Download CC0 mechanical keyboard recording
         run: node scripts/download-appm-keyboard-sfx.mjs
+      - name: Download real CC0 Poly Haven glTF hero models
+        run: node scripts/download-appm-polyhaven-models.mjs
       - name: Stage A — render seven static frames
         run: |
           mkdir -p out/app-m-glass-scenes
