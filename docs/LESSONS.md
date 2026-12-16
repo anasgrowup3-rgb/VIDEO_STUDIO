@@ -21,3 +21,6 @@ Format: date | what went wrong -> what to do instead.
 - 2026-12 | A generic blur/fade transition vocabulary made all cuts feel interchangeable -> assign a named transition motif per cut (flip, fly-through, light sweep, match-cut, flash zoom, radial iris) and inspect all transition frames in a contact sheet.
 - 2026-12 | Word ticks were mixed too hot relative to the music bed -> synthesize caption ticks at approximately -18 dBFS and keep hero pops, switch clicks and transition impacts separately gain-staged before final loudnorm.
 - 2026-12 | A large floor-disc shadow read as a black slab behind a small 3D insert -> use a compact, low-opacity contact ellipse only; keep the 3D silhouette readable against the gradient environment.
+
+- 2026-12 | A fly-through transition expanded a near-black next-scene background to full frame and blackdetect flagged it as a blackout -> carry a bright center highlight/accent through the zoom and inspect peak frames, not only scene stills.
+- 2026-12 | A toggle hero built from a square app tile read as a button rather than a switch -> use a wide extruded rounded capsule with a separate glossy knob for a clear 3D toggle silhouette.

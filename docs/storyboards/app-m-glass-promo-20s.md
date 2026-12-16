@@ -22,7 +22,7 @@ All hero motion is a pure function of current frame and spring/interpolate; no p
 | Cut (frame) | Motif | Peak |
 |---:|---|---|
 | 44–59 | Perspective card flip on Y | Frame 52: low impact + short airy whoosh |
-| 104–119 | Fly-through / icon fills frame | Frame 112: low impact + short airy whoosh |
+| 104–119 | Fly-through / luminous icon fills frame; retain a bright center highlight so the peak is not a blackout | Frame 112: low impact + short airy whoosh |
 | 194–209 | Horizontal light sweep + slight chromatic color split | Frame 202: low impact + short airy whoosh |
 | 284–299 | Match-cut: rounded hero form morphs into next hero silhouette | Frame 292: low impact + short airy whoosh |
 | 374–389 | Zoom blur + two-frame white flash | Frame 382: low impact + short airy whoosh |
