@@ -46,6 +46,7 @@
     "render:real-footage-smoke": "tsx scripts/render-real-footage-smoke.ts",
     "render:first-cinematic-tiktok": "remotion render src/index.ts FirstCinematicTikTok out/first-cinematic-tiktok.mp4 --codec=h264 --crf=18 --audio-codec=aac --pixel-format=yuv420p --concurrency=2",
     "render:appnest-promo": "tsx scripts/render-appnest-promo.ts",
+    "render:vliyanie-promo": "tsx scripts/render-vliyanie-promo.ts",
     "test:scene-plan-e2e": "tsx scripts/test-scene-plan-e2e.ts",
     "test:manual-upload-e2e": "tsx scripts/test-manual-upload-e2e.ts"
   },
