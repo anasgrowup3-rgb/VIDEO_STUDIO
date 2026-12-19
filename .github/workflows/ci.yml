@@ -51,6 +51,23 @@ jobs:
       - run: npm run assets:audit
       - run: npm run assets:copy-cc0-audio
       - run: npm run assets:copy-cc0-music
+      - name: Render Vliyanie 15-second Telegram mini-app advertisement
+        run: npm run render:vliyanie-promo
+        env:
+          PIPER_PYTHON: /tmp/piper-venv/bin/python
+          PIPER_MODEL_PATH: /tmp/appnest-piper/ru_RU-denis-medium.onnx
+          PIPER_MODEL_CARD: /tmp/appnest-piper/MODEL_CARD
+      - name: Upload Vliyanie MP4 and quality-control proof
+        uses: actions/upload-artifact@v7
+        with:
+          name: vliyanie-15s-remotion-mp4
+          path: |
+            out/vliyanie-15s.mp4
+            out/vliyanie-contact-sheet.png
+            out/vliyanie-15s.ffprobe.json
+            out/vliyanie-15s-report.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Render APPNEST 30-second promotional video
         run: npm run render:appnest-promo
         env:
