@@ -46,11 +46,11 @@ await save("vliyanie-whoosh.wav",0.55,(t,sampleIndex)=> {
 await save("vliyanie-music.wav",20.1,(t)=> {
   const beat=60/104, bar=beat*4;
   const kickPhase=t%beat, kick=Math.sin(2*Math.PI*54*kickPhase)*Math.exp(-kickPhase*18);
-  const bass=Math.sin(2*Math.PI*55*t)*.12 + Math.sin(2*Math.PI*82.4*t)*.06;
+  const bass=Math.sin(2*Math.PI*110*t)*.035 + Math.sin(2*Math.PI*164.81*t)*.018;
   const pulse=(Math.sin(2*Math.PI*220*t)+Math.sin(2*Math.PI*277.18*t)*.55+Math.sin(2*Math.PI*329.63*t)*.35)*.025;
   const pad=(Math.sin(2*Math.PI*110*t)+Math.sin(2*Math.PI*164.81*t)*.5)*.035;
   const beatClick=Math.exp(-(((kickPhase-.015)/.012)**2))*.045;
   const fade=Math.min(1,t/.6,(20.1-t)/1.2);
-  return (kick*.11+bass+pulse+pad+beatClick)*Math.max(0,fade);
+  return (kick*.04+bass+pulse+pad+beatClick)*Math.max(0,fade);
 });
 console.log("Generated campaign audio assets in public/assets/vliyanie");
