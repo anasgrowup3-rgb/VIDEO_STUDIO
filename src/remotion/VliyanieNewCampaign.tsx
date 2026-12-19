@@ -121,12 +121,12 @@ const WordSets = {
 export const VliyanieNewCampaign: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const s1 = frame < 75;
-  const s2 = frame >= 75 && frame < 150;
-  const s3 = frame >= 150 && frame < 270;
-  const s4 = frame >= 270 && frame < 390;
-  const s5 = frame >= 390;
-  const local = s1?frame:s2?frame-75:s3?frame-150:s4?frame-270:frame-390;
+  const s1 = frame < 90;
+  const s2 = frame >= 90 && frame < 180;
+  const s3 = frame >= 180 && frame < 300;
+  const s4 = frame >= 300 && frame < 420;
+  const s5 = frame >= 420;
+  const local = s1?frame:s2?frame-90:s3?frame-180:s4?frame-300:frame-420;
   const words = s1?WordSets.hook:s2?WordSets.terms:s3?WordSets.learn:s4?WordSets.duel:WordSets.cta;
   const headline = s1 ? "ТЫ ЭТО ЗАМЕЧАЕШЬ?" : s2 ? "ДАВЛЕНИЕ. ЧУВСТВО ВИНЫ. МАНИПУЛЯЦИЯ." : s3 ? "РАСПОЗНАВАЙ ПРИЁМЫ. ТРЕНИРУЙ ОТВЕТЫ." : s4 ? "ЗНАЙ СВОИ ГРАНИЦЫ. БРОСЬ ВЫЗОВ ДРУГУ." : "ОТВЕЧАЙ УВЕРЕННО.";
   const wordAudio = words.map(w=>({...w,frame:(s1?0:s2?90:s3?180:s4?300:420)+w.frame}));
