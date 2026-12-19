@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p public/assets/vliyanie
           /tmp/piper-venv/bin/python -m piper_tts -m /tmp/vliyanie-piper/voice.onnx -f /tmp/voice.wav -- 'Ты это замечаешь? Давление. Чувство вины. Манипуляция. Распознавай приёмы и тренируй ответы. Знай свои границы и брось вызов другу. Отвечай уверенно. Начни тренировку в Telegram: Vliyani бот.'
-          ffmpeg -hide_banner -y -i /tmp/voice.wav -af 'atempo=1.08,highpass=f=80,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
+          ffmpeg -hide_banner -y -i /tmp/voice.wav -af 'atempo=0.78,highpass=f=80,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
       - name: Build and test
         run: npm run build && npm test
       - name: Render, normalize and run QA
