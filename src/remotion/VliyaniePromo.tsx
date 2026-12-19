@@ -248,7 +248,7 @@ const SoundDesign: React.FC = () => {
     <>
       <Sequence from={0} durationInFrames={450}><Audio src={staticFile("assets/music/cc0/battle-loop.ogg")} volume={0.22} loop /></Sequence>
       {cues.map((cue, i) => <Sequence key={i} from={cue.at}><Audio src={staticFile(cue.src)} volume={cue.volume} /></Sequence>)}
-      {["Тебя торопят?", "Давят на чувство вины?", "Заставляют сомневаться?", "Замечай манипуляции.", "Тренируйся. Отвечай.", "Влияние. Ищи в Telegram."].map((_, i) => (
+      {["Тебя торопят?", "Давят на чувство вины?", "Заставляют сомневаться?", "Замечай манипуляции.", "Тренируйся. Отвечай.", "Влияние!"].map((_, i) => (
         <Sequence key={i} from={[0, 75, 165, 255, 330, 390][i]}>
           <Audio src={staticFile("uploads/vliyanie-voice-" + (i + 1) + ".wav")} volume={1} />
         </Sequence>
