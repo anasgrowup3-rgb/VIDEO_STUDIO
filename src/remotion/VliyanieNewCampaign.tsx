@@ -54,7 +54,7 @@ const MessageCard: React.FC<{ frame:number }> = ({ frame }) => {
 const Phone: React.FC<{ frame:number; compact?:boolean }> = ({ frame, compact=false }) => {
   const { fps } = useVideoConfig();
   const p = spring({ frame, fps, config:{ damping:16, stiffness:82 }});
-  return <div style={{ position:"absolute", top:compact?0:490, left:"50%", width:compact?520:610, height:compact?850:1060, marginLeft:compact?-260:-305, borderRadius:76, padding:15, background:"linear-gradient(135deg,#FFFFFF,#9DA9BB 28%,#283447 65%,#E6EBF3)", boxShadow:"0 60px 130px #10182735, inset 0 0 0 2px #FFFFFF", transform:`translateY(${(1-p)*120}px) rotateY(-7deg) rotateZ(-1deg)`, opacity:p }}>
+  return <div style={{ position:"absolute", top:compact?0:490, left:"50%", width:compact?520:610, height:compact?850:1060, marginLeft:compact?-260:-305, borderRadius:76, padding:15, background:"linear-gradient(135deg,#FFFFFF,#9DA9BB 28%,#283447 65%,#E6EBF3)", boxShadow:"0 60px 130px #10182735, inset 0 0 0 2px #FFFFFF", transform:`translateY(${(1-p)*120 + Math.sin(frame/14)*12}px) rotateY(${-7 + Math.sin(frame/22)*2}deg) rotateZ(${-1 + Math.sin(frame/32)*0.6}deg)`, opacity:p }}>
     <div style={{position:"absolute",inset:14,borderRadius:63,background:"#F8FAFD",overflow:"hidden",border:"1px solid #FFFFFF"}}>
       <div style={{height:44,display:"flex",justifyContent:"center",alignItems:"center"}}><div style={{width:110,height:22,borderRadius:20,background:"#141B27"}}/></div>
       <div style={{padding:"32px 30px"}}>
