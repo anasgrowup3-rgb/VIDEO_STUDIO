@@ -1,0 +1,110 @@
+import React from "react";
+import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+
+const W = 1080;
+const ink = "#111827";
+const blue = "#2368F5";
+const muted = "#687386";
+
+type Word = { text: string; frame: number };
+const WordReveal: React.FC<{ words: Word[]; size?: number; align?: "left" | "center"; color?: string; accentWords?: string[] }> = ({ words, size = 76, align = "center", color = ink, accentWords = [] }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", gap: "0.12em 0.2em", lineHeight: 1.04, textAlign: align, maxWidth: 930 }}>
+    {words.map((word, i) => {
+      const local = frame - word.frame;
+      const p = spring({ frame: Math.max(0, local), fps, config: { damping: 17, stiffness: 210, mass: 0.65 } });
+      const opacity = interpolate(local, [-2, 0, 5], [0, 0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const blur = interpolate(local, [0, 7], [13, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      return <span key={i} style={{ display: "inline-block", opacity, filter: `blur(${blur}px)`, transform: `translateY(${(1-p)*28}px) scale(${0.94+p*0.06})`, color: accentWords.includes(word.text.replace(/[?!.,:]/g,"").toLowerCase()) ? blue : color, fontSize: size, fontWeight: 760, letterSpacing: "-0.065em", whiteSpace: "pre" }}>{word.text}</span>;
+    })}
+  </div>;
+};
+
+const WordSound: React.FC<{ words: Word[] }> = ({ words }) => <>{words.map((w,i) => <Sequence key={i} from={w.frame} durationInFrames={12}><Audio src={staticFile("vliyanie-key.wav")} volume={0.42}/></Sequence>)}</>;
+
+const Backdrop: React.FC<{ children: React.ReactNode; dark?: boolean; tint?: string }> = ({ children, dark = false, tint = "#EAF0FA" }) => (
+  <AbsoluteFill style={{ overflow: "hidden", background: dark ? "radial-gradient(ellipse at 50% 42%, #26334A 0%, #101827 54%, #080D16 100%)" : `radial-gradient(ellipse at 50% 20%, #FFFFFF 0%, ${tint} 58%, #DCE5F2 100%)`, fontFamily: "Inter, Arial, sans-serif" }}>
+    <div style={{ position:"absolute", inset:0, opacity:.22, backgroundImage:"linear-gradient(120deg, transparent 0 48%, #ffffff 49%, transparent 50%), radial-gradient(circle at 80% 70%, #ffffff 0 1px, transparent 2px)", backgroundSize:"100% 100%, 22px 22px" }} />
+    {children}
+  </AbsoluteFill>
+);
+
+const Pill: React.FC<{ children: React.ReactNode; blueTone?: boolean }> = ({ children, blueTone }) => <div style={{ display:"inline-flex", alignItems:"center", padding:"14px 22px", borderRadius:100, background:blueTone?"#E8EFFF":"#FFFFFFB8", border:"1px solid #D6DEEA", color:blueTone?blue:"#4C586B", fontSize:22, fontWeight:650, letterSpacing:"-.02em", boxShadow:"0 8px 30px #18243B0C" }}>{children}</div>;
+
+const MessageCard: React.FC<{ frame:number }> = ({ frame }) => {
+  const { fps } = useVideoConfig();
+  const p = spring({ frame, fps, config:{ damping:18, stiffness:90 }});
+  return <div style={{ position:"absolute", left:92, right:92, top:690, borderRadius:34, padding:"34px 34px 38px", background:"#FFFFFF", border:"1px solid #DCE3ED", boxShadow:"0 38px 100px #25365320", transform:`perspective(1200px) rotateX(${(1-p)*9}deg) translateY(${(1-p)*75}px)`, opacity:p }}>
+    <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:28}}>
+      <div style={{width:48,height:48,borderRadius:16,background:"#FDE9E7",display:"grid",placeItems:"center",color:"#D94D42",fontSize:26,fontWeight:800}}>!</div>
+      <div><div style={{fontSize:23,fontWeight:750,color:ink}}>Сообщение</div><div style={{fontSize:17,color:muted,marginTop:3}}>Пример давления</div></div>
+      <div style={{marginLeft:"auto",fontSize:18,color:"#9AA4B3"}}>СЕЙЧАС</div>
+    </div>
+    <div style={{padding:"26px 28px",borderRadius:24,background:"#F4F6F9",fontSize:35,lineHeight:1.28,fontWeight:650,color:"#293346"}}>«Если ты действительно меня ценишь, ты должен согласиться»</div>
+    <div style={{display:"flex",gap:12,marginTop:24,flexWrap:"wrap"}}><Pill>Чувство вины</Pill><Pill blueTone>Скрытое давление</Pill></div>
+  </div>;
+};
+
+const Phone: React.FC<{ frame:number }> = ({ frame }) => {
+  const { fps } = useVideoConfig();
+  const p = spring({ frame, fps, config:{ damping:16, stiffness:82 }});
+  return <div style={{ position:"absolute", top:490, left:"50%", width:610, height:1060, marginLeft:-305, borderRadius:76, padding:15, background:"linear-gradient(135deg,#FFFFFF,#9DA9BB 28%,#283447 65%,#E6EBF3)", boxShadow:"0 60px 130px #10182735, inset 0 0 0 2px #FFFFFF", transform:`translateY(${(1-p)*120}px) rotateY(-7deg) rotateZ(-1deg)`, opacity:p }}>
+    <div style={{position:"absolute",inset:14,borderRadius:63,background:"#F8FAFD",overflow:"hidden",border:"1px solid #FFFFFF"}}>
+      <div style={{height:44,display:"flex",justifyContent:"center",alignItems:"center"}}><div style={{width:110,height:22,borderRadius:20,background:"#141B27"}}/></div>
+      <div style={{padding:"32px 30px"}}>
+        <div style={{display:"flex",alignItems:"center",gap:14}}>
+          <div style={{width:60,height:60,borderRadius:20,background:"linear-gradient(145deg,#3C83FF,#1651D8)",display:"grid",placeItems:"center",color:"white",fontSize:31,fontWeight:800}}>В</div>
+          <div><div style={{fontSize:31,fontWeight:800,color:ink}}>Влияние</div><div style={{fontSize:18,color:"#7B8799",marginTop:4}}>Тренировка уверенного ответа</div></div>
+        </div>
+        <div style={{marginTop:36,padding:24,borderRadius:25,background:"#FFFFFF",border:"1px solid #E1E7F0",boxShadow:"0 10px 30px #2639540B"}}>
+          <div style={{fontSize:17,color:blue,fontWeight:750,letterSpacing:2}}>СИТУАЦИЯ 01</div>
+          <div style={{fontSize:27,lineHeight:1.22,fontWeight:740,color:"#202B3D",marginTop:16}}>«Ты обязан это сделать, иначе ты меня подводишь»</div>
+          <div style={{marginTop:22,height:1,background:"#E8EDF4"}}/>
+          <div style={{fontSize:18,color:"#748197",marginTop:18}}>Как ответишь?</div>
+          {["Спокойно обозначу границу","Попробую оправдаться"].map((s,i)=><div key={s} style={{marginTop:12,padding:"17px 16px",borderRadius:16,background:i===0?"#EAF1FF":"#F3F5F8",border:i===0?"2px solid #7FA6FF":"1px solid #E1E6EF",fontSize:19,fontWeight:650,color:i===0?blue:"#536176"}}>{s}</div>)}
+        </div>
+        <div style={{display:"flex",gap:12,marginTop:24}}>
+          <div style={{flex:1,padding:18,borderRadius:18,background:"#EAF1FF",color:blue,fontWeight:750,fontSize:19,textAlign:"center"}}>Тренировка</div>
+          <div style={{flex:1,padding:18,borderRadius:18,background:"#EEF1F6",color:"#536176",fontWeight:750,fontSize:19,textAlign:"center"}}>Дуэль</div>
+        </div>
+      </div>
+    </div>
+  </div>;
+};
+
+const SceneLabel: React.FC<{ text:string; dark?:boolean }> = ({text,dark}) => <div style={{position:"absolute",top:110,left:80,right:80,textAlign:"center",fontSize:19,fontWeight:750,letterSpacing:5,color:dark?"#AFC5F4":"#718099"}}>{text}</div>;
+
+const WordSets = {
+  hook: [{text:"ТЫ",frame:10},{text:"ЭТО",frame:17},{text:"ЗАМЕЧАЕШЬ?",frame:25}],
+  terms: [{text:"ДАВЛЕНИЕ.",frame:4},{text:"ЧУВСТВО",frame:20},{text:"ВИНЫ.",frame:29},{text:"МАНИПУЛЯЦИЯ.",frame:43}],
+  learn: [{text:"РАСПОЗНАВАЙ",frame:8},{text:"ПРИЁМЫ.",frame:22},{text:"ТРЕНИРУЙ",frame:43},{text:"ОТВЕТЫ.",frame:56}],
+  duel: [{text:"ЗНАЙ",frame:7},{text:"СВОИ",frame:16},{text:"ГРАНИЦЫ.",frame:25},{text:"БРОСЬ",frame:53},{text:"ВЫЗОВ",frame:63},{text:"ДРУГУ.",frame:73}],
+  cta: [{text:"ОТВЕЧАЙ",frame:10},{text:"УВЕРЕННО.",frame:23}]
+};
+
+export const VliyanieNewCampaign: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s1 = frame < 75;
+  const s2 = frame >= 75 && frame < 150;
+  const s3 = frame >= 150 && frame < 270;
+  const s4 = frame >= 270 && frame < 390;
+  const s5 = frame >= 390;
+  const local = s1?frame:s2?frame-75:s3?frame-150:s4?frame-270:frame-390;
+  const words = s1?WordSets.hook:s2?WordSets.terms:s3?WordSets.learn:s4?WordSets.duel:WordSets.cta;
+  const headline = s1 ? "ТЫ ЭТО ЗАМЕЧАЕШЬ?" : s2 ? "ДАВЛЕНИЕ. ЧУВСТВО ВИНЫ. МАНИПУЛЯЦИЯ." : s3 ? "РАСПОЗНАВАЙ ПРИЁМЫ. ТРЕНИРУЙ ОТВЕТЫ." : s4 ? "ЗНАЙ СВОИ ГРАНИЦЫ. БРОСЬ ВЫЗОВ ДРУГУ." : "ОТВЕЧАЙ УВЕРЕННО.";
+  const wordAudio = words.map(w=>({...w,frame:(s1?0:s2?75:s3?150:s4?270:390)+w.frame}));
+  const enter = spring({frame:Math.max(0,local),fps,config:{damping:18,stiffness:100}});
+  return <AbsoluteFill style={{background:"#F0F4FA",fontFamily:"Inter,Arial,sans-serif",overflow:"hidden"}}>
+    <Audio src={staticFile("vliyanie-voice.wav")} volume={1}/>
+    <Audio src={staticFile("vliyanie-music.wav")} volume={0.18}/>
+    <WordSound words={wordAudio}/>
+    {s1 && <Sequence from={0} durationInFrames={75}><Backdrop tint="#F4F6FA"><SceneLabel text="ПСИХОЛОГИЯ ОБЩЕНИЯ"/><div style={{position:"absolute",top:260,left:80,right:80,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.hook} size={86} accentWords={["ЗАМЕЧАЕШЬ?"]}/></div><MessageCard frame={local}/><div style={{position:"absolute",bottom:130,left:0,right:0,textAlign:"center",fontSize:22,color:"#7B8798",letterSpacing:2}}>НЕ ВСЁ ТАК ПРОСТО, КАК ЗВУЧИТ</div></Backdrop></Sequence>}
+    {s2 && <Sequence from={75} durationInFrames={75}><Backdrop tint="#EDF2FA"><SceneLabel text="РАСПОЗНАЙ СИГНАЛ"/><div style={{position:"absolute",top:300,left:90,right:90,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.terms} size={61} accentWords={["МАНИПУЛЯЦИЯ."]}/></div><div style={{position:"absolute",top:760,left:100,right:100,display:"flex",gap:18,justifyContent:"center",flexWrap:"wrap"}}><Pill>Давление</Pill><Pill>Вина</Pill><Pill blueTone>Скрытый приём</Pill></div><div style={{position:"absolute",bottom:240,left:100,right:100,height:210,borderRadius:32,background:"#FFFFFF",boxShadow:"0 25px 70px #23334D18",display:"flex",alignItems:"center",justifyContent:"center",fontSize:34,fontWeight:700,color:"#273348",textAlign:"center",padding:30}}>Пойми, что происходит<br/>в разговоре</div></Backdrop></Sequence>}
+    {s3 && <Sequence from={150} durationInFrames={120}><Backdrop tint="#E9EFF8"><SceneLabel text="ПРАКТИКА ВМЕСТО ТЕОРИИ"/><div style={{position:"absolute",top:250,left:70,right:70,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.learn} size={66} accentWords={["ОТВЕТЫ."]}/></div><Phone frame={local}/></Backdrop></Sequence>}
+    {s4 && <Sequence from={270} durationInFrames={120}><Backdrop tint="#EEF2F8"><SceneLabel text="ТРЕНИРУЙСЯ И ПРОВЕРЯЙ СЕБЯ"/><div style={{position:"absolute",top:250,left:70,right:70,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.duel} size={64} accentWords={["ГРАНИЦЫ.","ДРУГУ."]}/></div><div style={{position:"absolute",top:700,left:90,right:90,display:"flex",gap:20,alignItems:"stretch"}}><div style={{flex:1,height:420,borderRadius:34,background:"linear-gradient(145deg,#FFFFFF,#E7EDF7)",boxShadow:"0 28px 70px #1A2C4718",padding:28,display:"flex",flexDirection:"column",justifyContent:"space-between"}}><div style={{fontSize:19,color:blue,fontWeight:800,letterSpacing:2}}>01 / СЛОВАРЬ</div><div style={{fontSize:37,fontWeight:800,color:ink,lineHeight:1.1}}>Тактики<br/>и границы</div><div style={{fontSize:20,color:muted}}>Разбирай приёмы общения</div></div><div style={{flex:1,height:420,borderRadius:34,background:"linear-gradient(145deg,#17243A,#0C1422)",boxShadow:"0 28px 70px #1A2C4730",padding:28,display:"flex",flexDirection:"column",justifyContent:"space-between"}}><div style={{fontSize:19,color:"#AFC5F4",fontWeight:800,letterSpacing:2}}>02 / ДУЭЛЬ</div><div style={{fontSize:37,fontWeight:800,color:"#FFFFFF",lineHeight:1.1}}>Проверь<br/>себя</div><div style={{fontSize:20,color:"#A8B5C9"}}>Сразись с другом</div></div></div></Backdrop></Sequence>}
+    {s5 && <Sequence from={390} durationInFrames={210}><Backdrop dark><SceneLabel text="ВЛИЯНИЕ • ТРЕНАЖЁР УВЕРЕННОГО ОБЩЕНИЯ" dark/><div style={{position:"absolute",top:260,left:80,right:80,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.cta} size={88} color="#FFFFFF" accentWords={["УВЕРЕННО."]}/></div><div style={{position:"absolute",top:540,left:100,right:100,display:"flex",justifyContent:"center"}}><Phone frame={Math.max(0,local-12)}/></div><div style={{position:"absolute",bottom:190,left:90,right:90,borderRadius:30,padding:"28px 32px",background:"#FFFFFF",boxShadow:"0 24px 80px #0005",textAlign:"center"}}><div style={{fontSize:22,color:"#7B8798",fontWeight:750,letterSpacing:3}}>НАЧНИ ТРЕНИРОВКУ В TELEGRAM</div><div style={{fontSize:42,fontWeight:850,color:blue,marginTop:14}}>@Vliyani_bot</div><div style={{height:1,background:"#E7ECF3",margin:"22px 0"}}/><div style={{fontSize:19,color:"#718096",fontWeight:650}}>КАНАЛ ПРОЕКТА</div><div style={{fontSize:34,fontWeight:800,color:ink,marginTop:7}}>@app_1m</div></div><div style={{position:"absolute",bottom:100,left:0,right:0,textAlign:"center",fontSize:20,color:"#B9C6D9",letterSpacing:3}}>ЗАМЕЧАЙ ПРИЁМЫ • ОТВЕЧАЙ УВЕРЕННО</div></Backdrop></Sequence>}
+    <Sequence from={0} durationInFrames={600}><Audio src={staticFile("vliyanie-impact.wav")} startFrom={0} volume={0.2}/></Sequence>
+  </AbsoluteFill>;
+};
