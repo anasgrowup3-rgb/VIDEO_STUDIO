@@ -10,7 +10,7 @@ type Word = { text: string; frame: number };
 const WordReveal: React.FC<{ words: Word[]; size?: number; align?: "left" | "center"; color?: string; accentWords?: string[] }> = ({ words, size = 76, align = "center", color = ink, accentWords = [] }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  return <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", gap: "0.14em 0.42em", lineHeight: 1.04, textAlign: align, maxWidth: 930 }}>
+  return <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", columnGap: size * 0.34, rowGap: size * 0.14, lineHeight: 1.04, textAlign: align, maxWidth: 930 }}>
     {words.map((word, i) => {
       const local = frame - word.frame;
       const p = spring({ frame: Math.max(0, local), fps, config: { damping: 17, stiffness: 210, mass: 0.65 } });
