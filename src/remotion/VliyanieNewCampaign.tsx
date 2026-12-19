@@ -23,12 +23,17 @@ const WordReveal: React.FC<{ words: Word[]; size?: number; align?: "left" | "cen
 
 const WordSound: React.FC<{ words: Word[] }> = ({ words }) => <>{words.map((w,i) => <Sequence key={i} from={w.frame} durationInFrames={12}><Audio src={staticFile("assets/vliyanie/vliyanie-key.wav")} volume={0.42}/></Sequence>)}</>;
 
-const Backdrop: React.FC<{ children: React.ReactNode; dark?: boolean; tint?: string }> = ({ children, dark = false, tint = "#EAF0FA" }) => (
-  <AbsoluteFill style={{ overflow: "hidden", background: dark ? "radial-gradient(ellipse at 50% 42%, #26334A 0%, #101827 54%, #080D16 100%)" : `radial-gradient(ellipse at 50% 20%, #FFFFFF 0%, ${tint} 58%, #DCE5F2 100%)`, fontFamily: "Inter, Arial, sans-serif" }}>
-    <div style={{ position:"absolute", inset:0, opacity:.22, backgroundImage:"linear-gradient(120deg, transparent 0 48%, #ffffff 49%, transparent 50%), radial-gradient(circle at 80% 70%, #ffffff 0 1px, transparent 2px)", backgroundSize:"100% 100%, 22px 22px" }} />
+const Backdrop: React.FC<{ children: React.ReactNode; dark?: boolean; tint?: string }> = ({ children, dark = false, tint = "#EAF0FA" }) => {
+  const frame = useCurrentFrame();
+  const drift = Math.sin(frame / 48) * 34;
+  return <AbsoluteFill style={{ overflow: "hidden", background: dark ? "radial-gradient(ellipse at 50% 42%, #26334A 0%, #101827 54%, #080D16 100%)" : `radial-gradient(ellipse at 50% 20%, #FFFFFF 0%, ${tint} 58%, #DCE5F2 100%)`, fontFamily: "Inter, Arial, sans-serif" }}>
+    <div style={{ position:"absolute", width:760, height:760, borderRadius:"50%", top:-300, left:-260+drift, background:dark?"radial-gradient(circle,#527BCB30 0%,#527BCB00 70%)":"radial-gradient(circle,#FFFFFFD9 0%,#FFFFFF00 70%)", filter:"blur(10px)" }} />
+    <div style={{ position:"absolute", width:680, height:680, borderRadius:"50%", right:-310-drift, bottom:-260, background:dark?"radial-gradient(circle,#4777C930 0%,#4777C900 70%)":"radial-gradient(circle,#9DBBEB35 0%,#9DBBEB00 70%)", filter:"blur(14px)" }} />
+    <div style={{ position:"absolute", inset:0, opacity:dark?.12:.18, backgroundImage:"linear-gradient(120deg, transparent 0 48%, #ffffff 49%, transparent 50%), radial-gradient(circle at 80% 70%, #ffffff 0 1px, transparent 2px)", backgroundSize:"100% 100%, 22px 22px" }} />
+    <div style={{ position:"absolute", inset:0, background:"linear-gradient(180deg,#FFFFFF10 0%,transparent 34%,#17243A08 100%)", pointerEvents:"none" }} />
     {children}
-  </AbsoluteFill>
-);
+  </AbsoluteFill>;
+};
 
 const Pill: React.FC<{ children: React.ReactNode; blueTone?: boolean }> = ({ children, blueTone }) => <div style={{ display:"inline-flex", alignItems:"center", padding:"14px 22px", borderRadius:100, background:blueTone?"#E8EFFF":"#FFFFFFB8", border:"1px solid #D6DEEA", color:blueTone?blue:"#4C586B", fontSize:22, fontWeight:650, letterSpacing:"-.02em", boxShadow:"0 8px 30px #18243B0C" }}>{children}</div>;
 
@@ -73,6 +78,36 @@ const Phone: React.FC<{ frame:number }> = ({ frame }) => {
   </div>;
 };
 
+
+const SignalPanel: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = spring({ frame, fps, config:{ damping:17, stiffness:85, mass:.8 } });
+  const rotate = interpolate(frame,[0,75],[-7,0],{extrapolateRight:"clamp"});
+  return <div style={{position:"absolute",top:650,left:72,right:72,height:430,borderRadius:42,padding:34,background:"linear-gradient(145deg,#FFFFFFF2,#EAF0F8E8)",border:"1px solid #FFFFFF",boxShadow:"0 55px 130px #24365325, inset 0 1px 0 #FFFFFF",transform:`perspective(1400px) rotateX(${rotate}deg) translateY(${(1-p)*90}px) scale(${.94+p*.06})`,opacity:p}}>
+    <div style={{display:"flex",alignItems:"center",gap:16}}>
+      <div style={{width:64,height:64,borderRadius:22,background:"linear-gradient(145deg,#377DFF,#1453D7)",boxShadow:"0 12px 28px #2368F54A",display:"grid",placeItems:"center",color:"#FFFFFF",fontSize:34,fontWeight:850}}>!</div>
+      <div style={{flex:1,height:14,borderRadius:20,background:"linear-gradient(90deg,#D9E2F0,#EEF2F8)",overflow:"hidden"}}><div style={{width:"68%",height:"100%",borderRadius:20,background:"linear-gradient(90deg,#5A91FF,#2368F5)"}}/></div>
+      <div style={{width:14,height:14,borderRadius:20,background:"#2368F5",boxShadow:"0 0 0 9px #2368F51A"}}/>
+    </div>
+    <div style={{display:"flex",gap:14,marginTop:42,justifyContent:"center",flexWrap:"wrap"}}>
+      <Pill>Давление</Pill><Pill>Вина</Pill><Pill blueTone>Скрытый приём</Pill>
+    </div>
+    <div style={{marginTop:42,display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:14,alignItems:"end"}}>
+      {[150,220,180].map((h,i)=><div key={i} style={{height:h,borderRadius:"18px 18px 8px 8px",background:i===1?"linear-gradient(180deg,#5B91FF,#2368F5)":"linear-gradient(180deg,#DCE6F5,#B9C9E1)",boxShadow:i===1?"0 18px 34px #2368F530":"none",transform:`translateY(${Math.sin((frame+i*8)/12)*4}px)`}}/>)}
+    </div>
+  </div>;
+};
+
+const SceneTransition: React.FC<{ kind:number }> = ({ kind }) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame,[0,8,19],[0,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  if (kind===0) return <AbsoluteFill style={{background:"radial-gradient(circle at 50% 50%,#FFFFFF 0%,#FFFFFFCC 18%,#FFFFFF00 68%)",transform:`scale(${.45+p*1.6})`,opacity:1-p*.92,pointerEvents:"none"}}/>;
+  if (kind===1) return <AbsoluteFill style={{background:"linear-gradient(105deg,transparent 0 35%,#FFFFFFE8 48%,#8FB5FFCC 52%,transparent 66%)",transform:`translateX(${(1-p)*1250}px)`,opacity:Math.sin(p*Math.PI),pointerEvents:"none"}}/>;
+  if (kind===2) return <AbsoluteFill style={{background:"linear-gradient(115deg,transparent 0 42%,#2368F5CC 49%,#FFFFFF 50%,#2368F500 58%)",transform:`translateX(${(1-p)*-1150}px)`,opacity:Math.sin(p*Math.PI),pointerEvents:"none"}}/>;
+  return <AbsoluteFill style={{background:"radial-gradient(circle at 50% 50%,#FFFFFF00 0%,#080D16CC 62%,#080D16 100%)",transform:`scale(${1.3-p*.3})`,opacity:Math.sin(p*Math.PI)*.9,pointerEvents:"none"}}/>;
+};
+
 const SceneLabel: React.FC<{ text:string; dark?:boolean }> = ({text,dark}) => <div style={{position:"absolute",top:110,left:80,right:80,textAlign:"center",fontSize:19,fontWeight:750,letterSpacing:5,color:dark?"#AFC5F4":"#718099"}}>{text}</div>;
 
 const WordSets = {
@@ -101,11 +136,11 @@ export const VliyanieNewCampaign: React.FC = () => {
     <Audio src={staticFile("assets/vliyanie/vliyanie-music.wav")} volume={0.18}/>
     <WordSound words={wordAudio}/>
     {s1 && <Sequence from={0} durationInFrames={75}><Backdrop tint="#F4F6FA"><SceneLabel text="ПСИХОЛОГИЯ ОБЩЕНИЯ"/><div style={{position:"absolute",top:260,left:80,right:80,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.hook} size={86} accentWords={["ЗАМЕЧАЕШЬ?"]}/></div><MessageCard frame={local}/><div style={{position:"absolute",bottom:130,left:0,right:0,textAlign:"center",fontSize:22,color:"#7B8798",letterSpacing:2}}>НЕ ВСЁ ТАК ПРОСТО, КАК ЗВУЧИТ</div></Backdrop></Sequence>}
-    {s2 && <Sequence from={75} durationInFrames={75}><Backdrop tint="#EDF2FA"><SceneLabel text="РАСПОЗНАЙ СИГНАЛ"/><div style={{position:"absolute",top:300,left:90,right:90,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.terms} size={61} accentWords={["МАНИПУЛЯЦИЯ."]}/></div><div style={{position:"absolute",top:760,left:100,right:100,display:"flex",gap:18,justifyContent:"center",flexWrap:"wrap"}}><Pill>Давление</Pill><Pill>Вина</Pill><Pill blueTone>Скрытый приём</Pill></div><div style={{position:"absolute",bottom:240,left:100,right:100,height:210,borderRadius:32,background:"#FFFFFF",boxShadow:"0 25px 70px #23334D18",display:"flex",alignItems:"center",justifyContent:"center",fontSize:34,fontWeight:700,color:"#273348",textAlign:"center",padding:30}}>Пойми, что происходит<br/>в разговоре</div></Backdrop></Sequence>}
+    {s2 && <Sequence from={75} durationInFrames={75}><Backdrop tint="#EDF2FA"><SceneLabel text="РАСПОЗНАЙ СИГНАЛ"/><div style={{position:"absolute",top:300,left:90,right:90,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.terms} size={61} accentWords={["МАНИПУЛЯЦИЯ."]}/></div><SignalPanel/><div style={{position:"absolute",bottom:190,left:100,right:100,height:190,borderRadius:34,background:"linear-gradient(145deg,#FFFFFF,#F5F8FC)",border:"1px solid #FFFFFF",boxShadow:"0 30px 85px #23334D20",display:"flex",alignItems:"center",justifyContent:"center",fontSize:36,fontWeight:760,color:"#273348",textAlign:"center",padding:30,transform:"perspective(1000px) rotateX(2deg)"}}>Пойми, что происходит<br/>в разговоре</div></Backdrop></Sequence>}
     {s3 && <Sequence from={150} durationInFrames={120}><Backdrop tint="#E9EFF8"><SceneLabel text="ПРАКТИКА ВМЕСТО ТЕОРИИ"/><div style={{position:"absolute",top:250,left:70,right:70,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.learn} size={66} accentWords={["ОТВЕТЫ."]}/></div><Phone frame={local}/></Backdrop></Sequence>}
-    {s4 && <Sequence from={270} durationInFrames={120}><Backdrop tint="#EEF2F8"><SceneLabel text="ТРЕНИРУЙСЯ И ПРОВЕРЯЙ СЕБЯ"/><div style={{position:"absolute",top:250,left:70,right:70,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.duel} size={64} accentWords={["ГРАНИЦЫ.","ДРУГУ."]}/></div><div style={{position:"absolute",top:700,left:90,right:90,display:"flex",gap:20,alignItems:"stretch"}}><div style={{flex:1,height:420,borderRadius:34,background:"linear-gradient(145deg,#FFFFFF,#E7EDF7)",boxShadow:"0 28px 70px #1A2C4718",padding:28,display:"flex",flexDirection:"column",justifyContent:"space-between"}}><div style={{fontSize:19,color:blue,fontWeight:800,letterSpacing:2}}>01 / СЛОВАРЬ</div><div style={{fontSize:37,fontWeight:800,color:ink,lineHeight:1.1}}>Тактики<br/>и границы</div><div style={{fontSize:20,color:muted}}>Разбирай приёмы общения</div></div><div style={{flex:1,height:420,borderRadius:34,background:"linear-gradient(145deg,#17243A,#0C1422)",boxShadow:"0 28px 70px #1A2C4730",padding:28,display:"flex",flexDirection:"column",justifyContent:"space-between"}}><div style={{fontSize:19,color:"#AFC5F4",fontWeight:800,letterSpacing:2}}>02 / ДУЭЛЬ</div><div style={{fontSize:37,fontWeight:800,color:"#FFFFFF",lineHeight:1.1}}>Проверь<br/>себя</div><div style={{fontSize:20,color:"#A8B5C9"}}>Сразись с другом</div></div></div></Backdrop></Sequence>}
+    {s4 && <Sequence from={270} durationInFrames={120}><Backdrop tint="#EEF2F8"><SceneLabel text="ТРЕНИРУЙСЯ И ПРОВЕРЯЙ СЕБЯ"/><div style={{position:"absolute",top:250,left:70,right:70,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.duel} size={64} accentWords={["ГРАНИЦЫ.","ДРУГУ."]}/></div><div style={{position:"absolute",top:700,left:90,right:90,display:"flex",gap:20,alignItems:"stretch"}}><div style={{flex:1,height:420,borderRadius:34,background:"linear-gradient(145deg,#FFFFFF,#E7EDF7)",boxShadow:"0 28px 70px #1A2C4718",padding:28,display:"flex",flexDirection:"column",justifyContent:"space-between"}}><div style={{fontSize:19,color:blue,fontWeight:800,letterSpacing:2}}>01 / СЛОВАРЬ</div><div style={{width:112,height:112,borderRadius:32,background:"linear-gradient(145deg,#FFFFFF,#DCE8FB)",boxShadow:"0 18px 34px #2368F526,inset 0 2px 0 #FFFFFF",display:"grid",placeItems:"center",fontSize:58,fontWeight:850,letterSpacing:"-5px",color:blue}}>Aa</div><div style={{fontSize:37,fontWeight:800,color:ink,lineHeight:1.1}}>Тактики<br/>и границы</div><div style={{fontSize:20,color:muted}}>Разбирай приёмы общения</div></div><div style={{flex:1,height:420,borderRadius:34,background:"linear-gradient(145deg,#17243A,#0C1422)",boxShadow:"0 28px 70px #1A2C4730",padding:28,display:"flex",flexDirection:"column",justifyContent:"space-between"}}><div style={{fontSize:19,color:"#AFC5F4",fontWeight:800,letterSpacing:2}}>02 / ДУЭЛЬ</div><div style={{width:112,height:112,borderRadius:32,background:"linear-gradient(145deg,#477FFF,#173B83)",boxShadow:"0 18px 36px #0007,inset 0 2px 0 #FFFFFF55",display:"grid",placeItems:"center",fontSize:36,fontWeight:900,color:"#FFFFFF",letterSpacing:-2}}>VS</div><div style={{fontSize:37,fontWeight:800,color:"#FFFFFF",lineHeight:1.1}}>Проверь<br/>себя</div><div style={{fontSize:20,color:"#A8B5C9"}}>Сразись с другом</div></div></div></Backdrop></Sequence>}
     {s5 && <Sequence from={390} durationInFrames={210}><Backdrop dark><SceneLabel text="ВЛИЯНИЕ • ТРЕНАЖЁР УВЕРЕННОГО ОБЩЕНИЯ" dark/><div style={{position:"absolute",top:260,left:80,right:80,display:"flex",justifyContent:"center"}}><WordReveal words={WordSets.cta} size={88} color="#FFFFFF" accentWords={["УВЕРЕННО."]}/></div><div style={{position:"absolute",top:540,left:100,right:100,display:"flex",justifyContent:"center"}}><Phone frame={Math.max(0,local-12)}/></div><div style={{position:"absolute",bottom:190,left:90,right:90,borderRadius:30,padding:"28px 32px",background:"#FFFFFF",boxShadow:"0 24px 80px #0005",textAlign:"center"}}><div style={{fontSize:22,color:"#7B8798",fontWeight:750,letterSpacing:3}}>НАЧНИ ТРЕНИРОВКУ В TELEGRAM</div><div style={{fontSize:42,fontWeight:850,color:blue,marginTop:14}}>@Vliyani_bot</div><div style={{height:1,background:"#E7ECF3",margin:"22px 0"}}/><div style={{fontSize:19,color:"#718096",fontWeight:650}}>КАНАЛ ПРОЕКТА</div><div style={{fontSize:34,fontWeight:800,color:ink,marginTop:7}}>@app_1m</div></div><div style={{position:"absolute",bottom:100,left:0,right:0,textAlign:"center",fontSize:20,color:"#B9C6D9",letterSpacing:3}}>ЗАМЕЧАЙ ПРИЁМЫ • ОТВЕЧАЙ УВЕРЕННО</div></Backdrop></Sequence>}
-    {[75,150,270,390].map((at,i)=><Sequence key={at} from={at} durationInFrames={24}><Audio src={staticFile(i===0?"assets/vliyanie/vliyanie-whoosh.wav":"assets/vliyanie/vliyanie-impact.wav")} volume={i===0?0.5:0.34}/></Sequence>)}
+    {[75,150,270,390].map((at,i)=><React.Fragment key={at}><Sequence from={at-8} durationInFrames={20}><SceneTransition kind={i}/></Sequence><Sequence from={at} durationInFrames={24}><Audio src={staticFile(i===0?"assets/vliyanie/vliyanie-whoosh.wav":"assets/vliyanie/vliyanie-impact.wav")} volume={i===0?0.5:0.34}/></Sequence></React.Fragment>)}
     {[150,270,390,500,540].map((at)=><Sequence key={"tap"+at} from={at} durationInFrames={12}><Audio src={staticFile("assets/vliyanie/vliyanie-click.wav")} volume={0.48}/></Sequence>)}
   </AbsoluteFill>;
 };
