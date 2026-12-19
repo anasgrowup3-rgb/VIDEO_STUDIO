@@ -15,8 +15,8 @@ const narration = [
   { text: "Давят на чувство вины?", start: 75, end: 165 },
   { text: "Заставляют сомневаться?", start: 165, end: 255 },
   { text: "Замечай манипуляции.", start: 255, end: 330 },
-  { text: "Тренируйся. Отвечай.", start: 330, end: 390 },
-  { text: "Влияние. Ищи в Telegram.", start: 390, end: 450 }
+  { text: "Отвечай уверенно.", start: 330, end: 390 },
+  { text: "Влияние. В Telegram.", start: 390, end: 450 }
 ];
 
 function run(command: string, args: string[]): Promise<{ stdout: string; stderr: string }> {
