@@ -1,7 +1,7 @@
 name: Vliyanie Video Build
 on:
   push:
-    branches: [feat/vliyanie-new-campaign]
+    branches: [feat/vliyanie-*]
   pull_request:
     branches: [main]
   workflow_dispatch:
