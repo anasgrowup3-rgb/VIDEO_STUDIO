@@ -26,7 +26,7 @@ jobs:
       - name: Install Piper and Russian voice
         run: |
           python3 -m venv /tmp/piper-venv
-          /tmp/piper-venv/bin/pip install --disable-pip-version-check piper-tts==1.9.0
+          /tmp/piper-venv/bin/pip install --disable-pip-version-check piper-tts==1.9.0 edge-tts
           mkdir -p /tmp/vliyanie-piper
           curl -fL --retry 3 'https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx?download=true' -o /tmp/vliyanie-piper/voice.onnx
           curl -fL --retry 3 'https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx.json?download=true' -o /tmp/vliyanie-piper/voice.onnx.json
@@ -36,8 +36,8 @@ jobs:
       - name: Generate exact Russian narration
         run: |
           mkdir -p public/assets/vliyanie
-          /tmp/piper-venv/bin/python -m piper_tts -m /tmp/vliyanie-piper/voice.onnx -f /tmp/voice.wav -- 'Ты это замечаешь? Давление. Чувство вины. Манипуляция. Распознавай приёмы и тренируй ответы. Знай свои границы и брось вызов другу. Отвечай уверенно. Начни тренировку в Telegram: Vliyani бот.'
-          ffmpeg -hide_banner -y -i /tmp/voice.wav -af 'atempo=0.78,highpass=f=80,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
+          /tmp/piper-venv/bin/edge-tts --voice ru-RU-DmitryNeural --rate=-5% --text 'Ты это замечаешь? Давление. Чувство вины. Манипуляция. Распознавай приёмы и тренируй ответы. Знай свои границы и брось вызов другу. Отвечай уверенно. Начни тренировку в Телеграм: Влияни бот.' --write-media /tmp/voice.mp3
+          ffmpeg -hide_banner -y -i /tmp/voice.mp3 -af 'atempo=0.90,highpass=f=80,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
       - name: Build and test
         run: npm run build && npm test
       - name: Render, normalize and run QA
