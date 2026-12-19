@@ -9,6 +9,7 @@ import { ProjectShowcase, type ProjectShowcaseProps } from "./ProjectShowcase";
 import { FirstCinematicTikTok } from "./FirstCinematicTikTok";
 import { AppNestScene1, AppNestScene2, AppNestScene3, AppNestScene4, AppNestScene5 } from "./AppNestPromoScenes";
 import { ThreeDExplainer, type ThreeDExplainerProps } from "./ThreeDExplainer";
+import { VliyaniePromo } from "./VliyaniePromo";
 
 const defaultProps: MainVideoProps = {
   title: "Your story starts here",
@@ -19,6 +20,7 @@ const defaultProps: MainVideoProps = {
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="VliyaniePromo" component={VliyaniePromo} durationInFrames={450} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene1" component={AppNestScene1} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene2" component={AppNestScene2} durationInFrames={228} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene3" component={AppNestScene3} durationInFrames={258} fps={30} width={1080} height={1920} />
