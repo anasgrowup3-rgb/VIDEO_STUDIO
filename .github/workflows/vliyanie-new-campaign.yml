@@ -41,26 +41,26 @@ jobs:
         run: |
           mkdir -p public/assets/vliyanie
           /tmp/piper-venv/bin/python -m piper_tts -m /tmp/vliyanie-piper/ru_RU-denis-medium.onnx -f /tmp/vliyanie-voice-raw.wav -- 'Когда тобой пытаются управлять — ты это замечаешь? Давление, чувство вины, скрытые приёмы. Научись распознавать манипуляции, тренируй ответы в реальных сценариях и проверяй себя в дуэлях. Открой бота Влияние в Telegram: собеседник для тренировки — @Vliyani_bot. Больше о проекте — в канале @app_1m. Замечай приёмы. Отвечай уверенно.'
-          ffmpeg -hide_banner -y -i /tmp/vliyanie-voice-raw.wav -af 'atempo=1.10,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
+          ffmpeg -hide_banner -y -i /tmp/vliyanie-voice-raw.wav -af 'atempo=1.08,highpass=f=80,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
       - name: Build and test
         run: |
           npm run build
           npm test
       - name: Render new 20-second Vliyanie campaign
-        run: npx remotion render src/index.ts VliyanieNewCampaign out/vliyanie-new-campaign-raw.mp4 --codec=h264 --crf=18 --audio-codec=aac --pixel-format=yuv420p --concurrency=2 --gl=swangle
+        run: npx remotion render src/index.ts VliyanieNewCampaign out/raw.mp4 --codec=h264 --crf=18 --audio-codec=aac --pixel-format=yuv420p --concurrency=2 --gl=swangle
       - name: Normalize final audio and verify MP4
         run: |
           mkdir -p out
-          ffmpeg -hide_banner -y -i out/vliyanie-new-campaign-raw.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af 'loudnorm=I=-14:TP=-1.0:LRA=10' -c:a aac -b:a 192k -ar 48000 -t 20 -movflags +faststart out/vliyanie-new-campaign.mp4
-          ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,sample_rate,channels -show_entries format=duration -of json out/vliyanie-new-campaign.mp4 > out/vliyanie-new-campaign.ffprobe.json
+          ffmpeg -hide_banner -y -i out/vliyanie-new-campaign-raw.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af 'highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=10' -c:a aac -b:a 192k -ar 48000 -t 20 -movflags +faststart out/video.mp4
+          ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,sample_rate,channels -show_entries format=duration -of json out/vliyanie-new-campaign.mp4 > out/video.ffprobe.json
           node -e 'const p=JSON.parse(require("fs").readFileSync("out/vliyanie-new-campaign.ffprobe.json","utf8"));const v=p.streams.find(s=>s.codec_type==="video"),a=p.streams.find(s=>s.codec_type==="audio"),d=+p.format.duration;if(v?.codec_name!=="h264"||v.width!==1080||v.height!==1920||v.r_frame_rate!=="30/1"||a?.codec_name!=="aac"||Math.abs(d-20)>.08)throw Error(JSON.stringify(p));'
           ffmpeg -v error -i out/vliyanie-new-campaign.mp4 -f null -
       - name: Create scene contact sheet
         run: |
-          ffmpeg -hide_banner -y -i out/vliyanie-new-campaign.mp4 -vf "select='eq(n,30)+eq(n,110)+eq(n,205)+eq(n,330)+eq(n,470)+eq(n,570)',scale=360:640,tile=3x2" -frames:v 1 out/vliyanie-new-campaign-contact-sheet.png
+          ffmpeg -hide_banner -y -i out/vliyanie-new-campaign.mp4 -vf "select='eq(n,30)+eq(n,110)+eq(n,205)+eq(n,330)+eq(n,470)+eq(n,570)',scale=360:640,tile=3x2" -frames:v 1 out/contact_sheet.png
       - uses: actions/upload-artifact@v4
         with:
-          name: vliyanie-new-campaign-mp4
+          name: vliyanie-video-final
           path: |
             out/vliyanie-new-campaign.mp4
             out/vliyanie-new-campaign.ffprobe.json
