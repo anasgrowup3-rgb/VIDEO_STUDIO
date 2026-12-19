@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 22
       - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: ffmpeg -version || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - name: Install free Russian Piper voice
         run: |
           python3 -m venv /tmp/piper-venv
@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir -p public/assets/vliyanie
           /tmp/piper-venv/bin/python -m piper_tts -m /tmp/vliyanie-piper/ru_RU-denis-medium.onnx -f /tmp/vliyanie-voice-raw.wav -- 'Когда тобой пытаются управлять — ты это замечаешь? Давление, чувство вины, скрытые приёмы. Научись распознавать манипуляции, тренируй ответы в реальных сценариях и проверяй себя в дуэлях. Открой бота Влияние в Telegram: собеседник для тренировки — @Vliyani_bot. Больше о проекте — в канале @app_1m. Замечай приёмы. Отвечай уверенно.'
-          ffmpeg -hide_banner -y -i /tmp/vliyanie-voice-raw.wav -af 'atempo=1.04,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
+          ffmpeg -hide_banner -y -i /tmp/vliyanie-voice-raw.wav -af 'atempo=1.10,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
       - name: Build and test
         run: |
           npm run build
