@@ -37,9 +37,9 @@ await save("vliyanie-impact.wav",0.62,(t)=> {
   const snap=(Math.sin(2*Math.PI*1450*t)+.5*Math.sin(2*Math.PI*2250*t))*Math.exp(-t*24);
   return (low*.34+snap*.12)*e;
 });
-await save("vliyanie-whoosh.wav",0.55,(t)=> {
+await save("vliyanie-whoosh.wav",0.55,(t,sampleIndex)=> {
   const p=t/.55, e=Math.sin(Math.PI*p)**1.4;
-  const noise=(Math.sin(i*12.9898)*.5+Math.sin(i*78.233)*.5)*(.45-p*.12);
+  const noise=(Math.sin(sampleIndex*12.9898)*.5+Math.sin(sampleIndex*78.233)*.5)*(.45-p*.12);
   const tone=Math.sin(2*Math.PI*(180+950*p)*t)*.18;
   return (noise*.11+tone)*e;
 });
