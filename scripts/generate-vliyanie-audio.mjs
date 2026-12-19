@@ -49,7 +49,7 @@ await save("vliyanie-music.wav",20.1,(t)=> {
   const bass=Math.sin(2*Math.PI*55*t)*.12 + Math.sin(2*Math.PI*82.4*t)*.06;
   const pulse=(Math.sin(2*Math.PI*220*t)+Math.sin(2*Math.PI*277.18*t)*.55+Math.sin(2*Math.PI*329.63*t)*.35)*.025;
   const pad=(Math.sin(2*Math.PI*110*t)+Math.sin(2*Math.PI*164.81*t)*.5)*.035;
-  const beatClick=Math.exp(-((kickPhase-.015)/.012)**2)*.045;
+  const beatClick=Math.exp(-(((kickPhase-.015)/.012)**2))*.045;
   const fade=Math.min(1,t/.6,(20.1-t)/1.2);
   return (kick*.11+bass+pulse+pad+beatClick)*Math.max(0,fade);
 });
