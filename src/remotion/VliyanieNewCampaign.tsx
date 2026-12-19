@@ -10,13 +10,13 @@ type Word = { text: string; frame: number };
 const WordReveal: React.FC<{ words: Word[]; size?: number; align?: "left" | "center"; color?: string; accentWords?: string[] }> = ({ words, size = 76, align = "center", color = ink, accentWords = [] }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  return <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", gap: "0.12em 0.2em", lineHeight: 1.04, textAlign: align, maxWidth: 930 }}>
+  return <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", gap: "0.14em 0.42em", lineHeight: 1.04, textAlign: align, maxWidth: 930 }}>
     {words.map((word, i) => {
       const local = frame - word.frame;
       const p = spring({ frame: Math.max(0, local), fps, config: { damping: 17, stiffness: 210, mass: 0.65 } });
       const opacity = interpolate(local, [-2, 0, 7], [0, 0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       const blur = interpolate(local, [0, 9], [9, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-      return <span key={i} style={{ display: "inline-block", opacity, filter: `blur(${blur}px)`, transform: `translateY(${(1-p)*28}px) scale(${0.94+p*0.06})`, color: accentWords.includes(word.text.replace(/[?!.,:]/g,"").toLowerCase()) ? blue : color, fontSize: size, fontWeight: 760, letterSpacing: "-0.065em", whiteSpace: "pre" }}>{word.text}</span>;
+      return <span key={i} style={{ display: "inline-block", opacity, filter: `blur(${blur}px)`, transform: `translateY(${(1-p)*28}px) scale(${0.94+p*0.06})`, color: accentWords.includes(word.text.replace(/[?!.,:]/g,"").toLowerCase()) ? blue : color, fontSize: size, fontWeight: 760, letterSpacing: "-0.045em", whiteSpace: "pre" }}>{word.text}</span>;
     })}
   </div>;
 };
