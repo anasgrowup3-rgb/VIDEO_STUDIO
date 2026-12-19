@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: vliyanie-new-campaign
-  cancel-in-progress: true
+  group: vliyanie-new-campaign-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   render:
