@@ -61,5 +61,5 @@ const Scene:React.FC<{start:number;end:number;index:number}> = ({start,end,index
 };
 export const AppMChannelFilm:React.FC=()=>{
  const audio=[{at:0,file:"appm-hit.wav",volume:.5},{at:92,file:"appm-impact.wav",volume:.42},{at:184,file:"appm-portal.wav",volume:.48},{at:302,file:"appm-click.wav",volume:.4},{at:425,file:"appm-rise.wav",volume:.42},{at:520,file:"appm-hit.wav",volume:.55},{at:555,file:"appm-click.wav",volume:.35}],starts=[0,90,180,300,420,510],ends=[90,180,300,420,510,600];
- return <AbsoluteFill style={{background:"#030812"}}><Audio src={staticFile("assets/appm/appm-music.wav")} volume={.82}/>{audio.map((a,i)=><Sequence key={i} from={a.at} durationInFrames={30}><Audio src={staticFile("assets/appm/"+a.file)} volume={a.volume}/></Sequence>)}{starts.map((s,i)=><Sequence key={i} from={s} durationInFrames={ends[i]-s}><Scene start={s} end={ends[i]} index={i}/></Sequence>)}</AbsoluteFill>;
+ return <AbsoluteFill style={{background:"#030812"}}><Audio src={staticFile("assets/appm/appm-music.wav")} volume={.82}/>{audio.map((a,i)=><Sequence key={i} from={a.at} durationInFrames={30}><Audio src={staticFile("assets/appm/"+a.file)} volume={a.volume}/></Sequence>)}{starts.map((s,i)=><Sequence key={i} from={s} durationInFrames={ends[i]-s}><Scene start={0} end={ends[i]-s} index={i}/></Sequence>)}</AbsoluteFill>;
 };
