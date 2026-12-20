@@ -1,0 +1,38 @@
+name: APP M V3 Character Team
+on:
+  push:
+    branches: [feat/app1m-v3-character-team]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: app1m-v3-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: npm install
+      - name: Build and test
+        run: npm run build && npm test
+      - name: Render and QA
+        run: node scripts/build-app1m-v3.mjs
+      - name: Upload V3 deliverables
+        uses: actions/upload-artifact@v4
+        with:
+          name: app1m-v3-final
+          path: out/app1m-v3/
+          if-no-files-found: error
+          retention-days: 30
