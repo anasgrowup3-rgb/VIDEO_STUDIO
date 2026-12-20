@@ -1,0 +1,32 @@
+name: APP M V4 Glass UI
+on:
+  push:
+    branches: [feat/app1m-v4-glass-ui]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Verify tools
+        run: ffmpeg -version && ffprobe -version
+      - name: Render and QA App1mV4
+        run: node scripts/build-app1m-v4.mjs
+      - name: Upload V4 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: app1m-v4-final
+          path: out/app1m-v4/
+          if-no-files-found: error
+          retention-days: 30
