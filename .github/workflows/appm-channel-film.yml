@@ -1,0 +1,45 @@
+name: APP M Channel Film
+on:
+  push:
+    branches: [feat/vliyanie-appm-*]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: appm-channel-film-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: npm install
+      - name: Generate original music and SFX
+        run: node scripts/generate-appm-audio.mjs
+      - name: Build and test
+        run: npm run build && npm test
+      - name: Render and run visual/audio QA
+        run: node scripts/build-appm-video.mjs
+      - name: Upload final video and QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: appm-channel-film-final
+          path: |
+            out/appm-final.mp4
+            out/appm-contact-sheet.png
+            out/appm-scenes/
+            out/appm-qa-report.md
+          if-no-files-found: error
+          retention-days: 30

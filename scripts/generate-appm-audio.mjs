@@ -1,0 +1,12 @@
+import { mkdir, writeFile } from "node:fs/promises";
+const RATE=48000,DIR="public/assets/appm";await mkdir(DIR,{recursive:true});
+function wav(samples){const data=Buffer.alloc(samples.length*4);for(let i=0;i<samples.length;i++){const v=Math.max(-1,Math.min(1,samples[i]));data.writeInt16LE(Math.round(v*32767),i*4);data.writeInt16LE(Math.round(v*32767),i*4+2);}const h=Buffer.alloc(44);h.write("RIFF",0);h.writeUInt32LE(36+data.length,4);h.write("WAVE",8);h.write("fmt ",12);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(2,22);h.writeUInt32LE(RATE,24);h.writeUInt32LE(RATE*4,28);h.writeUInt16LE(4,32);h.writeUInt16LE(16,34);h.write("data",36);h.writeUInt32LE(data.length,40);return Buffer.concat([h,data]);}
+async function save(name,d,fn){const n=Math.floor(RATE*d),a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=fn(i/RATE,i,n);await writeFile(DIR+"/"+name,wav(a));}
+const env=(t,d,a=.004,r=.09)=>Math.max(0,Math.min(1,t/a,(d-t)/r));
+await save("appm-music.wav",20.15,t=>{const beat=60/112,phase=t%beat,kick=Math.sin(2*Math.PI*58*phase)*Math.exp(-phase*17),bass=(Math.sin(2*Math.PI*55*t)+.42*Math.sin(2*Math.PI*82.4*t))*.06,pulse=(Math.sin(2*Math.PI*220*t)+.65*Math.sin(2*Math.PI*277.18*t)+.42*Math.sin(2*Math.PI*329.63*t))*.032,pad=(Math.sin(2*Math.PI*110*t)+.55*Math.sin(2*Math.PI*164.81*t)+.25*Math.sin(2*Math.PI*220*t))*.035,tick=Math.exp(-(((phase-.015)/.009)**2))*.07,swell=.75+.25*Math.sin(2*Math.PI*t/8),fade=Math.min(1,t/.45,(20.15-t)/1.1);return(kick*.17+bass+pulse+pad+tick)*swell*Math.max(0,fade);});
+await save("appm-hit.wav",.52,t=>{const e=env(t,.52,.003,.31);return(.36*Math.sin(2*Math.PI*(74-24*t)*t)*Math.exp(-t*5)+.13*Math.sin(2*Math.PI*1450*t)*Math.exp(-t*22))*e;});
+await save("appm-impact.wav",.42,t=>{const e=env(t,.42,.002,.25);return(.3*Math.sin(2*Math.PI*92*t)*Math.exp(-t*9)+.14*Math.sin(2*Math.PI*2100*t)*Math.exp(-t*26))*e;});
+await save("appm-portal.wav",.85,(t,i)=>{const p=t/.85,e=Math.sin(Math.PI*p)**1.2,noise=(Math.sin(i*12.9898)+Math.sin(i*78.233))*.05;return(noise+.2*Math.sin(2*Math.PI*(180+720*p)*t)+.08*Math.sin(2*Math.PI*62*t))*e;});
+await save("appm-click.wav",.14,t=>{const e=env(t,.14,.002,.07);return(.23*Math.sin(2*Math.PI*1700*t)*Math.exp(-t*35)+.1*Math.sin(2*Math.PI*380*t)*Math.exp(-t*28))*e;});
+await save("appm-rise.wav",1.1,t=>{const p=t/1.1;return(.12*Math.sin(2*Math.PI*(180+820*p)*t)+.04*Math.sin(2*Math.PI*45*t))*p;});
+console.log("Generated original APP M music and SFX.");
