@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir -p public/assets/vliyanie
           /tmp/piper-venv/bin/edge-tts --voice ru-RU-DmitryNeural --rate=-5% --text 'Ты это замечаешь? Давление. Чувство вины. Манипуляция. Распознавай приёмы и тренируй ответы. Знай свои границы и брось вызов другу. Отвечай уверенно. Начни тренировку в Телеграм: Влияни бот.' --write-media /tmp/voice.mp3
-          ffmpeg -hide_banner -y -i /tmp/voice.mp3 -af 'atempo=0.90,highpass=f=80,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
+          ffmpeg -hide_banner -y -i /tmp/voice.mp3 -af 'silenceremove=stop_periods=-1:stop_duration=0.55:stop_threshold=-45dB:stop_silence=0.12,atempo=0.90,highpass=f=80,loudnorm=I=-16:TP=-2:LRA=7,apad,atrim=duration=20' -ar 48000 -ac 2 -c:a pcm_s16le public/assets/vliyanie/vliyanie-voice.wav
       - name: Build and test
         run: npm run build && npm test
       - name: Render, normalize and run QA
