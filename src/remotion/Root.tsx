@@ -10,6 +10,7 @@ import { FirstCinematicTikTok } from "./FirstCinematicTikTok";
 import { AppNestScene1, AppNestScene2, AppNestScene3, AppNestScene4, AppNestScene5 } from "./AppNestPromoScenes";
 import { ThreeDExplainer, type ThreeDExplainerProps } from "./ThreeDExplainer";
 import { VliyanieNewCampaign } from "./VliyanieNewCampaign";
+import { AppMChannelFilm } from "./AppMChannelFilm";
 
 const defaultProps: MainVideoProps = {
   title: "Your story starts here",
@@ -20,6 +21,7 @@ const defaultProps: MainVideoProps = {
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="AppMChannelFilm" component={AppMChannelFilm} durationInFrames={600} fps={30} width={1080} height={1920} />
     <Composition id="VliyanieNewCampaign" component={VliyanieNewCampaign} durationInFrames={600} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene1" component={AppNestScene1} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene2" component={AppNestScene2} durationInFrames={228} fps={30} width={1080} height={1920} />
