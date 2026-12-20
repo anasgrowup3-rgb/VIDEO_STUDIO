@@ -12,6 +12,7 @@ import { ThreeDExplainer, type ThreeDExplainerProps } from "./ThreeDExplainer";
 import { VliyanieNewCampaign } from "./VliyanieNewCampaign";
 import { AppMChannelFilm } from "./AppMChannelFilm";
 import { App1mV3 } from "./App1mV3";
+import { App1mV4 } from "./App1mV4";
 
 const defaultProps: MainVideoProps = {
   title: "Your story starts here",
@@ -24,6 +25,7 @@ export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="AppMChannelFilm" component={AppMChannelFilm} durationInFrames={600} fps={30} width={1080} height={1920} />
     <Composition id="App1mV3" component={App1mV3} durationInFrames={600} fps={30} width={1080} height={1920} />
+    <Composition id="App1mV4" component={App1mV4} durationInFrames={600} fps={30} width={1080} height={1920} />
     <Composition id="VliyanieNewCampaign" component={VliyanieNewCampaign} durationInFrames={600} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene1" component={AppNestScene1} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="AppNestScene2" component={AppNestScene2} durationInFrames={228} fps={30} width={1080} height={1920} />
