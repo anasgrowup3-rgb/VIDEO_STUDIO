@@ -7,7 +7,7 @@ const checks=[];const add=(name,ok,details)=>checks.push({name,ok,details:String
 try{
  await cmd("node",["scripts/generate-appm-audio.mjs"]);
  await cmd("npx",["remotion","render","src/index.ts","App1mV3","out/app1m-v3-raw.mp4","--codec=h264","--crf=17","--audio-codec=aac","--pixel-format=yuv420p","--concurrency=2","--gl=swangle"]);
- await cmd("ffmpeg",["-hide_banner","-y","-i","out/app1m-v3-raw.mp4","-map","0:v:0","-map","0:a:0","-c:v","copy","-af","highpass=f=35,loudnorm=I=-14:TP=-1:LRA=9","-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t","20","-movflags","+faststart","out/app1m-v3/app1m-v3.mp4"]);
+ await cmd("ffmpeg",["-hide_banner","-y","-i","out/app1m-v3-raw.mp4","-map","0:v:0","-map","0:a:0","-c:v","copy","-af","highpass=f=35,loudnorm=I=-14:TP=-1.5:LRA=9","-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t","20","-movflags","+faststart","out/app1m-v3/app1m-v3.mp4"]);
  const p=JSON.parse(await cmd("ffprobe",["-v","error","-show_entries","stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,sample_rate,channels","-show_entries","format=duration,size","-of","json","out/app1m-v3/app1m-v3.mp4"]));
  const v=p.streams.find(x=>x.codec_type==="video"),a=p.streams.find(x=>x.codec_type==="audio"),d=Number(p.format.duration),z=Number(p.format.size);
  add("1080×1920 / 30 FPS / 20.0 s / H.264 / AAC",v?.codec_name==="h264"&&v.width===1080&&v.height===1920&&v.r_frame_rate==="30/1"&&v.pix_fmt==="yuv420p"&&a?.codec_name==="aac"&&Math.abs(d-20)<.03,JSON.stringify({video:v,audio:a,duration:d}));
