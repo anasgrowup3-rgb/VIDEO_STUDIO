@@ -25,6 +25,10 @@ jobs:
         run: npm install
       - name: Build and test
         run: npm run build && npm test
+      - name: Install FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Verify FFmpeg
+        run: ffmpeg -version && ffprobe -version
       - name: Render and QA
         run: node scripts/build-app1m-v3.mjs
       - name: Upload V3 deliverables
