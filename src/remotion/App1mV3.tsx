@@ -68,9 +68,26 @@ const App1mV3Scene:React.FC<{index:number;start:number}> = ({index,start})=>{
  {index===5&&<><div style={{position:"absolute",top:210,left:0,right:0,textAlign:"center",fontSize:76,fontWeight:950,color:"#FFF"}}>APP M</div><Appi x={300} y={880} s={500} f={t}/><Neuro x={540} y={800} s={500} f={t}/><Loupe x={790} y={880} s={500} f={t}/><div style={{position:"absolute",left:75,right:75,bottom:210,height:200,borderRadius:48,background:"linear-gradient(100deg,#A5FFF2,#D6B2FF,#FFD58A)",boxShadow:"0 25px 90px #0009",display:"grid",placeItems:"center",fontSize:54,fontWeight:950,color:"#102036"}}>ПОДПИСАТЬСЯ · @app_1m</div></>}
  </AbsoluteFill>;
 };
+
+const TransitionFx:React.FC=()=>{
+ const f=useCurrentFrame();
+ const cuts=[90,210,330,450,540];
+ return <AbsoluteFill style={{pointerEvents:"none",overflow:"hidden"}}>{cuts.map((c,i)=>{
+ const p=interpolate(f,[c-9,c,c+9],[0,1,0],clamp);
+ const scale=interpolate(f,[c-9,c+9],[.12,1.8],clamp);
+ const blur=interpolate(Math.abs(f-c),[0,9],[0,20],clamp);
+ const base:React.CSSProperties={position:"absolute",left:"50%",top:"50%",opacity:p,filter:"blur("+blur+"px)",transform:"translate(-50%,-50%)"};
+ if(i===0)return <div key={i} style={{...base,width:520,height:520,borderRadius:110,background:"linear-gradient(145deg,#A5FFF4,#22B9C7)",boxShadow:"0 0 120px #8AFFF2",transform:"translate(-50%,-50%) translateY("+((c-f)*24)+"px) rotate("+(f-c)*6+"deg)"}}/>;
+ if(i===1)return <div key={i} style={{...base,width:scale*820,height:scale*820,borderRadius:"50%",border:"38px solid #FFD38A",boxShadow:"0 0 100px #FFC66C,inset 0 0 80px #FFF4D6",background:"#FFF4D633"}}/>;
+ if(i===2)return <div key={i} style={{...base,width:scale*900,height:scale*900,borderRadius:"50%",border:"28px solid #D6A7FF",boxShadow:"0 0 140px #A45BFF,inset 0 0 80px #E6C5FF"}}/>;
+ if(i===3)return <div key={i} style={{...base,width:scale*780,height:scale*780,borderRadius:interpolate(f,[c-9,c+9],[90,4],clamp),background:"#5EE8E0",boxShadow:"0 0 120px #6BFFF2"}}/>;
+ return <div key={i} style={{position:"absolute",left:0,right:0,top:"50%",height:interpolate(f,[c-9,c,c+9],[8,620,8],clamp),opacity:p,filter:"blur(24px)",background:"linear-gradient(90deg,transparent,#FFF,#8DF6FF,#FFF,transparent)",transform:"translateY(-50%) rotate(-12deg)",boxShadow:"0 0 100px #8CFBFF"}}/>;
+ })}</AbsoluteFill>;
+};
+
 export const App1mV3:React.FC=()=>{
  const f=useCurrentFrame();
  const cuts=[0,90,210,330,450,540],ends=[90,210,330,450,540,600];
  const fx=[{at:0,file:"appm-hit.wav",v:.55},{at:78,file:"appm-rise.wav",v:.45},{at:90,file:"appm-impact.wav",v:.5},{at:198,file:"appm-portal.wav",v:.5},{at:210,file:"appm-impact.wav",v:.5},{at:318,file:"appm-portal.wav",v:.48},{at:330,file:"appm-impact.wav",v:.5},{at:438,file:"appm-rise.wav",v:.42},{at:450,file:"appm-click.wav",v:.5},{at:510,file:"appm-hit.wav",v:.45},{at:528,file:"appm-rise.wav",v:.4},{at:540,file:"appm-impact.wav",v:.58},{at:552,file:"appm-click.wav",v:.35}];
- return <AbsoluteFill style={{background:"#071426"}}><Audio src={staticFile("assets/appm/appm-music.wav")} volume={(fr)=>fr>=532&&fr<540?0:fr>=540?0.62:0.78}/>{cuts.map((s,i)=><Sequence key={i} from={s} durationInFrames={ends[i]-s}><App1mV3Scene index={i} start={s}/></Sequence>)}{fx.map((a,i)=><Sequence key={i} from={a.at} durationInFrames={30}><Audio src={staticFile("assets/appm/"+a.file)} volume={a.v}/></Sequence>)}</AbsoluteFill>;
+ return <AbsoluteFill style={{background:"#071426"}}><Audio src={staticFile("assets/appm/appm-music.wav")} volume={(fr)=>fr>=532&&fr<540?0:fr>=540?0.62:0.78}/>{cuts.map((s,i)=><Sequence key={i} from={s} durationInFrames={ends[i]-s}><App1mV3Scene index={i} start={s}/></Sequence>)}{fx.map((a,i)=><Sequence key={i} from={a.at} durationInFrames={30}><Audio src={staticFile("assets/appm/"+a.file)} volume={a.v}/></Sequence>)}<TransitionFx/></AbsoluteFill>;
 };
