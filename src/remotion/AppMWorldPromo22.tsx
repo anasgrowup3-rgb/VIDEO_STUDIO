@@ -25,7 +25,7 @@ const makePath = () => new THREE.CatmullRomCurve3([
   new THREE.Vector3(-0.95, -0.5, -3),
   new THREE.Vector3(0.62, 0.48, -8),
   new THREE.Vector3(-0.2, 0.18, -13.8),
-  new THREE.Vector3(0, 0.08, -10.5)
+  new THREE.Vector3(0, 0.08, -8.5)
 ], false, "catmullrom", 0.52);
 
 const makeTextTexture = (text: string, color: string, fontSize: number) => {
@@ -142,7 +142,8 @@ const CameraRig: React.FC<{ path: THREE.CatmullRomCurve3; frame: number; cameraO
   const { camera } = useThree();
   const t = cameraEase(Math.max(0, Math.min(1, frame / (TOTAL_FRAMES - 1))));
   const p = path.getPointAt(t);
-  const target = path.getPointAt(Math.min(1, t + 0.032));
+  const targetT = t < 0.96 ? Math.min(1, t + 0.032) : Math.max(0, t - 0.045);
+  const target = path.getPointAt(targetT);
   camera.position.set(p.x + cameraOffset, p.y, p.z);
   camera.lookAt(target.x + cameraOffset * 0.16, target.y, target.z);
   camera.rotateZ(Math.sin(frame / 94) * 0.018);
@@ -153,7 +154,8 @@ const CameraRig: React.FC<{ path: THREE.CatmullRomCurve3; frame: number; cameraO
 const HeroGuide: React.FC<{ path: THREE.CatmullRomCurve3; frame: number; split: number; squash: number; stretch: number }> =
 ({ path, frame, split, squash, stretch }) => {
   const t = cameraEase(Math.max(0, Math.min(1, frame / (TOTAL_FRAMES - 1))));
-  const p = path.getPointAt(Math.min(0.995, t + 0.055));
+  const guideT = t < 0.94 ? Math.min(0.995, t + 0.055) : Math.max(0, t - 0.045);
+  const p = path.getPointAt(guideT);
   const bob = Math.sin(frame / 12) * 0.08;
   const sx = 1 + stretch * 0.22 - squash * 0.13;
   const sy = 1 - squash * 0.22 + stretch * 0.1;
@@ -201,24 +203,24 @@ const QuestionBubbles: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const AppCluster: React.FC<{ frame: number }> = ({ frame }) => {
-  const reveal = fade(frame, 450, 660, 22);
+  const reveal = interpolate(frame, [450, 472], [0, 1], clamp);
   const converge = interpolate(frame, [452, 590], [1, 0], clamp);
-  const xs = [-2.25 * converge - 0.92 * (1 - converge), 0, 2.25 * converge + 0.92 * (1 - converge)];
+  const xs = [-2.25 * converge - 1.35 * (1 - converge), 0, 2.25 * converge + 1.35 * (1 - converge)];
   return <>
     <group scale={reveal}>
-      <GlassTile position={[xs[0], -0.45, -13.45]} rotation={[0.06, -0.18, -0.08]} scale={0.82} accent="#AFA0FF" kind="duo" />
-      <GlassTile position={[xs[1], -0.45, -13.25]} rotation={[-0.04, 0.04, 0.02]} scale={0.88} accent="#7CE8D5" kind="influence" />
-      <GlassTile position={[xs[2], -0.45, -13.45]} rotation={[0.08, 0.18, 0.08]} scale={0.82} accent="#D9D0FF" kind="who" />
+      <GlassTile position={[xs[0], -0.45, -15.45]} rotation={[0.06, -0.18, -0.08]} scale={0.82} accent="#AFA0FF" kind="duo" />
+      <GlassTile position={[xs[1], -0.45, -15.25]} rotation={[-0.04, 0.04, 0.02]} scale={0.88} accent="#7CE8D5" kind="influence" />
+      <GlassTile position={[xs[2], -0.45, -15.45]} rotation={[0.08, 0.18, 0.08]} scale={0.82} accent="#D9D0FF" kind="who" />
     </group>
-    <TextPlane text="NEURO DUO" color="#D9D0FF" fontSize={86} width={1.65} height={0.19} position={[xs[0], -1.28, -13.2]} opacity={reveal} blur={0.0008} />
-    <TextPlane text="ВЛИЯНИЕ" color="#A8F5E8" fontSize={86} width={1.35} height={0.19} position={[xs[1], -1.28, -13.0]} opacity={reveal} blur={0.0008} />
-    <TextPlane text="WHO KNOWS ME" color="#E6DFFF" fontSize={72} width={1.8} height={0.19} position={[xs[2], -1.28, -13.2]} opacity={reveal} blur={0.0008} />
+    <TextPlane text="NEURO DUO" color="#D9D0FF" fontSize={86} width={1.42} height={0.19} position={[xs[0], -1.28, -15.2]} opacity={reveal} blur={0.0008} />
+    <TextPlane text="ВЛИЯНИЕ" color="#A8F5E8" fontSize={86} width={1.22} height={0.19} position={[xs[1], -1.28, -15.0]} opacity={reveal} blur={0.0008} />
+    <TextPlane text="WHO KNOWS ME" color="#E6DFFF" fontSize={72} width={1.5} height={0.19} position={[xs[2], -1.28, -15.2]} opacity={reveal} blur={0.0008} />
   </>;
 };
 
 const WordDrums: React.FC<{ frame: number }> = ({ frame }) => {
-  const op = fade(frame, 458, 650, 18);
-  return <group position={[1.65, 0.4, -12.9]} rotation={[0, -0.22, 0]}>
+  const op = interpolate(frame, [458, 476], [0, 1], clamp);
+  return <group position={[1.65, 0.4, -15.0]} rotation={[0, -0.22, 0]}>
     {["ИГРАЙ", "ПРОВЕРЯЙ", "СОЗДАВАЙ"].map((word, i) => <TextPlane key={word} text={word} color={i === 1 ? "#8FEBDD" : "#D9D2FF"} fontSize={125} width={2.3} height={0.38} position={[0, 1.12 - i * 0.52, 0]} opacity={op} blur={0.0012} />)}
   </group>;
 };
@@ -244,7 +246,7 @@ const WorldScene: React.FC<{ cameraOffset: number }> = ({ cameraOffset }) => {
   const neuro = fade(frame, 90, 210, 12);
   const influence = fade(frame, 210, 330, 12);
   const who = fade(frame, 330, 450, 12);
-  const finale = fade(frame, 450, 660, 22);
+  const finale = interpolate(frame, [450, 472], [0, 1], clamp);
   return <>
     <color attach="background" args={["#0A0718"]} />
     <fog attach="fog" args={["#17132D", 16, 42]} />
@@ -270,12 +272,12 @@ const WorldScene: React.FC<{ cameraOffset: number }> = ({ cameraOffset }) => {
     <TextPlane text="КАК СИЛЬНО ТЫ ВЛИЯЕШЬ?" color="#F4F0FF" fontSize={88} width={5.1} height={0.38} position={[0, -1.45, 1.42]} opacity={influence} />
     <TextPlane text="WHO KNOWS ME" color="#E3D9FF" fontSize={176} width={5.4} height={0.72} position={[0, 1.22, -4.65]} opacity={who} />
     <TextPlane text="10 ВОПРОСОВ. КТО ЗНАЕТ ТЕБЯ?" color="#A9F4E6" fontSize={86} width={5.1} height={0.38} position={[0, -1.45, -4.78]} opacity={who} />
-    <TextPlane text="APP M" color="#F8F6FF" fontSize={330} width={5.8} height={1.28} position={[0, 1.45, -13.55]} opacity={finale} />
-    <TextPlane text="ИИ • НЕЙРОСЕТИ • ПРИЛОЖЕНИЯ" color="#BEB0FF" fontSize={95} width={5.2} height={0.42} position={[0, 0.42, -13.48]} opacity={finale} />
-    <TextPlane text="ЭКСПЕРИМЕНТЫ. МЫ СОЗДАЁМ." color="#A9F4E6" fontSize={94} width={5.2} height={0.42} position={[0, -0.28, -13.46]} opacity={finale} />
-    <TextPlane text="ОТКРОЙ БОЛЬШЕ ВОЗМОЖНОСТЕЙ!" color="#F8F6FF" fontSize={100} width={5.2} height={0.42} position={[0, -1.1, -13.4]} opacity={finale} />
-    <TextPlane text="ТРИ MINI APPS В TELEGRAM" color="#C8BFFF" fontSize={82} width={4.9} height={0.36} position={[0, -1.75, -13.38]} opacity={finale} />
-    <TextPlane text="ПОДПИСЫВАЙСЯ  •  @app_1m" color="#A9F4E6" fontSize={84} width={4.8} height={0.36} position={[0, -2.35, -13.35]} opacity={finale} />
+    <TextPlane text="APP M" color="#F8F6FF" fontSize={330} width={5.8} height={1.28} position={[0, 1.45, -15.55]} opacity={finale} />
+    <TextPlane text="ИИ • НЕЙРОСЕТИ • ПРИЛОЖЕНИЯ" color="#BEB0FF" fontSize={95} width={5.2} height={0.42} position={[0, 0.42, -15.48]} opacity={finale} />
+    <TextPlane text="ЭКСПЕРИМЕНТЫ. МЫ СОЗДАЁМ." color="#A9F4E6" fontSize={94} width={5.2} height={0.42} position={[0, -0.28, -15.46]} opacity={finale} />
+    <TextPlane text="ОТКРОЙ БОЛЬШЕ ВОЗМОЖНОСТЕЙ!" color="#F8F6FF" fontSize={100} width={5.2} height={0.42} position={[0, -1.1, -15.4]} opacity={finale} />
+    <TextPlane text="ТРИ MINI APPS В TELEGRAM" color="#C8BFFF" fontSize={82} width={4.9} height={0.36} position={[0, -1.65, -15.38]} opacity={finale} />
+    <TextPlane text="ПОДПИСЫВАЙСЯ  •  @app_1m" color="#A9F4E6" fontSize={84} width={4.8} height={0.36} position={[0, -2.2, -15.35]} opacity={finale} />
   </>;
 };
 
