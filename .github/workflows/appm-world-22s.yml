@@ -1,0 +1,58 @@
+name: APP M 22s continuous 3D world promo
+
+on:
+  push:
+    branches: [feat/vliyanie-appm-director-story-v1]
+    paths:
+      - "src/remotion/AppMWorldPromo22.tsx"
+      - "src/remotion/Root.tsx"
+      - "scripts/build-appm-world-video.mjs"
+      - "scripts/generate-appm-world-audio.mjs"
+      - "docs/storyboards/appm-world-22s.md"
+      - "package.json"
+      - ".github/workflows/appm-world-22s.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appm-world-22s-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: npm install
+      - name: Build and test
+        run: npm run build && npm test
+      - name: Render 22s 3D world and run numeric QA
+        run: node scripts/build-appm-world-video.mjs
+      - name: Upload video, cover, contact sheet and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: appm-22s-world-promo
+          path: |
+            output/appm_22s.mp4
+            output/cover.png
+            output/contact-sheet.png
+            output/parallax-proof.png
+            output/parallax-base.png
+            output/parallax-shifted.png
+            output/report.md
+            output/ffprobe.json
+            output/qa-metrics.json
+            output/frames/
+          if-no-files-found: error
+          retention-days: 30

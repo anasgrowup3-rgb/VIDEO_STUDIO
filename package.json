@@ -75,7 +75,8 @@
     "@remotion/layout-utils": "4.0.548",
     "@remotion/media-utils": "4.0.548",
     "@remotion/noise": "4.0.548",
-    "@remotion/paths": "4.0.548"
+    "@remotion/paths": "4.0.548",
+    "gsap": "^3.13.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
