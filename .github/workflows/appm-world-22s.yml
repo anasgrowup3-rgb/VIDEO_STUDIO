@@ -40,6 +40,7 @@ jobs:
       - name: Render 22s 3D world and run numeric QA
         run: node scripts/build-appm-world-video.mjs
       - name: Upload video, cover, contact sheet and report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: appm-22s-world-promo
@@ -54,5 +55,5 @@ jobs:
             output/ffprobe.json
             output/qa-metrics.json
             output/frames/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30

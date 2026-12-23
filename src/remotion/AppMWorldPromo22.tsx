@@ -142,10 +142,8 @@ const CameraRig: React.FC<{ path: THREE.CatmullRomCurve3; frame: number; cameraO
   const { camera } = useThree();
   const t = cameraEase(Math.max(0, Math.min(1, frame / (TOTAL_FRAMES - 1))));
   const p = path.getPointAt(t);
-  const targetT = t < 0.96 ? Math.min(1, t + 0.032) : Math.max(0, t - 0.045);
-  const target = path.getPointAt(targetT);
   camera.position.set(p.x + cameraOffset, p.y, p.z);
-  camera.lookAt(target.x + cameraOffset * 0.16, target.y, target.z);
+  camera.lookAt(p.x * 0.18 + cameraOffset * 0.16, p.y * 0.18, p.z - 5.0);
   camera.rotateZ(Math.sin(frame / 94) * 0.018);
   camera.updateProjectionMatrix();
   return null;
