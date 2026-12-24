@@ -12,10 +12,10 @@ const tileData=[
 ];
 const GlassTile:React.FC<{name:string;line:string;tone:string;at:number;side:number}> = ({name,line,tone,at,side})=>{
  const f=useCurrentFrame(),d=f-at,p=easeOutBack(d/18),fade=smoothstep(at-7,at+5,f)*(1-smoothstep(at+96,at+110,f)),drift=(1-easeOutCubic(d/28))*side*170;
- return <div style={{position:"absolute",left:"50%",top:930,width:760,height:210,marginLeft:-380,opacity:fade,transform:"translate3d("+(side*150+drift)+"px,"+((1-p)*70)+"px,0) rotate("+side*5+"deg) scale("+(0.88+.12*easeOutCubic(d/20))+")",borderRadius:34,padding:"30px 38px",boxSizing:"border-box",background:"linear-gradient(135deg,#ffffff30,#c6e7ff10)",border:"1px solid #e3f5ff6e",boxShadow:"0 30px 75px #02071188,inset 0 1px 0 #ffffff70",backdropFilter:"blur(24px)",color:"#f4f8ff"}}>
+ return <div style={{position:"absolute",left:"50%",top:1320,width:680,height:180,marginLeft:-340,opacity:fade,transform:"translate3d("+(side*150+drift)+"px,"+((1-p)*70)+"px,0) rotate("+side*5+"deg) scale("+(0.88+.12*easeOutCubic(d/20))+")",borderRadius:34,padding:"24px 30px",boxSizing:"border-box",background:"linear-gradient(135deg,#ffffff30,#c6e7ff10)",border:"1px solid #e3f5ff6e",boxShadow:"0 30px 75px #02071188,inset 0 1px 0 #ffffff70",backdropFilter:"blur(24px)",color:"#f4f8ff"}}>
   <div style={{display:"flex",alignItems:"center",gap:22}}>
-   <div style={{width:68,height:68,borderRadius:22,background:"linear-gradient(145deg,"+tone+",#ffffff99)",boxShadow:"0 12px 28px "+tone+"66",display:"grid",placeItems:"center",fontSize:34,fontWeight:900,color:"#122238"}}>M</div>
-   <div><div style={{fontSize:38,fontWeight:850,letterSpacing:"-.04em"}}>{name}</div><div style={{fontSize:24,color:"#c8d9ee",marginTop:7}}>{line}</div></div>
+   <div style={{width:58,height:58,borderRadius:19,background:"linear-gradient(145deg,"+tone+",#ffffff99)",boxShadow:"0 12px 28px "+tone+"66",display:"grid",placeItems:"center",fontSize:34,fontWeight:900,color:"#122238"}}>M</div>
+   <div><div style={{fontSize:32,fontWeight:850,letterSpacing:"-.04em"}}>{name}</div><div style={{fontSize:21,color:"#c8d9ee",marginTop:7}}>{line}</div></div>
   </div>
  </div>;
 };
@@ -41,10 +41,10 @@ const Story:React.FC=()=>{
    <HeroActor start={0} end={660} mood={mood as any} size={440} top={880}/>
    {tileData.map((tile,i)=><GlassTile key={tile.name} {...tile} side={i===1?1:i===2?-1:0}/>)}
    <Sequence from={0} durationInFrames={85}><Word text="Смотри, что можно создать." at={18} top={390} size={32} accent/></Sequence>
-   <Sequence from={85} durationInFrames={140}><Word text="NEURO DUO · ИСПЫТАНИЯ С ДРУЗЬЯМИ" at={95} top={420} size={30} accent/></Sequence>
-   <Sequence from={225} durationInFrames={140}><Word text="Влияние начинается с тебя." at={240} top={420} size={34} accent/></Sequence>
-   <Sequence from={365} durationInFrames={140}><Word text="10 вопросов. Кто знает тебя лучше?" at={380} top={420} size={32} accent/></Sequence>
-   <Sequence from={505} durationInFrames={155}><Word text="ТРИ МИНИ-АПА В TELEGRAM" at={510} top={390} size={28} accent/><Word text="ОТКРОЙ БОЛЬШЕ ВОЗМОЖНОСТЕЙ" at={545} top={500} size={56}/><Word text="ПОДПИСЫВАЙСЯ НА КАНАЛ" at={585} top={1390} size={30} accent/><Word text="@app_1m" at={610} top={1450} size={50}/></Sequence>
+   <Sequence from={85} durationInFrames={140}><Word text="NEURO DUO · ИСПЫТАНИЯ С ДРУЗЬЯМИ" at={10} top={420} size={30} accent/></Sequence>
+   <Sequence from={225} durationInFrames={140}><Word text="Влияние начинается с тебя." at={15} top={420} size={34} accent/></Sequence>
+   <Sequence from={365} durationInFrames={140}><Word text="10 вопросов. Кто знает тебя лучше?" at={15} top={420} size={32} accent/></Sequence>
+   <Sequence from={505} durationInFrames={155}><Word text="ТРИ МИНИ-АПА В TELEGRAM" at={5} top={390} size={28} accent/><Word text="ОТКРОЙ БОЛЬШЕ ВОЗМОЖНОСТЕЙ" at={40} top={500} size={56}/><Word text="ПОДПИСЫВАЙСЯ НА КАНАЛ" at={80} top={1390} size={30} accent/><Word text="@app_1m" at={105} top={1450} size={50}/></Sequence>
   </div>
  </CinematicWorld>;
 };
