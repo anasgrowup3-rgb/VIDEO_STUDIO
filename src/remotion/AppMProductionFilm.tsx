@@ -4,7 +4,7 @@ import "@fontsource-variable/manrope";
 import {HeroV2} from "../components/appm/HeroV2";
 import {CinematicWorld} from "./production/CinematicWorld";
 import {AudioCueTrack} from "./production/AudioCueTrack";
-import {easeOutBack,easeOutCubic,smoothstep} from "./production/cinematic-motion";
+import {easeOutBack,easeOutCubic,hermite,smoothstep} from "./production/cinematic-motion";
 const FONT='"Manrope Variable",Manrope,sans-serif';
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
 const phase=(f:number,a:number,b:number)=>smoothstep(a-8,a+5,f)*(1-smoothstep(b-8,b+6,f));
@@ -49,7 +49,7 @@ const Story:React.FC=()=>{
   <div style={{position:"absolute",inset:0,transformStyle:"preserve-3d",fontFamily:FONT}}>
    <Title text="ТЕХНОЛОГИИ" start={0} end={84} top={265} size={90}/>
    <Title text="КОТОРЫЕ МОЖНО СОЗДАВАТЬ" start={18} end={84} top={375} size={37} accent/>
-   <Robot start={0} end={660} size={610} x={f>=85&&f<225?36:50} top={f<225?770:f<365?740:f<505?780:720} mood={f<80?"look":f<225?"hop":f<365?"happy":f<505?"wave":"happy"}/>
+   <Robot start={0} end={660} size={610} x={heroX} top={heroY} mood={f<80?"look":f<225?"hop":f<365?"happy":f<505?"wave":"happy"}/>
    <Title text="СОЗДАВАЙ ВМЕСТЕ" start={85} end={225} top={255} size={72}/>
    <Title text="ИСПЫТАНИЯ С ДРУЗЬЯМИ" start={102} end={225} top={365} size={34} accent/>
    <Robot start={88} end={225} size={430} x={22} top={930} mood="wave" delay={3}/>
