@@ -19,6 +19,8 @@ try{
   check("File size below 50MB",size<50*1024*1024,(size/1048576).toFixed(2)+" MB");
   const decode=await exec("ffmpeg",["-hide_banner","-v","error","-i",out+"/appm-production-final.mp4","-f","null","-"]);
   check("Full video/audio decode",true,decode.trim()||"FFmpeg decoded the complete file without errors");
+  const motion=JSON.parse(await exec("node",["scripts/qa-frame-motion.mjs",out+"/appm-production-final.mp4"]));
+  check("Sampled motion continuity / no velocity spikes",motion.pass,JSON.stringify(motion));
   const black=await exec("ffmpeg",["-hide_banner","-i",out+"/appm-production-final.mp4","-vf","blackdetect=d=0.12:pix_th=0.08","-an","-f","null","-"]);
   const blackSegments=(black.match(/black_start:/g)||[]).length;
   check("No full-black segments longer than 120ms",blackSegments===0,blackSegments?black.split("\n").filter(x=>x.includes("black_start:")).join("; "):"none detected");
