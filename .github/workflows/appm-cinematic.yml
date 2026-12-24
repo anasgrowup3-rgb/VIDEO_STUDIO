@@ -1,0 +1,50 @@
+name: APP M Cinematic Promo QC
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/remotion/AppMCinematicAd.tsx"
+      - "src/remotion/Root.tsx"
+      - "src/components/appm/**"
+      - "scripts/*appm*"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/appm-cinematic.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: appm-cinematic-qc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-and-inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: Render APP M cinematic ad and run QC
+        run: npm run render:appm-cinematic
+      - name: Upload MP4, contact sheet and QC report
+        uses: actions/upload-artifact@v7
+        with:
+          name: appm-cinematic-test
+          path: |
+            out/appm-cinematic-test.mp4
+            out/appm-cinematic-contact-sheet.jpg
+            out/appm-cinematic-report.json
+          if-no-files-found: error
+          retention-days: 30

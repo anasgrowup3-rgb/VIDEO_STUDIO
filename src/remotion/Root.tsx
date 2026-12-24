@@ -9,6 +9,7 @@ import { ProjectShowcase, type ProjectShowcaseProps } from "./ProjectShowcase";
 import { FirstCinematicTikTok } from "./FirstCinematicTikTok";
 import { AppNestScene1, AppNestScene2, AppNestScene3, AppNestScene4, AppNestScene5 } from "./AppNestPromoScenes";
 import { ThreeDExplainer, type ThreeDExplainerProps } from "./ThreeDExplainer";
+import { AppMCinematicAd } from "./AppMCinematicAd";
 
 const defaultProps: MainVideoProps = {
   title: "Your story starts here",
@@ -46,6 +47,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ProjectShowcase" component={ProjectShowcase} durationInFrames={720} fps={30} width={1080} height={1920}
       defaultProps={{ projectName: "Your Project", tagline: "A product worth discovering.", description: "Showcase your digital product.", features: ["Designed to help teams", "Built for real workflows", "Ready to explore"], sourceUrl: "example.com", screenshotPaths: [], audioPath: "", accentColor: "#8bb8ff", durationSeconds: 24, outputWidth: 1080, outputHeight: 1920, fps: 30 } satisfies ProjectShowcaseProps}
       calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Math.round(props.durationSeconds * props.fps)), width: props.outputWidth, height: props.outputHeight, fps: props.fps })} />
+    <Composition id="AppMCinematicAd" component={AppMCinematicAd} durationInFrames={660} fps={30} width={1080} height={1920} />
     <Composition id="Main" component={MainVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={defaultProps} />
     <ResourceShowcase />
     <RenderCompRoot />
