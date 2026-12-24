@@ -149,10 +149,21 @@ const RobotHero: React.FC<{ position: [number, number, number]; frame: number; s
   const blinkPhase = ((frame + variant * 37) % 143);
   const blink = blinkPhase > 132 ? interpolate(blinkPhase, [132, 135, 142], [1, 0.09, 1], clamp) : 1;
   const idle = Math.sin((frame + variant * 8) / 17);
-  const hopT = Math.max(0, frame - 84 - variant * 3);
-  const hop = hopT < 34 ? Math.exp(-hopT * 0.105) * Math.sin(hopT * 0.19) : 0;
-  const anticipation = interpolate(frame, [78, 84, 90], [0, 1, 0], clamp);
-  const landing = interpolate(frame, [112, 115, 127], [0, 1, 0], clamp);
+  const hopPulse = (at: number) => {
+    const t = frame - at - variant * 3;
+    return t < 0 || t > 38 ? 0 : Math.exp(-t * 0.105) * Math.sin(t * 0.19);
+  };
+  const hop = hopPulse(84) + hopPulse(226) * 0.68 + hopPulse(458) * 0.9;
+  const anticipation = Math.max(
+    interpolate(frame, [78, 84, 90], [0, 1, 0], clamp),
+    interpolate(frame, [220, 226, 232], [0, 0.72, 0], clamp),
+    interpolate(frame, [452, 458, 464], [0, 0.9, 0], clamp)
+  );
+  const landing = Math.max(
+    interpolate(frame, [112, 115, 127], [0, 1, 0], clamp),
+    interpolate(frame, [254, 258, 270], [0, 0.72, 0], clamp),
+    interpolate(frame, [486, 490, 502], [0, 0.9, 0], clamp)
+  );
   const squash = Math.max(anticipation * 0.12, landing * 0.15);
   const sx = 1 + squash * 0.72 - hop * 0.035;
   const sy = 1 - squash + hop * 0.12;
@@ -293,10 +304,13 @@ const WordDrums: React.FC<{ frame: number }> = ({ frame }) => {
 
 const WorldScene: React.FC<{ cameraOffset: number }> = ({ cameraOffset }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
   const path = useMemo(makePath, []);
   const backOut = (x: number) => { const c = 1.70158; const y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; };
-  const split = interpolate(frame, [92, 106, 196, 210], [0, 1.08, 1, 0], { ...clamp, easing: (x) => backOut(x) });
+  const split = Math.max(
+    0,
+    interpolate(frame, [92, 106], [0, 1.08], { ...clamp, easing: (x) => backOut(x) }),
+    interpolate(frame, [196, 210], [1, 0], clamp)
+  );
   const squash = Math.max(interpolate(frame, [205, 210, 216], [0, 1, 0], clamp), interpolate(frame, [448, 453, 460], [0, 0.9, 0], clamp));
   const stretch = Math.max(interpolate(frame, [218, 230, 245], [0, 1, 0], clamp), interpolate(frame, [458, 470, 484], [0, 1, 0], clamp));
   const hook = fade(frame, 0, 90, 12);
