@@ -9,4 +9,5 @@ await save("appm-impact.wav",.42,t=>{const e=env(t,.42,.002,.25);return(.3*Math.
 await save("appm-portal.wav",.85,(t,i)=>{const p=t/.85,e=Math.sin(Math.PI*p)**1.2,noise=(Math.sin(i*12.9898)+Math.sin(i*78.233))*.05;return(noise+.2*Math.sin(2*Math.PI*(180+720*p)*t)+.08*Math.sin(2*Math.PI*62*t))*e;});
 await save("appm-click.wav",.14,t=>{const e=env(t,.14,.002,.07);return(.23*Math.sin(2*Math.PI*1700*t)*Math.exp(-t*35)+.1*Math.sin(2*Math.PI*380*t)*Math.exp(-t*28))*e;});
 await save("appm-rise.wav",1.1,t=>{const p=t/1.1;return(.12*Math.sin(2*Math.PI*(180+820*p)*t)+.04*Math.sin(2*Math.PI*45*t))*p;});
-await save("appm-ambient.wav",22,t=>{const bed=.018*Math.sin(2*Math.PI*41*t)+.012*Math.sin(2*Math.PI*57.3*t)+.008*Math.sin(2*Math.PI*83.1*t)+.006*Math.sin(2*Math.PI*(0.2+0.4*Math.sin(t/7))*t);const air=.003*Math.sin(2*Math.PI*733*t)*Math.sin(2*Math.PI*t/9);return (bed+air)*Math.min(1,t/.8,(22-t)/1.2);});\nconsole.log("Generated original APP M music, ambient bed and SFX.");
+await save("appm-ambient.wav",22,t=>{const bed=.018*Math.sin(2*Math.PI*41*t)+.012*Math.sin(2*Math.PI*57.3*t)+.008*Math.sin(2*Math.PI*83.1*t)+.006*Math.sin(2*Math.PI*(0.2+0.4*Math.sin(t/7))*t);const air=.003*Math.sin(2*Math.PI*733*t)*Math.sin(2*Math.PI*t/9);return (bed+air)*Math.min(1,t/.8,(22-t)/1.2);});
+console.log("Generated original APP M music, ambient bed and SFX.");
