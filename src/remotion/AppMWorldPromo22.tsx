@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { ThreeCanvas } from "@remotion/three";
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { useFrame, useThree } from "@react-three/fiber";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -126,17 +126,6 @@ const GlassTile: React.FC<{ position: [number, number, number]; rotation?: [numb
     {kind === "who" && Array.from({ length: 10 }, (_, i) => <mesh key={i} position={[-0.31 + (i % 5) * 0.155, -0.24 + Math.floor(i / 5) * 0.22, 0.18]}><sphereGeometry args={[0.035, 12, 10]} /><meshBasicMaterial color="#F7FFFF" /></mesh>)}
   </group>;
 };
-
-const Orb: React.FC<{ position: [number, number, number]; scale?: [number, number, number]; opacity?: number; tint?: string }> =
-({ position, scale = [1, 1, 1], opacity = 1, tint = "#D9D2FF" }) => <group position={position} scale={scale}>
-  <mesh><sphereGeometry args={[0.48, 48, 36]} /><meshPhysicalMaterial color={tint} emissive="#6250C7" emissiveIntensity={0.22} roughness={0.16} metalness={0.1} clearcoat={1} clearcoatRoughness={0.05} transparent opacity={opacity} /></mesh>
-  <mesh position={[-0.16, 0.08, 0.405]} scale={0.92}><sphereGeometry args={[0.085, 24, 20]} /><meshBasicMaterial color="#17172C" transparent opacity={opacity} /></mesh>
-  <mesh position={[0.16, 0.08, 0.405]} scale={0.92}><sphereGeometry args={[0.085, 24, 20]} /><meshBasicMaterial color="#17172C" transparent opacity={opacity} /></mesh>
-  <mesh position={[-0.18, 0.12, 0.47]}><sphereGeometry args={[0.022, 12, 10]} /><meshBasicMaterial color="#FFFFFF" transparent opacity={opacity} /></mesh>
-  <mesh position={[0.14, 0.12, 0.47]}><sphereGeometry args={[0.022, 12, 10]} /><meshBasicMaterial color="#FFFFFF" transparent opacity={opacity} /></mesh>
-  <mesh scale={1.34}><sphereGeometry args={[0.48, 32, 24]} /><meshBasicMaterial color="#9C8AFF" transparent opacity={0.055 * opacity} /></mesh>
-</group>;
-
 
 const RobotHero: React.FC<{ position: [number, number, number]; frame: number; scale?: number; tint?: string; variant?: number }> = ({
   position, frame, scale = 0.66, tint = "#87949D", variant = 0
