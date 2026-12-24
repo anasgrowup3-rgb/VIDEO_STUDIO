@@ -235,9 +235,9 @@ const HeroGuide: React.FC<{ path: THREE.CatmullRomCurve3; frame: number; split: 
   const bob = Math.sin(frame / 12) * 0.035;
   const scale = 0.72 + stretch * 0.04 - squash * 0.035;
   return <>
-    <RobotHero position={[p.x - split * 0.72, p.y - 0.58 + bob, p.z - 0.1]} frame={frame} scale={scale} />
-    {split > 0.01 && <RobotHero position={[p.x + split * 0.72, p.y - 0.58 - bob * 0.5, p.z - 0.18]} frame={frame - 4} scale={scale * split * 0.9} tint="#A8B8B8" variant={1} />}
-    <mesh position={[p.x - 0.38, p.y - 1.28, p.z - 0.6]} scale={[0.62 + stretch * 0.2, 0.08, 0.16]}>
+    <RobotHero position={[p.x - split * 0.72, p.y - 0.58 + bob, p.z - 3.15]} frame={frame} scale={scale} />
+    {split > 0.01 && <RobotHero position={[p.x + split * 0.72, p.y - 0.58 - bob * 0.5, p.z - 3.28]} frame={frame - 4} scale={scale * split * 0.9} tint="#A8B8B8" variant={1} />}
+    <mesh position={[p.x - 0.38, p.y - 1.28, p.z - 3.55]} scale={[0.62 + stretch * 0.2, 0.08, 0.16]}>
       <sphereGeometry args={[1, 28, 20]} /><meshBasicMaterial color="#9B8AFF" transparent opacity={0.12} depthWrite={false} />
     </mesh>
   </>;
