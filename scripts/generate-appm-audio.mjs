@@ -1,12 +1,97 @@
 import { mkdir, writeFile } from "node:fs/promises";
-const RATE=48000,DIR="public/assets/appm";await mkdir(DIR,{recursive:true});
-function wav(samples){const data=Buffer.alloc(samples.length*4);for(let i=0;i<samples.length;i++){const v=Math.max(-1,Math.min(1,samples[i]));data.writeInt16LE(Math.round(v*32767),i*4);data.writeInt16LE(Math.round(v*32767),i*4+2);}const h=Buffer.alloc(44);h.write("RIFF",0);h.writeUInt32LE(36+data.length,4);h.write("WAVE",8);h.write("fmt ",12);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(2,22);h.writeUInt32LE(RATE,24);h.writeUInt32LE(RATE*4,28);h.writeUInt16LE(4,32);h.writeUInt16LE(16,34);h.write("data",36);h.writeUInt32LE(data.length,40);return Buffer.concat([h,data]);}
-async function save(name,d,fn){const n=Math.floor(RATE*d),a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=fn(i/RATE,i,n);await writeFile(DIR+"/"+name,wav(a));}
-const env=(t,d,a=.004,r=.09)=>Math.max(0,Math.min(1,t/a,(d-t)/r));
-await save("appm-music.wav",20.15,t=>{const beat=60/112,phase=t%beat,kick=Math.sin(2*Math.PI*58*phase)*Math.exp(-phase*17),bass=(Math.sin(2*Math.PI*55*t)+.42*Math.sin(2*Math.PI*82.4*t))*.06,pulse=(Math.sin(2*Math.PI*220*t)+.65*Math.sin(2*Math.PI*277.18*t)+.42*Math.sin(2*Math.PI*329.63*t))*.032,pad=(Math.sin(2*Math.PI*110*t)+.55*Math.sin(2*Math.PI*164.81*t)+.25*Math.sin(2*Math.PI*220*t))*.035,tick=Math.exp(-(((phase-.015)/.009)**2))*.07,swell=.75+.25*Math.sin(2*Math.PI*t/8),fade=Math.min(1,t/.45,(20.15-t)/1.1);return(kick*.17+bass+pulse+pad+tick)*swell*Math.max(0,fade);});
-await save("appm-hit.wav",.52,t=>{const e=env(t,.52,.003,.31);return(.36*Math.sin(2*Math.PI*(74-24*t)*t)*Math.exp(-t*5)+.13*Math.sin(2*Math.PI*1450*t)*Math.exp(-t*22))*e;});
-await save("appm-impact.wav",.42,t=>{const e=env(t,.42,.002,.25);return(.3*Math.sin(2*Math.PI*92*t)*Math.exp(-t*9)+.14*Math.sin(2*Math.PI*2100*t)*Math.exp(-t*26))*e;});
-await save("appm-portal.wav",.85,(t,i)=>{const p=t/.85,e=Math.sin(Math.PI*p)**1.2,noise=(Math.sin(i*12.9898)+Math.sin(i*78.233))*.05;return(noise+.2*Math.sin(2*Math.PI*(180+720*p)*t)+.08*Math.sin(2*Math.PI*62*t))*e;});
-await save("appm-click.wav",.14,t=>{const e=env(t,.14,.002,.07);return(.23*Math.sin(2*Math.PI*1700*t)*Math.exp(-t*35)+.1*Math.sin(2*Math.PI*380*t)*Math.exp(-t*28))*e;});
-await save("appm-rise.wav",1.1,t=>{const p=t/1.1;return(.12*Math.sin(2*Math.PI*(180+820*p)*t)+.04*Math.sin(2*Math.PI*45*t))*p;});
-console.log("Generated original APP M music and SFX.");
+import { resolve } from "node:path";
+
+const RATE = 48_000;
+const OUT = resolve("public/assets/appm");
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const envelope = (t, duration, attack, release) =>
+  Math.min(clamp(t / attack), clamp((duration - t) / release));
+const seeded = (seed) => {
+  let state = seed >>> 0;
+  return () => { state = (1664525 * state + 1013904223) >>> 0; return state / 0xffffffff * 2 - 1; };
+};
+
+async function writeStereoWav(name, left, right) {
+  const frames = left.length, bytes = frames * 4;
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0); header.writeUInt32LE(36 + bytes, 4); header.write("WAVE", 8);
+  header.write("fmt ", 12); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(2, 22); header.writeUInt32LE(RATE, 24); header.writeUInt32LE(RATE * 4, 28);
+  header.writeUInt16LE(4, 32); header.writeUInt16LE(16, 34); header.write("data", 36); header.writeUInt32LE(bytes, 40);
+  const data = Buffer.alloc(bytes);
+  for (let i = 0; i < frames; i++) {
+    data.writeInt16LE(Math.round(clamp(left[i], -1, 1) * 32767), i * 4);
+    data.writeInt16LE(Math.round(clamp(right[i], -1, 1) * 32767), i * 4 + 2);
+  }
+  await writeFile(resolve(OUT, name), Buffer.concat([header, data]));
+}
+
+async function renderMusic() {
+  const duration = 22, frames = duration * RATE;
+  const left = new Float32Array(frames), right = new Float32Array(frames);
+  const bpm = 112, beat = 60 / bpm;
+  const chords = [
+    [130.81, 155.56, 196.00], [110.00, 130.81, 164.81],
+    [146.83, 174.61, 220.00], [123.47, 146.83, 185.00]
+  ];
+  const noise = seeded(0xA991);
+  for (let i = 0; i < frames; i++) {
+    const t = i / RATE, bar = Math.floor(t / (beat * 4)) % chords.length;
+    const chord = chords[bar], local = (t % (beat * 4)) / (beat * 4);
+    const fade = envelope(t, duration, 0.9, 1.1);
+    const phase = t % beat;
+    const kickEnv = Math.exp(-phase * 17);
+    let pad = 0;
+    for (let j = 0; j < chord.length; j++) {
+      const f = chord[j];
+      pad += Math.sin(2 * Math.PI * f * t + Math.sin(t * 0.31 + j) * 0.08) * (j === 0 ? 0.12 : 0.075);
+      pad += Math.sin(2 * Math.PI * f * 2.003 * t) * 0.018;
+    }
+    const bass = Math.sin(2 * Math.PI * (55 + (bar % 2) * 5) * t) * (0.12 + Math.pow(Math.max(0, 1 - phase / 0.32), 3) * 0.16);
+    const kick = Math.sin(2 * Math.PI * (74 - 28 * clamp(phase / 0.18)) * t) * kickEnv * 0.2;
+    const air = noise() * 0.005 * (0.5 + 0.5 * Math.sin(t * 0.17));
+    const sample = (pad + bass + kick + air) * fade * 0.8;
+    left[i] = sample * (0.97 + 0.03 * Math.sin(local * Math.PI * 2));
+    right[i] = sample * (0.97 + 0.03 * Math.cos(local * Math.PI * 2));
+  }
+  await writeStereoWav("appm-music.wav", left, right);
+}
+
+async function renderEffect(name, duration, synth) {
+  const frames = Math.ceil(duration * RATE), left = new Float32Array(frames), right = new Float32Array(frames);
+  const random = seeded(name.length * 313 + frames);
+  let peak = 0;
+  for (let i = 0; i < frames; i++) {
+    const t = i / RATE, sample = synth(t, duration, random);
+    left[i] = sample * 0.82;
+    right[i] = sample * 0.78 + Math.sin(t * 31) * sample * 0.015;
+    peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
+  }
+  const gain = peak > 0.88 ? 0.88 / peak : 1;
+  for (let i = 0; i < frames; i++) { left[i] *= gain; right[i] *= gain; }
+  await writeStereoWav(name + ".wav", left, right);
+}
+
+await mkdir(OUT, { recursive: true });
+await renderMusic();
+await renderEffect("appm-hit", 0.72, (t, d, rand) => {
+  const env = Math.exp(-t * 7.8), f = 92 - 42 * clamp(t / d);
+  return (Math.sin(2 * Math.PI * f * t) * 0.75 + rand() * Math.exp(-t * 34) * 0.18) * env;
+});
+await renderEffect("appm-impact", 0.82, (t, d, rand) => {
+  const env = Math.exp(-t * 5.5), f = 128 - 86 * clamp(t / d);
+  return (Math.sin(2 * Math.PI * f * t) * 0.78 + rand() * Math.exp(-t * 16) * 0.25) * env;
+});
+await renderEffect("appm-portal", 1.35, (t, d, rand) => {
+  const p = clamp(t / d), env = Math.sin(Math.PI * p) ** 1.4;
+  return (rand() * 0.22 + Math.sin(2 * Math.PI * (180 * t + 360 * t * t)) * 0.24 + Math.sin(2 * Math.PI * (420 + 540 * p) * t) * 0.12) * env;
+});
+await renderEffect("appm-click", 0.2, (t, d, rand) => {
+  const env = Math.exp(-t * 38);
+  return (Math.sin(2 * Math.PI * 1450 * t) * 0.5 + Math.sin(2 * Math.PI * 2180 * t) * 0.2 + rand() * 0.12) * env;
+});
+await renderEffect("appm-rise", 1.55, (t, d, rand) => {
+  const p = clamp(t / d), env = Math.sin(Math.PI * p) ** 0.8, f = 150 + 680 * p * p;
+  return (Math.sin(2 * Math.PI * f * t) * 0.34 + Math.sin(2 * Math.PI * f * 1.5 * t) * 0.16 + rand() * 0.08) * env;
+});
+console.log("Generated 22-second deterministic APP M score and five original SFX files.");
