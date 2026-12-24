@@ -44,7 +44,7 @@ const FinaleTiles:React.FC=()=>{
  return <>{items.map(([label,color],i)=>{const x=[23,50,77][i],y=1420+Math.sin(f/18+i)*12;return <div key={label} style={{position:"absolute",left:x+"%",top:y,width:255,height:118,marginLeft:-127,display:"grid",placeItems:"center",borderRadius:28,background:"linear-gradient(145deg,#ffffff30,#ffffff0d)",border:"1px solid #e4f4ff88",boxShadow:"0 18px 45px #02071288,inset 0 1px 0 #ffffff77",backdropFilter:"blur(18px)",fontFamily:FONT,fontSize:22,fontWeight:900,color:"#f5fbff",opacity:o,transform:"translateY("+(1-easeOutCubic((f-510)/26))*70+"px) scale("+(.88+.12*easeOutCubic((f-510)/25))+")"}}>{label}</div>})}</>;
 };
 const Story:React.FC=()=>{
- const f=useCurrentFrame();
+ const f=useCurrentFrame(),heroX=hermite([{frame:0,value:50},{frame:100,value:36},{frame:210,value:36},{frame:280,value:50},{frame:660,value:50}],f),heroY=hermite([{frame:0,value:770},{frame:100,value:820},{frame:210,value:820},{frame:280,value:740},{frame:390,value:790},{frame:510,value:790},{frame:550,value:720},{frame:660,value:720}],f);
  return <CinematicWorld>
   <div style={{position:"absolute",inset:0,transformStyle:"preserve-3d",fontFamily:FONT}}>
    <Title text="ТЕХНОЛОГИИ" start={0} end={84} top={265} size={90}/>
@@ -52,8 +52,7 @@ const Story:React.FC=()=>{
    <Robot start={0} end={660} size={610} x={heroX} top={heroY} mood={f<80?"look":f<225?"hop":f<365?"happy":f<505?"wave":"happy"}/>
    <Title text="СОЗДАВАЙ ВМЕСТЕ" start={85} end={225} top={255} size={72}/>
    <Title text="ИСПЫТАНИЯ С ДРУЗЬЯМИ" start={102} end={225} top={365} size={34} accent/>
-   <Robot start={88} end={225} size={430} x={22} top={930} mood="wave" delay={3}/>
-   <Robot start={88} end={225} size={430} x={78} top={930} mood="hop" delay={8}/>
+   <Robot start={88} end={225} size={430} x={73} top={930} mood="hop" delay={8}/>
    <EnergyBall/>
    <GlassTile label="NEURO DUO" sub="Испытания с друзьями" start={110} end={215} x={50} top={1390} accent="#84b9f5" angle={-8}/>
    <Title text="ВЛИЯЙ НА МИР" start={225} end={365} top={255} size={78}/>
