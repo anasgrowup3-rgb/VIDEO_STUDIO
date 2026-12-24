@@ -1,11 +1,11 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import HeroV2 from "../components/appm/HeroV2";
 
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const ease=(v:number)=>{const t=clamp(v);return t*t*(3-2*t)};
 const enter=(f:number,a:number,b:number)=>ease((f-a)/(b-a));
-const show=(f:number,a:number,b:number,c:number,d:number)=>enter(f,a,b)*(1-enter(f,c,d));
+const show=(f:number,a:number,b:number,c:number,d:number)=>enter(f,a,b)*(c>=d?1:1-enter(f,c,d));
 
 const TextBeat:React.FC<{from:number;to:number;top:number;children:React.ReactNode;size?:number;center?:boolean;mint?:boolean}> = ({from,to,top,children,size=82,center=false,mint=false})=>{
  const f=useCurrentFrame(), p=enter(f,from,from+22), out=1-enter(f,to-16,to+8);
@@ -32,13 +32,13 @@ const Dust:React.FC<{frame:number}> = ({frame})=><>{Array.from({length:36},(_,i)
 export const AppMCinematicAd:React.FC=()=>{
  const f=useCurrentFrame(),{fps}=useVideoConfig();
  const intro=spring({frame:f,fps,config:{damping:18,stiffness:72,mass:1.1}});
- const cx=interpolate(f,[0,120,240,360,480,660],[-24,28,-18,32,-10,0]);
- const cy=interpolate(f,[0,120,240,360,480,660],[12,-28,16,-24,18,0]);
- const cz=interpolate(f,[0,100,220,340,470,660],[-90,72,-58,96,-92,35]);
- const rot=interpolate(f,[0,120,240,360,480,660],[1.8,-2.4,1.2,-2,1.5,0]);
+ const cx=interpolate(f,[0,120,240,360,480,660],[-24,28,-18,32,-10,0],{easing:Easing.inOut(Easing.cubic)});
+ const cy=interpolate(f,[0,120,240,360,480,660],[12,-28,16,-24,18,0],{easing:Easing.inOut(Easing.cubic)});
+ const cz=interpolate(f,[0,100,220,340,470,660],[-90,72,-58,96,-92,35],{easing:Easing.inOut(Easing.cubic)});
+ const rot=interpolate(f,[0,120,240,360,480,660],[1.8,-2.4,1.2,-2,1.5,0],{easing:Easing.inOut(Easing.cubic)});
  const duo=show(f,94,114,202,220), influence=show(f,218,238,322,340), quiz=show(f,335,355,452,472), finale=enter(f,470,520);
- const ballX=interpolate(f,[110,142,165,190],[500,820,360,560],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
- const ballY=interpolate(f,[110,142,165,190],[870,760,680,850],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+ const ballX=interpolate(f,[110,142,165,190],[500,820,360,560],{extrapolateLeft:"clamp",extrapolateRight:"clamp",easing:Easing.inOut(Easing.cubic)});
+ const ballY=interpolate(f,[110,142,165,190],[870,760,680,850],{extrapolateLeft:"clamp",extrapolateRight:"clamp",easing:Easing.inOut(Easing.cubic)});
  return <AbsoluteFill style={{overflow:"hidden",perspective:1250,background:"radial-gradient(ellipse at 50% 16%,#eaf5f8 0%,#aebfca 42%,#667b91 100%)"}}>
   <AbsoluteFill style={{background:"radial-gradient(ellipse at 20% 38%,#c3b8ff8a,transparent 34%),radial-gradient(ellipse at 84% 63%,#86f1d65c,transparent 29%),radial-gradient(ellipse at 53% 100%,#243e5b8a,transparent 48%)"}}/>
   <div style={{position:"absolute",inset:"-16%",background:"conic-gradient(from 20deg at 52% 48%,transparent 0deg,#ffffff18 34deg,transparent 78deg,#9b8cff22 132deg,transparent 195deg,#b6fff01c 260deg,transparent 330deg)",filter:"blur(38px)",transform:`rotate(${f*.08}deg)`}}/>
