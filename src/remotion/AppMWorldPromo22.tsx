@@ -401,11 +401,11 @@ const AppMAudioCue: React.FC<{ from: number; duration: number; file: string; gai
 export const AppMWorldPromo22: React.FC<{ cameraOffset?: number }> = ({ cameraOffset = 0 }) => {
   const frame = useCurrentFrame();
   return <AbsoluteFill style={{ background: "#0A0718", overflow: "hidden" }}>
-    <Audio src={staticFile("assets/appm/appm-music.wav")} volume={(f) => interpolate(f, [0, 45, 620, 660], [0, 0.34, 0.34, 0], clamp)} />
-    <AppMAudioCue from={0} duration={34} file="appm-hit.wav" gain={0.34} />
-    <AppMAudioCue from={88} duration={36} file="appm-impact.wav" gain={0.28} />
-    <AppMAudioCue from={204} duration={40} file="appm-portal.wav" gain={0.3} />
-    <AppMAudioCue from={324} duration={28} file="appm-click.wav" gain={0.2} />
+    <Audio src={staticFile("assets/appm/appm-music.wav")} volume={(f) => interpolate(f, [0, 45, 620, 660], [0, 0.78, 0.78, 0], clamp)} />
+    <AppMAudioCue from={0} duration={34} file="appm-hit.wav" gain={0.5} />
+    <AppMAudioCue from={88} duration={36} file="appm-impact.wav" gain={0.42} />
+    <AppMAudioCue from={204} duration={40} file="appm-portal.wav" gain={0.45} />
+    <AppMAudioCue from={324} duration={28} file="appm-click.wav" gain={0.32} />
     <AppMAudioCue from={448} duration={44} file="appm-rise.wav" gain={0.28} />
     <AppMAudioCue from={588} duration={42} file="appm-hit.wav" gain={0.36} />
     <ThreeCanvas width={1080} height={1920} dpr={1} camera={{ position: [0, 0, 16], fov: 52, near: 0.1, far: 120 }} gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}>
