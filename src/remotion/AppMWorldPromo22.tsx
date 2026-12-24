@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { ThreeCanvas } from "@remotion/three";
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { useFrame, useThree } from "@react-three/fiber";
-import { gsap } from "gsap";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -13,7 +12,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 export const CHANNEL_HANDLE = "@app_1m";
 const TOTAL_FRAMES = 660;
 const clamp = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
-const cameraEase = gsap.parseEase("power1.inOut");
+const cameraEase = (t: number) => t * t * (3 - 2 * t);
 const fade = (f: number, start: number, end: number, edge = 14) =>
   interpolate(f, [start, start + edge, end - edge, end], [0, 1, 1, 0], clamp);
 
@@ -138,13 +137,81 @@ const Orb: React.FC<{ position: [number, number, number]; scale?: [number, numbe
   <mesh scale={1.34}><sphereGeometry args={[0.48, 32, 24]} /><meshBasicMaterial color="#9C8AFF" transparent opacity={0.055 * opacity} /></mesh>
 </group>;
 
+
+const RobotHero: React.FC<{ position: [number, number, number]; frame: number; scale?: number; tint?: string; variant?: number }> = ({
+  position, frame, scale = 0.66, tint = "#87949D", variant = 0
+}) => {
+  const headGeo = useMemo(() => new RoundedBoxGeometry(1.92, 1.48, 0.92, 8, 0.16), []);
+  const screenGeo = useMemo(() => new RoundedBoxGeometry(1.40, 0.82, 0.12, 8, 0.12), []);
+  const eyeGeo = useMemo(() => new RoundedBoxGeometry(0.24, 0.27, 0.065, 5, 0.07), []);
+  const bodyGeo = useMemo(() => new RoundedBoxGeometry(0.68, 0.52, 0.52, 6, 0.13), []);
+  const limbGeo = useMemo(() => new THREE.CapsuleGeometry(0.105, 0.31, 5, 10), []);
+  const blinkPhase = ((frame + variant * 37) % 143);
+  const blink = blinkPhase > 132 ? interpolate(blinkPhase, [132, 135, 142], [1, 0.09, 1], clamp) : 1;
+  const idle = Math.sin((frame + variant * 8) / 17);
+  const hopT = Math.max(0, frame - 84 - variant * 3);
+  const hop = hopT < 34 ? Math.exp(-hopT * 0.105) * Math.sin(hopT * 0.19) : 0;
+  const anticipation = interpolate(frame, [78, 84, 90], [0, 1, 0], clamp);
+  const landing = interpolate(frame, [112, 115, 127], [0, 1, 0], clamp);
+  const squash = Math.max(anticipation * 0.12, landing * 0.15);
+  const sx = 1 + squash * 0.72 - hop * 0.035;
+  const sy = 1 - squash + hop * 0.12;
+  const headTurn = Math.sin((frame + variant * 9) / 31) * 0.045 + (frame > 330 && frame < 450 ? -0.06 : 0);
+  const armWave = frame >= 330 && frame < 450 ? Math.sin((frame - 330) / 7) * 0.42 : frame >= 450 ? Math.sin((frame - 450) / 12) * 0.22 : 0;
+  const legStep = Math.sin((frame + variant * 12) / 8) * 0.055;
+  const rootY = position[1] + hop * 0.34;
+  const headMaterial = <meshPhysicalMaterial color={tint} roughness={0.43} metalness={0.12} clearcoat={0.7} clearcoatRoughness={0.22} />;
+  const darkMaterial = <meshPhysicalMaterial color="#17232B" roughness={0.14} metalness={0.28} clearcoat={1} clearcoatRoughness={0.06} />;
+  return <group position={[position[0], rootY, position[2]]} scale={scale}>
+    <mesh position={[0, -1.02, -0.05]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.82 + Math.abs(hop) * 0.18, 0.34 + Math.abs(hop) * 0.08, 1]}>
+      <circleGeometry args={[0.52, 40]} /><meshBasicMaterial color="#070A13" transparent opacity={0.23 - Math.min(0.12, Math.abs(hop) * 0.4)} depthWrite={false} />
+    </mesh>
+    <group scale={[sx, sy, 1 / Math.sqrt(Math.max(0.5, sx * sy))]}>
+      <mesh geometry={bodyGeo} position={[0, -0.57, 0]} castShadow>{headMaterial}</mesh>
+      <group position={[0, -0.79, 0]}>
+        <group position={[-0.22, -0.31 + legStep, 0]} rotation={[0, 0, -legStep * 1.6]}>
+          <mesh geometry={limbGeo} rotation={[0, 0, -0.08]} castShadow><meshPhysicalMaterial color="#4D5B64" roughness={0.48} clearcoat={0.35} /></mesh>
+        </group>
+        <group position={[0.22, -0.31 - legStep, 0]} rotation={[0, 0, legStep * 1.6]}>
+          <mesh geometry={limbGeo} rotation={[0, 0, 0.08]} castShadow><meshPhysicalMaterial color="#4D5B64" roughness={0.48} clearcoat={0.35} /></mesh>
+        </group>
+      </group>
+      <group position={[-0.43, -0.45, 0]} rotation={[0, 0, -0.22 - armWave]}>
+        <mesh geometry={limbGeo} rotation={[0, 0, -0.42]} castShadow><meshPhysicalMaterial color="#596770" roughness={0.42} clearcoat={0.5} /></mesh>
+      </group>
+      <group position={[0.43, -0.45, 0]} rotation={[0, 0, 0.22 + armWave]}>
+        <mesh geometry={limbGeo} rotation={[0, 0, 0.42]} castShadow><meshPhysicalMaterial color="#596770" roughness={0.42} clearcoat={0.5} /></mesh>
+      </group>
+      <group position={[0, 0.24 + idle * 0.018, 0]} rotation={[0, headTurn, Math.sin(frame / 43) * 0.035]}>
+        <mesh geometry={headGeo} castShadow receiveShadow>{headMaterial}</mesh>
+        <mesh geometry={screenGeo} position={[0, -0.015, 0.475]}>{darkMaterial}</mesh>
+        <mesh geometry={eyeGeo} position={[-0.17, -0.11, 0.55]} scale={[1, blink, 1]}>
+          <meshBasicMaterial color="#F7FFFF" toneMapped={false} />
+        </mesh>
+        <mesh geometry={eyeGeo} position={[0.17, -0.11, 0.55]} scale={[1, blink, 1]}>
+          <meshBasicMaterial color="#F7FFFF" toneMapped={false} />
+        </mesh>
+        <group position={[-0.98, 0.05, 0.02]} rotation={[0, -Math.PI / 2, 0]}>
+          <mesh><sphereGeometry args={[0.19, 32, 24]} /><meshPhysicalMaterial color="#596870" roughness={0.36} clearcoat={0.65} /></mesh>
+          <mesh position={[0, 0, 0.16]}><circleGeometry args={[0.12, 32]} /><meshBasicMaterial color="#77E8D5" toneMapped={false} /></mesh>
+          <TextPlane text="M" color="#152B35" fontSize={190} width={0.15} height={0.15} position={[0, 0, 0.165]} />
+        </group>
+        <mesh position={[0.98, 0.05, 0.02]}><sphereGeometry args={[0.13, 24, 20]} /><meshPhysicalMaterial color="#6557A7" emissive="#A99AFF" emissiveIntensity={0.3} roughness={0.28} /></mesh>
+      </group>
+    </group>
+  </group>;
+};
+
 const CameraRig: React.FC<{ path: THREE.CatmullRomCurve3; frame: number; cameraOffset: number }> = ({ path, frame, cameraOffset }) => {
   const { camera } = useThree();
   const t = cameraEase(Math.max(0, Math.min(1, frame / (TOTAL_FRAMES - 1))));
   const p = path.getPointAt(t);
-  camera.position.set(p.x + cameraOffset, p.y, p.z);
-  camera.lookAt(p.x * 0.18 + cameraOffset * 0.16, p.y * 0.18, p.z - 5.0);
-  camera.rotateZ(Math.sin(frame / 94) * 0.018);
+  const push = Math.sin(Math.PI * Math.min(1, Math.max(0, (frame - 24) / 590)));
+  const orbit = Math.sin(frame / 76) * 0.22;
+  camera.position.set(p.x + cameraOffset + orbit * 0.32, p.y + Math.sin(frame / 115) * 0.12, p.z + push * 0.65);
+  camera.lookAt(p.x * 0.18 + cameraOffset * 0.16 - orbit * 0.12, p.y * 0.18, p.z - 5.0);
+  camera.rotateZ(Math.sin(frame / 94) * 0.018 + Math.sin(frame / 180) * 0.008);
+  camera.fov = 52 - push * 2.4;
   camera.updateProjectionMatrix();
   return null;
 };
@@ -154,13 +221,14 @@ const HeroGuide: React.FC<{ path: THREE.CatmullRomCurve3; frame: number; split: 
   const t = cameraEase(Math.max(0, Math.min(1, frame / (TOTAL_FRAMES - 1))));
   const guideT = t < 0.94 ? Math.min(0.995, t + 0.055) : Math.max(0, t - 0.045);
   const p = path.getPointAt(guideT);
-  const bob = Math.sin(frame / 12) * 0.08;
-  const sx = 1 + stretch * 0.22 - squash * 0.13;
-  const sy = 1 - squash * 0.22 + stretch * 0.1;
+  const bob = Math.sin(frame / 12) * 0.035;
+  const scale = 0.72 + stretch * 0.04 - squash * 0.035;
   return <>
-    <Orb position={[p.x - split * 0.55, p.y - 0.48 + bob, p.z - 0.1]} scale={[0.66 * sx, 0.66 * sy, 0.66]} />
-    <Orb position={[p.x + split * 0.55, p.y - 0.48 - bob * 0.5, p.z - 0.18]} scale={[0.66 * sx * split, 0.66 * sy * split, 0.66 * split]} opacity={split} tint="#BDF7EB" />
-    <mesh position={[p.x - 0.38, p.y - 0.56, p.z - 0.6]} scale={[0.42 + stretch * 0.28, 0.12, 0.1]}><sphereGeometry args={[1, 20, 16]} /><meshBasicMaterial color="#B4A5FF" transparent opacity={0.10} /></mesh>
+    <RobotHero position={[p.x - split * 0.72, p.y - 0.58 + bob, p.z - 0.1]} frame={frame} scale={scale} />
+    {split > 0.01 && <RobotHero position={[p.x + split * 0.72, p.y - 0.58 - bob * 0.5, p.z - 0.18]} frame={frame - 4} scale={scale * split * 0.9} tint="#A8B8B8" variant={1} />}
+    <mesh position={[p.x - 0.38, p.y - 1.28, p.z - 0.6]} scale={[0.62 + stretch * 0.2, 0.08, 0.16]}>
+      <sphereGeometry args={[1, 28, 20]} /><meshBasicMaterial color="#9B8AFF" transparent opacity={0.12} depthWrite={false} />
+    </mesh>
   </>;
 };
 
@@ -227,19 +295,10 @@ const WorldScene: React.FC<{ cameraOffset: number }> = ({ cameraOffset }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const path = useMemo(makePath, []);
-  const motion = useMemo(() => {
-    const state = { split: 0, squash: 0, stretch: 0 };
-    const timeline = gsap.timeline({ paused: true });
-    timeline
-      .to(state, { split: 1, duration: 0.46, ease: "back.out(1.7)" }, 3.08)
-      .to(state, { split: 0, duration: 0.48, ease: "power2.inOut" }, 6.62)
-      .to(state, { squash: 1, duration: 0.16, ease: "power3.in" }, 6.92)
-      .to(state, { squash: 0, duration: 0.5, ease: "elastic.out(1,.5)" }, 7.08)
-      .to(state, { stretch: 1, duration: 0.2, ease: "power2.out" }, 11.1)
-      .to(state, { stretch: 0, duration: 0.48, ease: "elastic.out(1,.48)" }, 11.3);
-    return { state, timeline };
-  }, []);
-  motion.timeline.time(frame / fps, false);
+  const backOut = (x: number) => { const c = 1.70158; const y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; };
+  const split = interpolate(frame, [92, 106, 196, 210], [0, 1.08, 1, 0], { ...clamp, easing: (x) => backOut(x) });
+  const squash = Math.max(interpolate(frame, [205, 210, 216], [0, 1, 0], clamp), interpolate(frame, [448, 453, 460], [0, 0.9, 0], clamp));
+  const stretch = Math.max(interpolate(frame, [218, 230, 245], [0, 1, 0], clamp), interpolate(frame, [458, 470, 484], [0, 1, 0], clamp));
   const hook = fade(frame, 0, 90, 12);
   const neuro = fade(frame, 90, 210, 12);
   const influence = fade(frame, 210, 330, 12);
@@ -253,7 +312,7 @@ const WorldScene: React.FC<{ cameraOffset: number }> = ({ cameraOffset }) => {
     <GlowArchitecture frame={frame} />
     <WorldParticles frame={frame} />
     <CameraRig path={path} frame={frame} cameraOffset={cameraOffset} />
-    <HeroGuide path={path} frame={frame} split={motion.state.split} squash={motion.state.squash} stretch={motion.state.stretch} />
+    <HeroGuide path={path} frame={frame} split={split} squash={squash} stretch={stretch} />
     <ChallengeOrb frame={frame} />
     <InfluenceWaves frame={frame} />
     <QuestionBubbles frame={frame} />
@@ -310,27 +369,42 @@ const WordCaptions: React.FC = () => {
   const words = line.text.split(" ");
   const local = Math.max(0, frame - line.start);
   const current = Math.min(words.length - 1, Math.floor(local / ((line.end - line.start) / words.length)));
-  const visible = words.slice(Math.max(0, current - 3), current + 1);
+  const visible = words.slice(Math.max(0, current - 2), current + 1);
+  const reveal = interpolate(local % Math.max(1, (line.end - line.start) / words.length), [0, 5, 10], [0, 1.04, 1], clamp);
   return <div style={{
     position: "absolute", left: 68, right: 68, top: 1375, minHeight: 104, padding: "18px 22px",
     display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "8px 14px",
     borderRadius: 26, border: "1px solid rgba(226,220,255,.2)", background: "rgba(12,9,30,.28)",
     backdropFilter: "blur(18px)", boxShadow: "0 14px 44px rgba(4,2,18,.22)",
-    fontFamily: "Montserrat, Arial, sans-serif", fontSize: 34, fontWeight: 850, letterSpacing: "-.035em",
+    fontFamily: "Montserrat, Arial, sans-serif", fontSize: 38, fontWeight: 850, letterSpacing: "-.035em",
     textAlign: "center", color: "#F8F6FF"
   }}>
     {visible.map((word, i) => <span key={current - visible.length + 1 + i} style={{
       display: "inline-block", color: i === visible.length - 1 ? "#A9F4E6" : "#F8F6FF",
-      opacity: i === visible.length - 1 ? 1 : 0.72,
-      transform: "translateY(" + (i === visible.length - 1 ? -2 : 0) + "px)",
+      opacity: i === visible.length - 1 ? reveal : 0.64,
+      filter: "blur(" + (i === visible.length - 1 ? (1 - reveal) * 8 : 0) + "px)",
+      transform: "translateY(" + (i === visible.length - 1 ? (1 - reveal) * 13 - 2 : 0) + "px) scale(" + (i === visible.length - 1 ? 0.94 + reveal * 0.06 : 1) + ")",
       textShadow: i === visible.length - 1 ? "0 0 20px rgba(125,235,215,.42)" : "none"
     }}>{word}</span>)}
   </div>;
 };
 
+const AppMAudioCue: React.FC<{ from: number; duration: number; file: string; gain: number }> = ({ from, duration, file, gain }) => (
+  <Sequence from={from} durationInFrames={duration}>
+    <Audio src={staticFile("assets/appm/" + file)} volume={(f) => interpolate(f, [0, 3, duration - 8, duration], [0, gain, gain, 0], clamp)} />
+  </Sequence>
+);
+
 export const AppMWorldPromo22: React.FC<{ cameraOffset?: number }> = ({ cameraOffset = 0 }) => {
   const frame = useCurrentFrame();
   return <AbsoluteFill style={{ background: "#0A0718", overflow: "hidden" }}>
+    <Audio src={staticFile("assets/appm/appm-music.wav")} volume={(f) => interpolate(f, [0, 45, 620, 660], [0, 0.34, 0.34, 0], clamp)} />
+    <AppMAudioCue from={0} duration={34} file="appm-hit.wav" gain={0.34} />
+    <AppMAudioCue from={88} duration={36} file="appm-impact.wav" gain={0.28} />
+    <AppMAudioCue from={204} duration={40} file="appm-portal.wav" gain={0.3} />
+    <AppMAudioCue from={324} duration={28} file="appm-click.wav" gain={0.2} />
+    <AppMAudioCue from={448} duration={44} file="appm-rise.wav" gain={0.28} />
+    <AppMAudioCue from={588} duration={42} file="appm-hit.wav" gain={0.36} />
     <ThreeCanvas width={1080} height={1920} dpr={1} camera={{ position: [0, 0, 16], fov: 52, near: 0.1, far: 120 }} gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}>
       <WorldScene cameraOffset={cameraOffset} />
       <PostProcessing />
