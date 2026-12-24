@@ -15,7 +15,7 @@ const TextBeat:React.FC<{from:number;to:number;top:number;children:React.ReactNo
 
 const LightOrb:React.FC<{x:number;y:number;size:number;phase:number;mint?:boolean;opacity?:number}> = ({x,y,size,phase,mint=false,opacity=1})=>{
  const f=useCurrentFrame(), drift=Math.sin(f/43+phase)*20;
- return <div style={{position:"absolute",left:x,top:y,width:size,height:size,borderRadius:"50%",opacity,transform:`translate3d(0,${drift}px,-300px)`,background:mint?"radial-gradient(circle at 30% 25%,#f4fff9,#9debdc 38%,#4c8492 78%)":"radial-gradient(circle at 30% 25%,#fff,#c9c2ff 32%,#786ac9 78%)",boxShadow:mint?"0 0 95px #8af1d966":"0 0 110px #a79bff66"} />;
+ return <div style={{position:"absolute",left:x,top:y,width:size,height:size,borderRadius:"50%",opacity,transform:`translate3d(0,${drift}px,-300px)`,background:mint?"radial-gradient(circle at 30% 25%,#f4fff9,#9debdc 38%,#4c8492 78%)":"radial-gradient(circle at 30% 25%,#fff,#c9c2ff 32%,#786ac9 78%)",boxShadow:mint?"0 0 95px #8af1d966":"0 0 110px #a79bff66"}} />;
 };
 
 const Hero:React.FC<{offset:number;left:number;top:number;size:number;mood:"idle"|"look"|"hop"|"happy"|"surprised"|"wave";opacity?:number}> = ({offset,left,top,size,mood,opacity=1})=>{
