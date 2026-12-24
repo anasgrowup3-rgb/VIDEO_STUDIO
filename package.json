@@ -48,7 +48,8 @@
     "render:appnest-promo": "tsx scripts/render-appnest-promo.ts",
     "test:scene-plan-e2e": "tsx scripts/test-scene-plan-e2e.ts",
     "test:manual-upload-e2e": "tsx scripts/test-manual-upload-e2e.ts",
-    "render:appm-world-promo": "node scripts/generate-appm-audio.mjs && remotion render src/index.ts AppMWorldPromo22 out/appm-world-promo-v2-raw.mp4 --codec=h264 --crf=20 --audio-codec=aac --audio-bitrate=192k --pixel-format=yuv420p --concurrency=2 --gl=swangle && ffmpeg -hide_banner -y -i out/appm-world-promo-v2-raw.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af loudnorm=I=-14:TP=-1:LRA=11,aresample=48000 -ar 48000 -c:a aac -b:a 192k -movflags +faststart out/appm-world-promo-v2.mp4"
+    "render:appm-world-promo": "node scripts/generate-appm-audio.mjs && remotion render src/index.ts AppMWorldPromo22 out/appm-world-promo-v2-raw.mp4 --codec=h264 --crf=20 --audio-codec=aac --audio-bitrate=192k --pixel-format=yuv420p --concurrency=2 --gl=swangle && ffmpeg -hide_banner -y -i out/appm-world-promo-v2-raw.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af loudnorm=I=-14:TP=-1:LRA=11,aresample=48000 -ar 48000 -c:a aac -b:a 192k -movflags +faststart out/appm-world-promo-v2.mp4",
+    "qa:video": "node scripts/qa-video.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
