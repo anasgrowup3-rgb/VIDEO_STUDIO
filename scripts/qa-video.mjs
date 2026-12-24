@@ -29,7 +29,9 @@ const integrated = Number(/Integrated loudness:\s*I:\s*(-?[0-9.]+) LUFS/.exec(lo
 const truePeak = Number(/True peak:\s*Peak:\s*(-?[0-9.]+) dBFS/.exec(loud.stderr)?.[1]);
 const scan = await run("ffmpeg", ["-hide_banner","-i",video,"-vf","blackdetect=d=0.08:pix_th=0.02,freezedetect=n=-50dB:d=1","-an","-f","null","-"]);
 const black = [...scan.stderr.matchAll(/black_start:([0-9.]+) black_end:([0-9.]+) black_duration:([0-9.]+)/g)].map((m) => ({ start:Number(m[1]), end:Number(m[2]), duration:Number(m[3]) }));
-const freezes = [...scan.stderr.matchAll(/freeze_start:([0-9.]+).*?freeze_duration:([0-9.]+)/g)].map((m) => ({ start:Number(m[1]), duration:Number(m[2]) }));
+const freezeStarts = [...scan.stderr.matchAll(/freeze_start:\\s*([0-9.]+)/g)].map((m) => Number(m[1]));
+const freezeDurations = [...scan.stderr.matchAll(/freeze_duration:\\s*([0-9.]+)/g)].map((m) => Number(m[1]));
+const freezes = freezeStarts.map((start, index) => ({ start, duration: freezeDurations[index] ?? 0 }));
 const contact = resolve(outDir, name + "-contact.jpg");
 await run("ffmpeg", ["-hide_banner","-y","-i",video,"-vf","fps=1,scale=270:480,tile=4x6","-frames:v","1",contact]);
 const stillDir = resolve(outDir, name + "-stills");
