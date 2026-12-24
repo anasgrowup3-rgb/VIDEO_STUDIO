@@ -49,7 +49,7 @@
     "test:scene-plan-e2e": "tsx scripts/test-scene-plan-e2e.ts",
     "test:manual-upload-e2e": "tsx scripts/test-manual-upload-e2e.ts",
     "assets:generate-appm-audio": "node scripts/generate-appm-audio.mjs",
-    "render:appm-cinematic": "npm run assets:generate-appm-audio && remotion render src/index.ts AppMCinematicAd out/appm-cinematic.mp4 --codec=h264 --crf=18 --audio-codec=aac --pixel-format=yuv420p --concurrency=2 --gl=swangle"
+    "render:appm-cinematic": "tsx scripts/render-appm-cinematic.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",
