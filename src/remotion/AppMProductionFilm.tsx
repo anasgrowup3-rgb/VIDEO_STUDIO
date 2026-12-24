@@ -41,7 +41,7 @@ const QuestionBubbles:React.FC=()=>{
 };
 const FinaleTiles:React.FC=()=>{
  const f=useCurrentFrame(),o=phase(f,510,660),items=[["NEURO DUO","#84b9f5"],["ВЛИЯНИЕ","#b49aff"],["WHO KNOWS ME","#79ddcb"]];
- return <>{items.map(([label,color],i)=>{const x=[23,50,77][i],y=1320+Math.sin(f/18+i)*12;return <div key={label} style={{position:"absolute",left:x+"%",top:y,width:255,height:118,marginLeft:-127,display:"grid",placeItems:"center",borderRadius:28,background:"linear-gradient(145deg,#ffffff30,#ffffff0d)",border:"1px solid #e4f4ff88",boxShadow:"0 18px 45px #02071288,inset 0 1px 0 #ffffff77",backdropFilter:"blur(18px)",fontFamily:FONT,fontSize:22,fontWeight:900,color:"#f5fbff",opacity:o,transform:"translateY("+(1-easeOutCubic((f-510)/26))*70+"px) scale("+(.88+.12*easeOutCubic((f-510)/25))+")"}}>{label}</div>})}</>;
+ return <>{items.map(([label,color],i)=>{const x=[23,50,77][i],y=1420+Math.sin(f/18+i)*12;return <div key={label} style={{position:"absolute",left:x+"%",top:y,width:255,height:118,marginLeft:-127,display:"grid",placeItems:"center",borderRadius:28,background:"linear-gradient(145deg,#ffffff30,#ffffff0d)",border:"1px solid #e4f4ff88",boxShadow:"0 18px 45px #02071288,inset 0 1px 0 #ffffff77",backdropFilter:"blur(18px)",fontFamily:FONT,fontSize:22,fontWeight:900,color:"#f5fbff",opacity:o,transform:"translateY("+(1-easeOutCubic((f-510)/26))*70+"px) scale("+(.88+.12*easeOutCubic((f-510)/25))+")"}}>{label}</div>})}</>;
 };
 const Story:React.FC=()=>{
  const f=useCurrentFrame();
