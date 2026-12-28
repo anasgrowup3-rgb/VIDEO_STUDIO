@@ -1,6 +1,8 @@
 name: Render Seven Seals Anime
 on:
   workflow_dispatch:
+  push:
+    branches: [anime-seven-seals]
 permissions:
   contents: read
 jobs:
