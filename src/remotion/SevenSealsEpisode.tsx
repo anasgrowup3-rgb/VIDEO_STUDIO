@@ -1,9 +1,8 @@
 import React from "react";
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 
-const C = {ink:"#080b18", violet:"#a56cff", blue:"#78caff", red:"#ff435d", white:"#f4f2ff"};
+const C = {ink:"#080b18", violet:"#a56cff", blue:"#78caff", red:"#ff435d"};
 const clamp = {extrapolateLeft:"clamp" as const, extrapolateRight:"clamp" as const};
-const fade = (f:number,a:number,b:number) => interpolate(f,[a,a+12,b-12,b],[0,1,1,0],clamp);
 
 const Dust:React.FC<{seed:number; count?:number; color?:string}> = ({seed,count=36,color="#b9a1ff"}) => <g>{Array.from({length:count},(_,i)=>{const x=(i*97+seed*31)%1080,y=(i*173+seed*67)%1920;return <circle key={i} cx={x} cy={y} r={1+(i%4)} fill={color} opacity={.2+(i%5)*.12}/>})}</g>;
 
@@ -49,4 +48,4 @@ const Clash:React.FC=()=>{const f=useCurrentFrame();const x=interpolate(f,[0,35,
 const Awakening:React.FC=()=>{const f=useCurrentFrame();const p=interpolate(f,[0,35,100],[0,1,1],clamp);return <Shot kind="void" seed={5} title="СЕДЬМАЯ ПЕЧАТЬ ПРОСНУЛАСЬ"><Person x={540} y={1480} type="kai" scale={1.55} glow={p} pose="stand"/><FX power={p} color={C.violet} frame={f}/><div style={{position:"absolute",top:260,left:0,right:0,textAlign:"center",fontSize:54,color:"#fff",fontWeight:900,textShadow:"0 0 30px #9d5cff"}}>«Я СКАЗАЛ… НЕ ТРОГАЙ ЕЁ!»</div></Shot>};
 const Cliff:React.FC=()=>{const f=useCurrentFrame();return <Shot kind="sky" seed={6}><Person x={540} y={1480} type="kai" scale={1.25}/><div style={{position:"absolute",top:260,left:50,right:50,textAlign:"center",fontSize:44,color:"#e5ddff"}}>ГОЛОС ИЗ ТЬМЫ</div><div style={{position:"absolute",top:390,left:50,right:50,textAlign:"center",fontSize:54,color:"#fff",fontWeight:900}}>«Седьмая печать…<br/>значит, пророчество началось.»</div><div style={{position:"absolute",bottom:380,left:0,right:0,textAlign:"center",fontSize:40,color:"#b99aff",letterSpacing:8,opacity:.6+Math.sin(f/8)*.3}}>ПРОДОЛЖЕНИЕ СЛЕДУЕТ</div></Shot>};
 
-export const SevenSealsEpisode:React.FC=()=>{const {fps}=useVideoConfig();return <AbsoluteFill style={{background:"#050611"}}><Sequence from={0} durationInFrames={90}><Intro/></Sequence><Sequence from={90} durationInFrames={210}><Ruin/></Sequence><Sequence from={300} durationInFrames={210}><Villain/></Sequence><Sequence from={510} durationInFrames={300}><Clash/></Sequence><Sequence from={810} durationInFrames={300}><Awakening/></Sequence><Sequence from={1110} durationInFrames={240}><Cliff/></Sequence><Audio src={staticFile("audio/episode.wav")} volume={0.85}/></AbsoluteFill>};
+export const SevenSealsEpisode:React.FC=()=>{useVideoConfig();return <AbsoluteFill style={{background:"#050611"}}><Sequence from={0} durationInFrames={90}><Intro/></Sequence><Sequence from={90} durationInFrames={210}><Ruin/></Sequence><Sequence from={300} durationInFrames={210}><Villain/></Sequence><Sequence from={510} durationInFrames={300}><Clash/></Sequence><Sequence from={810} durationInFrames={300}><Awakening/></Sequence><Sequence from={1110} durationInFrames={240}><Cliff/></Sequence><Audio src={staticFile("audio/episode.wav")} volume={0.85}/></AbsoluteFill>};
